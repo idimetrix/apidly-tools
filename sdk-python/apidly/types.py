@@ -61,6 +61,8 @@ class Server(TypedDict, total=False):
     hourlyPriceUsd: str
     storageHourlyMicros: str
     storageHourlyUsd: str
+    transferPriceMicrosPerGb: str
+    transferPriceUsdPerGb: str
     startedAt: Optional[str]
     stoppedAt: Optional[str]
     destroyedAt: Optional[str]
@@ -159,6 +161,8 @@ class Plan(TypedDict, total=False):
     hourlyPriceUsd: str
     storageHourlyMicrosPerGb: str
     storageHourlyUsdPerGb: str
+    transferPriceMicrosPerGb: str
+    transferPriceUsdPerGb: str
     availability: str
     variants: List[List[Any]]
     fx: Optional[List[float]]
@@ -314,6 +318,7 @@ class UsageRow(TypedDict, total=False):
     totalUsd: str
     transferMicros: str
     transferUsd: str
+    transferTenths: Optional[int]
     tags: List[str]
     computeUsd: str
     computeSeconds: int

@@ -1754,8 +1754,9 @@ class _ApiKeys(_Resource):
 
     def set_spending_limit(self, id: str, monthly_limit_cents: Optional[int]) -> JSON:
         """Set a key's monthly spending limit in US cents, or remove it with ``None``. It counts the usage this UTC month
-        of the servers and endpoints launched with the key; at the limit, new launches and starts with that key answer
-        403 ``key_limit_reached``, and servers already running are not stopped. ``{"key": {"id", "monthlyLimitMicros",
+        of the servers and endpoints launched with the key and the storage of volumes created with it; at the limit,
+        new launches, starts and volume creates with that key answer 403 ``key_limit_reached``, and servers already
+        running are not stopped and volumes are not deleted. ``{"key": {"id", "monthlyLimitMicros",
         "monthToDateMicros", ...}}``."""
         return self._c._call(
             "api_keys.set_spending_limit", {"id": id}, body={"monthlyLimitCents": monthly_limit_cents}

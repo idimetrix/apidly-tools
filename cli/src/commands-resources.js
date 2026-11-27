@@ -1583,7 +1583,7 @@ export function resourceCommands() {
         "monthly-limit": {
           type: "string",
           description:
-            "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
+            "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key and the volumes created with it (none removes it). At the limit new launches, starts and volume creates with the key are refused; running servers are not stopped and volumes are not deleted",
         },
         yes: YES,
       },
@@ -1606,7 +1606,7 @@ export function resourceCommands() {
           return emit(ctx, res, () =>
             res.key.monthlyLimitUsd === null
               ? `${arg}: no spending limit (this month ${res.key.monthToDateUsd} USD).`
-              : `${arg}: monthly limit ${res.key.monthlyLimitUsd} USD (this month ${res.key.monthToDateUsd} USD). At the limit new launches and starts with this key are refused; running servers keep running.`
+              : `${arg}: monthly limit ${res.key.monthlyLimitUsd} USD (this month ${res.key.monthToDateUsd} USD). At the limit new launches, starts and volume creates with this key are refused; running servers keep running and volumes are kept.`
           );
         }
         if (sub === "create") {

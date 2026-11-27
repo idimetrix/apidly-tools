@@ -2152,8 +2152,8 @@
     "text": "rotate: 이전 시크릿이 계속 작동하는 시간: 0 (기본값, 즉시 폐기), 30m, 1h ... 최대 24h"
   },
   "cmd.api-keys.opt.monthly-limit": {
-    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
-    "text": "create, limit: 이 키로 시작한 서버와 엔드포인트에 대한 월 지출 한도(USD, none은 삭제). 한도에 도달하면 이 키로 하는 새 시작이 거부됩니다. 실행 중인 서버는 중지되지 않습니다"
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key and the volumes created with it (none removes it). At the limit new launches, starts and volume creates with the key are refused; running servers are not stopped and volumes are not deleted",
+    "text": "create, limit: 이 키로 시작한 서버와 엔드포인트, 그리고 이 키로 만든 볼륨에 대한 월 지출 한도(USD, none은 삭제). 한도에 도달하면 이 키로 하는 새 시작, 시작, 볼륨 생성이 거부됩니다. 실행 중인 서버는 중지되지 않고 볼륨은 삭제되지 않습니다"
   },
   "cmd.endpoints.opt.model": {
     "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",

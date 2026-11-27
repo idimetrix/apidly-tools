@@ -2152,8 +2152,8 @@
     "text": "rotate: hur länge den gamla hemligheten fortsätter att fungera: 0 (standard, återkallad direkt), 30m, 1h ... upp till 24h"
   },
   "cmd.api-keys.opt.monthly-limit": {
-    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
-    "text": "create, limit: månatlig kostnadsgräns i USD för servrar och endpoints som startats med nyckeln (none tar bort den). Vid gränsen nekas nya starter med nyckeln; servrar som körs stoppas inte"
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key and the volumes created with it (none removes it). At the limit new launches, starts and volume creates with the key are refused; running servers are not stopped and volumes are not deleted",
+    "text": "create, limit: månatlig kostnadsgräns i USD för servrar och endpoints som startats med nyckeln och volymer som skapats med den (none tar bort den). Vid gränsen nekas nya starter, uppstarter och skapande av volymer med nyckeln; servrar som körs stoppas inte och volymer raderas inte"
   },
   "cmd.endpoints.opt.model": {
     "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",

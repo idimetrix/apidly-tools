@@ -99,6 +99,8 @@
  * @property {string} hourlyPriceUsd
  * @property {string} storageHourlyMicros
  * @property {string} storageHourlyUsd
+ * @property {string} [transferPriceMicrosPerGb] transfer price per GB locked on the request and the server; 20000 ($0.02) unless the configuration showed another price
+ * @property {string} [transferPriceUsdPerGb]
  * @property {string | null} startedAt
  * @property {string | null} stoppedAt
  * @property {string | null} destroyedAt
@@ -218,6 +220,8 @@
  * @property {string} hourlyPriceUsd
  * @property {string} storageHourlyMicrosPerGb
  * @property {string} storageHourlyUsdPerGb
+ * @property {string} [transferPriceMicrosPerGb] price per GB of data transfer beyond the included amount for this configuration; 20000 ($0.02) unless it shows another price
+ * @property {string} [transferPriceUsdPerGb]
  * @property {Availability} availability
  * @property {[number, number, string, number][]} [variants] `[region, hosting, hourlyPriceMicros, machines]` options: region 0 North America, 1 Europe, 2 Asia-Pacific, 3 anywhere else; hosting 1 commercial data centre, 0 independent host
  * @property {number[] | null} [fx] what the plan's machines can offer (see the API reference for `Plan.fx`)
@@ -419,6 +423,7 @@
  * @property {string} totalUsd
  * @property {string} [transferMicros] data transfer above the included amount (kind `transfer`; 0 when nothing was charged)
  * @property {string} [transferUsd] the same in US dollars
+ * @property {number|null} [transferTenths] tenths of a GB behind the transfer charge (10 = 1 GB)
  * @property {string[]} [tags]
  * @property {string} [computeUsd]
  * @property {number} [computeSeconds]
@@ -551,6 +556,7 @@
  * @property {string} storageMicros
  * @property {string} [transferMicros] data transfer above the included amount (kind `transfer`; 0 when nothing was charged)
  * @property {string} [transferUsd] the same in US dollars
+ * @property {number|null} [transferTenths] tenths of a GB behind the transfer charge (10 = 1 GB)
  * @property {string} volumeMicros
  * @property {string} totalMicros
  * @property {string} totalUsd
@@ -605,6 +611,8 @@
  * @property {"on_demand" | "interruptible"} pricing
  * @property {string} hourlyPriceUsd compute per running hour (also `hourlyPriceMicros`)
  * @property {string} storageHourlyUsd disk per hour, while the server exists (also `storageHourlyMicros`)
+ * @property {string} [transferPriceMicrosPerGb] transfer price per GB the request would lock; 20000 ($0.02) unless the configuration shows another price
+ * @property {string} [transferPriceUsdPerGb]
  * @property {string} totalHourlyUsd compute plus disk per running hour (also `totalHourlyMicros`)
  * @property {string | null} consentHourlyUsd highest hourly total over the plan and its fallback plans; null without them
  * @property {string} balanceUsd prepaid balance now

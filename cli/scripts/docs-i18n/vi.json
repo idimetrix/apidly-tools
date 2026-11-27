@@ -2152,8 +2152,8 @@
     "text": "rotate: bí mật cũ còn hoạt động trong bao lâu: 0 (mặc định, thu hồi ngay), 30m, 1h ... tối đa 24h"
   },
   "cmd.api-keys.opt.monthly-limit": {
-    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
-    "text": "create, limit: giới hạn chi tiêu hằng tháng bằng USD cho các máy chủ và endpoint khởi chạy bằng khóa (none để xóa). Khi đạt giới hạn, các lần khởi chạy và khởi động mới bằng khóa bị từ chối; máy chủ đang chạy không bị dừng"
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key and the volumes created with it (none removes it). At the limit new launches, starts and volume creates with the key are refused; running servers are not stopped and volumes are not deleted",
+    "text": "create, limit: giới hạn chi tiêu hằng tháng bằng USD cho các máy chủ và endpoint khởi chạy bằng khóa cùng các ổ đĩa tạo bằng khóa đó (none để xóa). Khi đạt giới hạn, các lần khởi chạy, khởi động và tạo ổ đĩa mới bằng khóa bị từ chối; máy chủ đang chạy không bị dừng và ổ đĩa không bị xóa"
   },
   "cmd.endpoints.opt.model": {
     "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",

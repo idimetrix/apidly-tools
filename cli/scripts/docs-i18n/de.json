@@ -2152,8 +2152,8 @@
     "text": "rotate: wie lange das alte Secret weiter funktioniert: 0 (Standard, sofort widerrufen), 30m, 1h ... bis 24h"
   },
   "cmd.api-keys.opt.monthly-limit": {
-    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
-    "text": "create, limit: monatliches Ausgabenlimit in USD für die mit dem Schlüssel gestarteten Server und Endpunkte (none entfernt es). Am Limit werden neue Starts mit dem Schlüssel abgelehnt; laufende Server werden nicht gestoppt"
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key and the volumes created with it (none removes it). At the limit new launches, starts and volume creates with the key are refused; running servers are not stopped and volumes are not deleted",
+    "text": "create, limit: monatliches Ausgabenlimit in USD für die mit dem Schlüssel gestarteten Server und Endpunkte und die damit erstellten Volumes (none entfernt es). Am Limit werden neue Starts, Starts bestehender Server und das Erstellen von Volumes mit dem Schlüssel abgelehnt; laufende Server werden nicht gestoppt und Volumes nicht gelöscht"
   },
   "cmd.endpoints.opt.model": {
     "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",

@@ -2152,8 +2152,8 @@
     "text": "rotate: ระยะเวลาที่ซีเคร็ตเก่ายังใช้ได้: 0 (ค่าเริ่มต้น เพิกถอนทันที), 30m, 1h ... สูงสุด 24h"
   },
   "cmd.api-keys.opt.monthly-limit": {
-    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
-    "text": "create, limit: ขีดจำกัดการใช้จ่ายรายเดือนเป็น USD สำหรับเซิร์ฟเวอร์และเอนด์พอยต์ที่เริ่มด้วยคีย์ (none เพื่อลบ) เมื่อถึงขีดจำกัด การเริ่มใหม่ด้วยคีย์จะถูกปฏิเสธ เซิร์ฟเวอร์ที่ทำงานอยู่จะไม่ถูกหยุด"
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key and the volumes created with it (none removes it). At the limit new launches, starts and volume creates with the key are refused; running servers are not stopped and volumes are not deleted",
+    "text": "create, limit: ขีดจำกัดการใช้จ่ายรายเดือนเป็น USD สำหรับเซิร์ฟเวอร์และเอนด์พอยต์ที่เริ่มด้วยคีย์ และวอลุ่มที่สร้างด้วยคีย์นั้น (none เพื่อลบ) เมื่อถึงขีดจำกัด การเริ่มใหม่ การสตาร์ต และการสร้างวอลุ่มด้วยคีย์จะถูกปฏิเสธ เซิร์ฟเวอร์ที่ทำงานอยู่จะไม่ถูกหยุดและวอลุ่มจะไม่ถูกลบ"
   },
   "cmd.endpoints.opt.model": {
     "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",

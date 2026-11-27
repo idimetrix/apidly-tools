@@ -5517,7 +5517,7 @@
             }
           },
           "402": {
-            "description": "`insufficient_balance`",
+            "description": "`insufficient_balance`, or `owner_debt_elsewhere` on a launch or start while the organization's owner owes money on another organization they own",
             "content": {
               "application/json": {
                 "schema": {
@@ -5804,7 +5804,7 @@
             }
           },
           "402": {
-            "description": "`insufficient_balance`",
+            "description": "`insufficient_balance`, or `owner_debt_elsewhere` on a launch or start while the organization's owner owes money on another organization they own",
             "content": {
               "application/json": {
                 "schema": {
@@ -8679,7 +8679,7 @@
     "/servers/{id}/{action}": {
       "post": {
         "summary": "Start, stop or restart a server",
-        "description": "409 `rental_ended` when the rental period of the server's machine has ended: it cannot start again, deploy a new server instead (older API versions sent this as `contract_expired`, which the SDKs and the CLI read as `rental_ended`). 409 `invalid_state` when the server cannot take the action in its current state.",
+        "description": "409 `rental_ended` when the rental period of the server's machine has ended: it cannot start again, deploy a new server instead (older API versions sent this as `contract_expired`, which the SDKs and the CLI read as `rental_ended`). 409 `invalid_state` when the server cannot take the action in its current state. A start is refused before anything changes, for example with 402 `insufficient_balance` when the balance does not cover an hour of the server, 402 `owner_debt_elsewhere` while the organization's owner owes money on another organization they own (servers of an endpoint or group are not affected), 403 `key_limit_reached` with a key at its spending limit, or 503 `no_capacity` when no capacity can be committed right now. A restart of a server that is not running can also answer 503 `no_capacity`. After a 503 the server stays as it was and nothing is charged; try again later.",
         "tags": ["Servers"],
         "operationId": "postServersIdAction",
         "security": [
@@ -8773,7 +8773,7 @@
             }
           },
           "402": {
-            "description": "`insufficient_balance`",
+            "description": "`insufficient_balance`, or `owner_debt_elsewhere` on a launch or start while the organization's owner owes money on another organization they own",
             "content": {
               "application/json": {
                 "schema": {
@@ -12730,7 +12730,7 @@
             }
           },
           "402": {
-            "description": "`insufficient_balance`",
+            "description": "`insufficient_balance`, or `owner_debt_elsewhere` on a launch or start while the organization's owner owes money on another organization they own",
             "content": {
               "application/json": {
                 "schema": {
@@ -14142,7 +14142,7 @@
             }
           },
           "402": {
-            "description": "`insufficient_balance`",
+            "description": "`insufficient_balance`, or `owner_debt_elsewhere` on a launch or start while the organization's owner owes money on another organization they own",
             "content": {
               "application/json": {
                 "schema": {
@@ -14369,7 +14369,7 @@
             }
           },
           "402": {
-            "description": "`insufficient_balance`",
+            "description": "`insufficient_balance`, or `owner_debt_elsewhere` on a launch or start while the organization's owner owes money on another organization they own",
             "content": {
               "application/json": {
                 "schema": {
@@ -22025,7 +22025,7 @@
       },
       "post": {
         "summary": "Create a volume",
-        "description": "A volume lives on one machine and only a server on that machine can mount it. Send the `planId` of the GPU plan you will use and the `shownHourlyMicros` from `GET /volumes/options?planId=`: the volume is created on a machine that offers that plan right now, and every server that mounts it runs there. Billed per second from creation until it is deleted; the balance must cover its first day (402). Refused when the price rose (409 `price_changed`), when no machine of the plan has room for the size (409 `no_volume_space`), and without `planId` (400 `volume_plan_required`; `region` alone is no longer accepted).",
+        "description": "A volume lives on one machine and only a server on that machine can mount it. Send the `planId` of the GPU plan you will use and the `shownHourlyMicros` from `GET /volumes/options?planId=`: the volume is created on a machine that offers that plan right now, and every server that mounts it runs there. Billed per second from creation until it is deleted; the balance must cover its first day (402). A key at its monthly spending limit answers 403 `key_limit_reached`, and the volume's storage counts toward the limit of the key that created it. Refused when the price rose (409 `price_changed`), when no machine of the plan has room for the size (409 `no_volume_space`), and without `planId` (400 `volume_plan_required`; `region` alone is no longer accepted).",
         "tags": ["Storage"],
         "operationId": "postVolumes",
         "security": [
@@ -22150,7 +22150,7 @@
             }
           },
           "402": {
-            "description": "`insufficient_balance`",
+            "description": "`insufficient_balance`, or `owner_debt_elsewhere` on a launch or start while the organization's owner owes money on another organization they own",
             "content": {
               "application/json": {
                 "schema": {
@@ -24046,7 +24046,7 @@
             }
           },
           "402": {
-            "description": "`insufficient_balance`",
+            "description": "`insufficient_balance`, or `owner_debt_elsewhere` on a launch or start while the organization's owner owes money on another organization they own",
             "content": {
               "application/json": {
                 "schema": {
@@ -26047,7 +26047,7 @@
     "/api-keys/{id}/spending-limit": {
       "put": {
         "summary": "Set or remove an API key's monthly spending limit",
-        "description": "`monthlyLimitCents` in US cents; `null` removes the limit. The key's month-to-date usage is the usage this UTC month of the servers and endpoints launched with it. At the limit, new launches and starts with that key answer 403 `key_limit_reached` until the limit is raised or the month ends; servers already running are not stopped. The owner gets one email per key per month. A key that has a limit of its own cannot change limits (403 `forbidden`).",
+        "description": "`monthlyLimitCents` in US cents; `null` removes the limit. The key's month-to-date usage is the usage this UTC month of the servers and endpoints launched with it (compute, disk and data transfer) and the storage of volumes created with it. At the limit, new launches, starts and volume creates with that key answer 403 `key_limit_reached` until the limit is raised or the month ends; servers already running are not stopped and volumes are not deleted. The owner gets one email per key per month. A key that has a limit of its own cannot change limits (403 `forbidden`).",
         "tags": ["API keys"],
         "operationId": "putApi-keysIdSpending-limit",
         "security": [
@@ -27909,7 +27909,8 @@
                         },
                         "graceUntil": {
                           "type": ["string", "null"],
-                          "format": "date-time"
+                          "format": "date-time",
+                          "description": "While `state` is `grace`: when running servers are stopped. The grace period is shorter than usual when the servers spend fast, so read this time instead of assuming a fixed length"
                         },
                         "monthToDateMicros": {
                           "type": "string",
@@ -46489,6 +46490,16 @@
             "pattern": "^-?[0-9]+\\.[0-9]{6}$",
             "description": "The same amount as a decimal USD string with six places."
           },
+          "transferPriceMicrosPerGb": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$",
+            "description": "Price per GB of data transfer beyond the included amount for this server: 20000 ($0.02) unless the configuration showed another price when it was requested. Locked on the request and the server, in micros: integer millionths of a US dollar, as a string."
+          },
+          "transferPriceUsdPerGb": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{6}$",
+            "description": "The same amount as a decimal USD string with six places."
+          },
           "reservedUntil": {
             "type": ["string", "null"],
             "format": "date-time",
@@ -46837,6 +46848,16 @@
             "description": "Storage price per GB-hour, in micros: integer millionths of a US dollar, as a string."
           },
           "storageHourlyUsdPerGb": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{6}$",
+            "description": "The same amount as a decimal USD string with six places."
+          },
+          "transferPriceMicrosPerGb": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$",
+            "description": "Price per GB of data transfer beyond the included amount for this configuration. 20000 ($0.02) unless the configuration shows another price, in micros: integer millionths of a US dollar, as a string."
+          },
+          "transferPriceUsdPerGb": {
             "type": "string",
             "pattern": "^-?[0-9]+\\.[0-9]{6}$",
             "description": "The same amount as a decimal USD string with six places."
@@ -47251,7 +47272,8 @@
           },
           "graceUntil": {
             "type": ["string", "null"],
-            "format": "date-time"
+            "format": "date-time",
+            "description": "While `state` is `grace`: when running servers are stopped. The grace period is shorter than usual when the servers spend fast, so read this time instead of assuming a fixed length"
           },
           "monthToDateMicros": {
             "type": "string",
@@ -47785,6 +47807,10 @@
             "type": "string",
             "pattern": "^-?[0-9]+\\.[0-9]{6}$",
             "description": "The same amount as a decimal USD string with six places."
+          },
+          "transferTenths": {
+            "type": "integer",
+            "description": "Data transfer charged above the included amount, in tenths of a GB"
           },
           "volumeMicros": {
             "type": "string",
@@ -48448,6 +48474,16 @@
             "pattern": "^-?[0-9]+\\.[0-9]{6}$",
             "description": "The same amount as a decimal USD string with six places."
           },
+          "transferPriceMicrosPerGb": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$",
+            "description": "Price per GB of data transfer beyond the included amount the request would lock: 20000 ($0.02) unless the configuration shows another price. Locked on the request and the server, in micros: integer millionths of a US dollar, as a string."
+          },
+          "transferPriceUsdPerGb": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{6}$",
+            "description": "The same amount as a decimal USD string with six places."
+          },
           "consentHourlyMicros": {
             "type": ["string", "null"],
             "pattern": "^-?[0-9]+$",
@@ -48485,7 +48521,7 @@
               "properties": {
                 "code": {
                   "type": "string",
-                  "description": "Why a real request would be refused today: insufficient_balance, budget_reached, key_limit_reached"
+                  "description": "Why a real request would be refused today, for example insufficient_balance, budget_reached, key_limit_reached, member_limit_reached or owner_debt_elsewhere"
                 },
                 "message": {
                   "type": "string",
@@ -50016,6 +50052,10 @@
             "pattern": "^-?[0-9]+\\.[0-9]{6}$",
             "description": "The same amount as a decimal USD string with six places."
           },
+          "transferTenths": {
+            "type": "integer",
+            "description": "Data transfer charged above the included amount, in tenths of a GB"
+          },
           "volumeMicros": {
             "type": "string",
             "pattern": "^-?[0-9]+$",
@@ -50188,7 +50228,7 @@
           "monthlyLimitMicros": {
             "type": ["string", "null"],
             "pattern": "^-?[0-9]+$",
-            "description": "Monthly spending limit of the key; null when none. At the limit, new launches and starts with this key answer 403 `key_limit_reached`; servers already running are not stopped, in micros: integer millionths of a US dollar, as a string."
+            "description": "Monthly spending limit of the key; null when none. At the limit, new launches, starts and volume creates with this key answer 403 `key_limit_reached`; servers already running are not stopped and volumes are not deleted, in micros: integer millionths of a US dollar, as a string."
           },
           "monthlyLimitUsd": {
             "type": ["string", "null"],
@@ -50198,7 +50238,7 @@
           "monthToDateMicros": {
             "type": "string",
             "pattern": "^-?[0-9]+$",
-            "description": "This UTC month's usage of the servers and endpoints launched with this key, in micros: integer millionths of a US dollar, as a string."
+            "description": "This UTC month's usage of the servers and endpoints launched with this key and the storage of volumes created with it, in micros: integer millionths of a US dollar, as a string."
           },
           "monthToDateUsd": {
             "type": "string",

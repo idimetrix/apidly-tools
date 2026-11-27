@@ -1022,8 +1022,9 @@ export class Apidly {
         call("apiKeys.rotate", { id }, { body: body ?? {}, ...o }),
       /**
        * Set a key's monthly spending limit in US cents, or remove it with `null`. It counts this UTC month's usage of the
-       * servers and endpoints launched with the key; at the limit, new launches and starts with that key answer 403
-       * `key_limit_reached`. Servers already running are not stopped.
+       * servers and endpoints launched with the key and the storage of volumes created with it; at the limit, new
+       * launches, starts and volume creates with that key answer 403 `key_limit_reached`. Servers already running are
+       * not stopped and volumes are not deleted.
        * @param {string} id @param {number | null} monthlyLimitCents @param {RequestOptions} [o]
        * @returns {Promise<{ key: { id: string, monthlyLimitMicros: string | null, monthlyLimitUsd: string | null, monthToDateMicros: string, monthToDateUsd: string } }>}
        */

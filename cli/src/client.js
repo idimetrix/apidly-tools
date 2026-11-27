@@ -81,11 +81,12 @@ export function createClient({
    * @param {string} method
    * @param {string} path path under /api/v1
    * @param {{ query?: Record<string, unknown>, body?: unknown, idempotencyKey?: string, rawBody?: string, contentType?: string, raw?: boolean, binary?: boolean, anonymous?: boolean, sessionId?: string }} [opts]
-   * With an idempotency key a failed attempt (network error, 429, 502-504) is retried up to twice.
+   * A failed attempt (network error, 429, 502-504) is retried up to twice for a GET, or for a write that carries an
+   * idempotency key. A `Retry-After` longer than 10 seconds is not waited out: the error is raised with `retryAfter`.
    * @returns {Promise<{ status: number, data: any }>}
    */
   async function requestFull(method, path, opts = {}) {
-    const attempts = opts.idempotencyKey ? 3 : 1;
+    const attempts = opts.idempotencyKey || method === "GET" ? 3 : 1;
     for (let n = 1; ; n++) {
       try {
         return await requestOnce(method, path, opts);
@@ -98,7 +99,11 @@ export function createClient({
         if (!retryable || n >= attempts) {
           throw e;
         }
-        await sleep(Math.min((err.retryAfter ?? n) * 1000, 10_000));
+        const wait = err.retryAfter ?? n;
+        if (wait > 10) {
+          throw e;
+        }
+        await sleep(wait * 1000);
       }
     }
   }

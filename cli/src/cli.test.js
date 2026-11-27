@@ -301,11 +301,16 @@ describe("error mapping", () => {
     expect(text).not.toContain("deleting servers");
   });
   it("end to end: 402 and 429 through main", async () => {
-    const { fn } = stubFetch({
+    const { fn, calls } = stubFetch({
       "GET /me": {
         status: 429,
         body: { error: { code: "rate_limited", message: "slow" } },
         headers: { "retry-after": "7" },
+      },
+      "GET /balance": {
+        status: 429,
+        body: { error: { code: "rate_limited", message: "slow" } },
+        headers: { "retry-after": "90" },
       },
       "GET /usage": {
         status: 402,
@@ -314,9 +319,24 @@ describe("error mapping", () => {
         },
       },
     });
-    expect((await run(["whoami"], { fetch: fn })).err).toContain(
+    const sleeps = /** @type {number[]} */ ([]);
+    const sleep = async (/** @type {number} */ ms) => {
+      sleeps.push(ms);
+    };
+    expect((await run(["whoami"], { fetch: fn, sleep })).err).toContain(
       "Retry in 7 seconds"
     );
+    // A read is retried twice, waiting the Retry-After each time.
+    expect(calls.filter((c) => c.url.pathname.endsWith("/me"))).toHaveLength(3);
+    expect(sleeps).toEqual([7000, 7000]);
+    // A Retry-After over 10 seconds is the caller's to honour: no wait, no retry.
+    const before = sleeps.length;
+    const long = await run(["balance"], { fetch: fn, sleep });
+    expect(long.err).toContain("Retry in 90 seconds");
+    expect(sleeps).toHaveLength(before);
+    expect(
+      calls.filter((c) => c.url.pathname.endsWith("/balance"))
+    ).toHaveLength(1);
     const r = await run(["usage"], {
       fetch: fn,
       env: { APIDLY_API_URL: "https://x.test" },

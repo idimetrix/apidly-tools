@@ -2152,8 +2152,8 @@
     "text": "rotate: 古いシークレットを使える期間: 0 (既定、すぐに失効)、30m、1h ... 最大 24h"
   },
   "cmd.api-keys.opt.monthly-limit": {
-    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
-    "text": "create, limit: このキーで起動したサーバーとエンドポイントに対する月間の利用上限 (USD、none で削除)。上限に達すると、このキーでの新しい起動と開始は拒否されます。稼働中のサーバーは停止されません"
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key and the volumes created with it (none removes it). At the limit new launches, starts and volume creates with the key are refused; running servers are not stopped and volumes are not deleted",
+    "text": "create, limit: このキーで起動したサーバーとエンドポイント、およびこのキーで作成したボリュームに対する月間の利用上限 (USD、none で削除)。上限に達すると、このキーでの新しい起動、開始、ボリューム作成は拒否されます。稼働中のサーバーは停止されず、ボリュームも削除されません"
   },
   "cmd.endpoints.opt.model": {
     "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",

@@ -2152,8 +2152,8 @@
     "text": "rotate: berapa lama rahasia lama tetap berfungsi: 0 (bawaan, langsung dicabut), 30m, 1h ... hingga 24h"
   },
   "cmd.api-keys.opt.monthly-limit": {
-    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
-    "text": "create, limit: batas pengeluaran bulanan dalam USD untuk server dan endpoint yang diluncurkan dengan kunci (none menghapusnya). Saat batas tercapai, peluncuran dan start baru dengan kunci ditolak; server yang berjalan tidak dihentikan"
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key and the volumes created with it (none removes it). At the limit new launches, starts and volume creates with the key are refused; running servers are not stopped and volumes are not deleted",
+    "text": "create, limit: batas pengeluaran bulanan dalam USD untuk server dan endpoint yang diluncurkan dengan kunci serta volume yang dibuat dengannya (none menghapusnya). Saat batas tercapai, peluncuran, start, dan pembuatan volume baru dengan kunci ditolak; server yang berjalan tidak dihentikan dan volume tidak dihapus"
   },
   "cmd.endpoints.opt.model": {
     "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",

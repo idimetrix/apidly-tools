@@ -2152,8 +2152,8 @@
     "text": "rotate: πόσο καιρό λειτουργεί ακόμη το παλιό μυστικό: 0 (προεπιλογή, ανακαλείται αμέσως), 30m, 1h ... έως 24h"
   },
   "cmd.api-keys.opt.monthly-limit": {
-    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
-    "text": "create, limit: μηνιαίο όριο δαπανών σε USD για τους διακομιστές και τα endpoints που εκκινήθηκαν με το κλειδί (το none το καταργεί). Στο όριο οι νέες εκκινήσεις με το κλειδί απορρίπτονται· οι διακομιστές που λειτουργούν δεν σταματούν"
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key and the volumes created with it (none removes it). At the limit new launches, starts and volume creates with the key are refused; running servers are not stopped and volumes are not deleted",
+    "text": "create, limit: μηνιαίο όριο δαπανών σε USD για τους διακομιστές και τα endpoints που εκκινήθηκαν με το κλειδί και τους τόμους που δημιουργήθηκαν με αυτό (το none το καταργεί). Στο όριο οι νέες εκκινήσεις, οι εκκινήσεις και οι δημιουργίες τόμων με το κλειδί απορρίπτονται· οι διακομιστές που λειτουργούν δεν σταματούν και οι τόμοι δεν διαγράφονται"
   },
   "cmd.endpoints.opt.model": {
     "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",

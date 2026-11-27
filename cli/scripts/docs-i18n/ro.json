@@ -2152,8 +2152,8 @@
     "text": "rotate: cât timp mai funcționează secretul vechi: 0 (implicit, revocat imediat), 30m, 1h ... până la 24h"
   },
   "cmd.api-keys.opt.monthly-limit": {
-    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
-    "text": "create, limit: limită lunară de cheltuieli în USD pentru serverele și endpointurile lansate cu cheia (none o elimină). La limită, lansările și pornirile noi cu cheia sunt refuzate; serverele care rulează nu sunt oprite"
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key and the volumes created with it (none removes it). At the limit new launches, starts and volume creates with the key are refused; running servers are not stopped and volumes are not deleted",
+    "text": "create, limit: limită lunară de cheltuieli în USD pentru serverele și endpointurile lansate cu cheia și pentru volumele create cu ea (none o elimină). La limită, lansările, pornirile și crearea de volume noi cu cheia sunt refuzate; serverele care rulează nu sunt oprite, iar volumele nu sunt șterse"
   },
   "cmd.endpoints.opt.model": {
     "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",
