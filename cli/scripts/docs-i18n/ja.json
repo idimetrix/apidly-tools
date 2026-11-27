@@ -1,0 +1,2622 @@
+{
+  "page.title": {
+    "en": "Command-line tool",
+    "text": "コマンドラインツール"
+  },
+  "page.description": {
+    "en": "Install the apidly command, sign in with an API key and manage servers, endpoints, storage, keys, billing and teams from your terminal or scripts.",
+    "text": "apidly コマンドをインストールし、API キーでサインインして、サーバー、エンドポイント、ストレージ、キー、請求、チームをターミナルやスクリプトから管理します。"
+  },
+  "p.intro": {
+    "en": "The `apidly` command does from a terminal what the console does: list prices, deploy servers, open SSH sessions, read logs, run serverless endpoints, manage storage, keys, budget and billing. It uses the [public API](/docs/api-reference) and an [API key](/docs/api-keys), and covers every operation in the API. It needs Node 18 or newer and has no other dependencies.",
+    "text": "`apidly` コマンドは、コンソールでできることをターミナルで行います。料金の一覧表示、サーバーのデプロイ、SSH セッションの開始、ログの読み取り、サーバーレスエンドポイントの実行、ストレージ、キー、予算、請求の管理が可能です。[公開 API](/docs/api-reference) と [API キー](/docs/api-keys) を使用し、API のすべての操作を網羅しています。Node 18 以降が必要で、他の依存関係はありません。"
+  },
+  "h.install": {
+    "en": "Install and sign in",
+    "text": "インストールとサインイン"
+  },
+  "p.install.download": {
+    "en": "The CLI is not on the npm registry yet. Download it from this site, check it against the checksum list and install the file. You need Node 18 or newer.",
+    "text": "CLI はまだ npm レジストリにありません。このサイトからダウンロードし、チェックサム一覧で検証してから、ファイルをインストールします。Node 18 以降が必要です。"
+  },
+  "p.install.checksum": {
+    "en": "The checksum catches a damaged or truncated download. The file and the list come from the same site, so it is not a defence against that site itself being compromised. `https://apidly.com/downloads/latest.json` lists the current version and the hash of every file; to update, repeat the commands with the new file name.",
+    "text": "チェックサムは、破損または途切れたダウンロードを検出します。ファイルと一覧は同じサイトから提供されるため、サイト自体が侵害された場合には保護になりません。`https://apidly.com/downloads/latest.json` に現在のバージョンと各ファイルのハッシュが記載されています。更新するには、新しいファイル名でコマンドを繰り返します。"
+  },
+  "p.install.npm": {
+    "en": "npm 11 and older can also install straight from the address that always points at the newest release; npm 12 refuses remote addresses unless you add `--allow-remote=root`:",
+    "text": "npm 11 以前では、常に最新リリースを指すアドレスから直接インストールすることもできます。npm 12 は、`--allow-remote=root` を付けない限りリモートアドレスを拒否します。"
+  },
+  "p.install.planned": {
+    "en": "Packages on the npm registry (`@apidly/cli`) and on PyPI are planned; this page will change when they exist.",
+    "text": "npm レジストリ (`@apidly/cli`) と PyPI のパッケージは計画中です。公開された時点でこのページが変わります。"
+  },
+  "p.install.init": {
+    "en": "`apidly init` is the guided first run. It says where to create a key in the console (API keys), asks for it (the text is hidden), checks it, and saves it in `~/.config/apidly/config.json`, readable only by you. If you have no SSH key registered yet it offers to upload `~/.ssh/id_ed25519.pub` (or the file you name with `--ssh-key-file`), then shows your balance and the cheapest server in stock. When stdin is not a terminal it asks nothing: pass `--key KEY` (or set `APIDLY_API_KEY`) and `--upload-ssh-key` if you want the key uploaded; without a key it stops with exit code 1. `apidly login` only saves a key. For CI, set the `APIDLY_API_KEY` environment variable instead. `apidly logout` removes the saved key.",
+    "text": "`apidly init` はガイド付きの初回セットアップです。コンソールのどこでキーを作成するか (API キー) を案内し、キーを尋ね (テキストは非表示)、検証したうえで、自分だけが読める `~/.config/apidly/config.json` に保存します。SSH キーをまだ登録していない場合は `~/.ssh/id_ed25519.pub` (または `--ssh-key-file` で指定したファイル) のアップロードを提案し、その後、残高と在庫のある最安のサーバーを表示します。stdin が端末でない場合は何も尋ねません。キーをアップロードしたい場合は `--key KEY` (または `APIDLY_API_KEY` の設定) と `--upload-ssh-key` を渡してください。キーがない場合は終了コード 1 で止まります。`apidly login` はキーを保存するだけです。CI では代わりに環境変数 `APIDLY_API_KEY` を設定します。`apidly logout` は保存したキーを削除します。"
+  },
+  "p.install.scopes": {
+    "en": "What a command may do depends on the scope of the key: `read` lists and shows, `servers` also starts, stops and deploys, `full` does everything its creator may do. See [API keys](/docs/api-keys).",
+    "text": "コマンドで何ができるかはキーのスコープによって決まります。`read` は一覧表示と詳細表示、`servers` はさらに起動、停止、デプロイ、`full` は作成者ができることをすべて行えます。[API キー](/docs/api-keys) を参照してください。"
+  },
+  "p.install.doctor": {
+    "en": "Something not working? Run `apidly doctor`. It checks the version, your saved key, the connection to the API, your balance and your SSH keys, and says how to fix what is wrong. `apidly doctor --offline` skips the checks that need the network.",
+    "text": "うまく動かないときは `apidly doctor` を実行してください。バージョン、保存したキー、API への接続、残高、SSH キーを確認し、問題の直し方を表示します。`apidly doctor --offline` はネットワークが必要な確認を省きます。"
+  },
+  "h.up": {
+    "en": "From a goal to a running server",
+    "text": "目的から実行中のサーバーまで"
+  },
+  "p.up.goal": {
+    "en": "`apidly up GOAL` chooses the app and the server the same way Quick start in the console does: the goals are `chat`, `images`, `notebook`, `train` and `api` (also `transcribe` and `server`). It prints the server, the price per hour while it runs, the cost for the hours you asked for (`--hours`, default 2) and what the disk costs while the server is stopped, and asks before it starts anything (`--yes` skips the question). `--budget` is the most you want to pay per running hour, disk included; when nothing fits within it, the cheapest server that fits is shown and marked as over the budget.",
+    "text": "`apidly up GOAL` は、コンソールのクイックスタートと同じ方法でアプリとサーバーを選びます。目的は `chat`、`images`、`notebook`、`train`、`api` です (`transcribe` と `server` もあります)。サーバー、実行中の 1 時間あたりの料金、指定した時間分の費用 (`--hours`、既定は 2)、停止中のディスク料金を表示し、何かを開始する前に確認します (`--yes` で確認を省略)。`--budget` はディスク込みで実行 1 時間あたりに払ってよい上限です。条件に合うものがない場合は、合う中で最安のサーバーが予算超過として表示されます。"
+  },
+  "p.up.autostop": {
+    "en": "The server gets an automatic stop after `--hours` of running (`--no-auto-stop` leaves it off; the disk is kept when it stops). The command then waits with one progress line and prints the address to open and the sign-in. Ctrl-C ends the waiting only: the server keeps starting, and the command prints how to stop it. `--detach` does not wait at all.",
+    "text": "サーバーには `--hours` の実行後に自動停止が設定されます (`--no-auto-stop` で設定しません。停止してもディスクは残ります)。その後コマンドは進行状況の 1 行を表示しながら待ち、開くアドレスとサインイン情報を表示します。Ctrl-C で終わるのは待機だけです。サーバーは起動を続け、コマンドは停止方法を表示します。`--detach` はまったく待ちません。"
+  },
+  "p.up.status": {
+    "en": "`apidly status` is one screen: balance and how long it lasts, every server with its cost so far and when it stops by itself, and what needs you: a low balance, a running server without an automatic stop, a launch that failed with \"Try instead\" commands for servers that are in stock.",
+    "text": "`apidly status` は 1 画面です。残高とあと何日もつか、各サーバーのこれまでの費用と自動で止まる時刻、そして対応が必要なこと (残高不足、自動停止のない実行中サーバー、在庫のあるサーバー向けの \"Try instead\" コマンド付きの失敗した起動) を表示します。"
+  },
+  "p.up.all": {
+    "en": "`apidly stop --all` and `apidly destroy --all` list the servers they would touch and what keeps costing money (a stopped server still pays for its disk) before they ask. `--older-than 2h` keeps only servers created at least that long ago.",
+    "text": "`apidly stop --all` と `apidly destroy --all` は、確認する前に対象のサーバーと、引き続き費用がかかるもの (停止中のサーバーもディスク料金がかかります) を一覧表示します。`--older-than 2h` を付けると、それ以上前に作成されたサーバーだけが対象になります。"
+  },
+  "h.deploy": {
+    "en": "Deploy a server",
+    "text": "サーバーをデプロイする"
+  },
+  "p.deploy.confirm": {
+    "en": "Before it sends anything, `deploy` shows the hourly price and the storage price and asks you to confirm. Add `--yes` to skip the question in scripts. If your organization [requires approval](/docs/why-was-my-request-reviewed) for new servers, the command says the request is waiting; nothing is charged until an owner or admin approves it.",
+    "text": "何かを送信する前に、`deploy` は 1 時間あたりの料金とストレージ料金を表示し、確認を求めます。スクリプトで質問を省略するには `--yes` を付けます。組織で新しいサーバーに[承認が必要](/docs/why-was-my-request-reviewed)な場合、コマンドはリクエストが保留中であることを伝えます。オーナーまたは管理者が承認するまで、料金は発生しません。"
+  },
+  "p.deploy.env": {
+    "en": "`--env-file FILE` reads `KEY=VALUE` lines (comments, `export` and quotes are understood); `--env K=V` overrides single values. Placement flags (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) narrow which machines may be used. `--wait` (also on `start` and `stop`) polls until the server is `running` or `stopped`; it stops with an error if the server fails or if `--timeout` seconds (default 600) pass. Progress goes to stderr, so a script can still read stdout.",
+    "text": "`--env-file FILE` は `KEY=VALUE` 行を読み取ります（コメント、`export`、引用符に対応）。`--env K=V` は個別の値を上書きします。配置フラグ (`--region`、`--hosting`、`--min-cpu`、`--min-ram`、`--min-down`、`--min-up`、`--min-cuda`、`--direct-ports`) は、使用できるマシンを絞り込みます。`--wait` (`start` と `stop` でも使用可) は、サーバーが `running` または `stopped` になるまでポーリングし、サーバーが失敗した場合、または `--timeout` 秒（デフォルト 600）が経過した場合はエラーで終了します。進行状況は stderr に出力されるため、スクリプトは引き続き stdout を読み取れます。"
+  },
+  "p.deploy.idempotency": {
+    "en": "`deploy` and `topup` send an `Idempotency-Key` so a retry cannot create a second server or checkout. The command makes one up; pass `--idempotency-key KEY` to reuse your own.",
+    "text": "`deploy`、`topup` は `Idempotency-Key` を送信するため、再試行しても 2 台目のサーバーや 2 回目の支払いが作成されることはありません。コマンドが自動で生成します。独自のキーを再利用するには `--idempotency-key KEY` を指定します。"
+  },
+  "p.deploy.filters": {
+    "en": "The plan catalogue is filtered in two places. The API applies `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` and `--availability`, and orders by `recommended`, `price`, `perf`, `perf-per-dollar` or `vram`. `plans` applies `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` and the remaining sort keys (`price-desc`, `ram`, `cpu`, `gpus`, `name`) itself on what comes back.",
+    "text": "プランカタログは 2 か所でフィルタリングされます。API は `--gpu`、`--min-vram`、`--min-ram`、`--min-cpu`、`--max-price`、`--region`、`--hosting`、`--min-perf`、`--availability` を適用し、`recommended`、`price`、`perf`、`perf-per-dollar`、`vram` で並べ替えます。`plans` 自身は、`--gpus`、`--tier`、`--min-disk`、`--available`、`--limit` と、その他の並べ替えキー (`price-desc`、`ram`、`cpu`、`gpus`、`name`) を、返ってきた結果に適用します。"
+  },
+  "h.bulk": {
+    "en": "Several servers at once",
+    "text": "複数のサーバーを一度に"
+  },
+  "p.bulk.ids": {
+    "en": "`start`, `stop`, `restart`, `reboot`, `recreate` and `destroy` take any number of ids. They run in order, a failure does not stop the rest, and the exit code is `1` if any id failed. `apidly servers start|stop|...` is the same command; `servers` also routes `create`, `logs`, `exec`, `ssh`, `scp` and `automation`.",
+    "text": "`start`、`stop`、`restart`、`reboot`、`recreate`、`destroy` は任意の数の ID を受け取ります。順番に実行され、1 つが失敗しても他は止まらず、いずれかの ID が失敗した場合の終了コードは `1` です。`apidly servers start|stop|...` は同じコマンドです。`servers` は `create`、`logs`、`exec`、`ssh`、`scp`、`automation` も振り分けます。"
+  },
+  "p.bulk.reboot": {
+    "en": "`reboot` is `restart`: the API has one restart action.",
+    "text": "`reboot` は `restart` と同じです。API の再起動アクションは 1 つだけです。"
+  },
+  "h.secrets": {
+    "en": "Secrets are never arguments",
+    "text": "シークレットは引数にならない"
+  },
+  "p.secrets.intro": {
+    "en": "Values for secrets and registry tokens are read from a hidden prompt or from stdin, never from an argument, because arguments end up in shell history and the process list:",
+    "text": "シークレットとレジストリトークンの値は、非表示のプロンプトまたは stdin から読み取られ、引数からは読み取られません。引数はシェルの履歴やプロセス一覧に残るためです。"
+  },
+  "p.secrets.printed": {
+    "en": "The only secrets the CLI ever prints are the ones the API returns once, when you create them: a new API key (`api-keys create`) and a webhook signing secret (`webhooks add`). Store them then.",
+    "text": "CLI が出力するシークレットは、API が作成時に 1 度だけ返すものに限られます。新しい API キー (`api-keys create`) と Webhook 署名シークレット (`webhooks add`) です。そのときに保存してください。"
+  },
+  "h.reference": {
+    "en": "Command reference",
+    "text": "コマンドリファレンス"
+  },
+  "label.command": {
+    "en": "Command",
+    "text": "コマンド"
+  },
+  "label.commandDoes": {
+    "en": "What it does",
+    "text": "動作"
+  },
+  "cmd.login.summary": {
+    "en": "Save your API key",
+    "text": "API キーを保存します"
+  },
+  "cmd.logout.summary": {
+    "en": "Remove the saved API key",
+    "text": "保存した API キーを削除します"
+  },
+  "cmd.whoami.summary": {
+    "en": "Show the organization, balance and runway",
+    "text": "組織、残高、稼働可能時間を表示します"
+  },
+  "cmd.plans.summary": {
+    "en": "List GPU plans with price and availability, or one plan's price history",
+    "text": "料金と空き状況つきで GPU プランを一覧表示するか、1 つのプランの価格履歴を表示します"
+  },
+  "cmd.templates.summary": {
+    "en": "List, show, create, update or delete templates",
+    "text": "テンプレートを一覧表示、表示、作成、更新、削除します"
+  },
+  "cmd.ssh-keys.summary": {
+    "en": "List, add, rename or remove SSH keys",
+    "text": "SSH キーを一覧表示、追加、名前変更、削除します"
+  },
+  "cmd.servers.summary": {
+    "en": "List servers, show one, rename it or read its events",
+    "text": "サーバーを一覧表示するか、1 台を表示、名前変更、またはそのイベントを読み取ります"
+  },
+  "cmd.deploy.summary": {
+    "en": "Request a new server",
+    "text": "新しいサーバーをリクエストします"
+  },
+  "cmd.start.summary": {
+    "en": "Start stopped servers",
+    "text": "停止中のサーバーを起動します"
+  },
+  "cmd.stop.summary": {
+    "en": "Stop running servers (the disk is kept and still billed)",
+    "text": "実行中のサーバーを停止します（ディスクは残り、引き続き課金されます）"
+  },
+  "cmd.restart.summary": {
+    "en": "Restart servers",
+    "text": "サーバーを再起動します"
+  },
+  "cmd.reboot.summary": {
+    "en": "Reboot servers (same as restart; --hard stops them first and starts them again)",
+    "text": "サーバーを再起動します（restart と同じ。--hard は先に停止してから再び起動します）"
+  },
+  "cmd.recreate.summary": {
+    "en": "Erase every file on servers, /workspace included, and recreate them from a freshly pulled image (asks first)",
+    "text": "サーバー上のすべてのファイル (/workspace を含む) を消去し、新たに取得したイメージから作り直す (先に確認します)"
+  },
+  "cmd.recycle.summary": {
+    "en": "Deprecated name of `apidly recreate`: erase every file on servers and recreate them (asks first)",
+    "text": "`apidly recreate` の非推奨の旧名: サーバー上のすべてのファイルを消去して作り直す (先に確認します)"
+  },
+  "cmd.destroy.summary": {
+    "en": "Delete servers and their disks (cannot be undone)",
+    "text": "サーバーとそのディスクを削除します（元に戻せません）"
+  },
+  "cmd.logs.summary": {
+    "en": "Show server logs",
+    "text": "サーバーのログを表示します"
+  },
+  "cmd.ssh.summary": {
+    "en": "Open an SSH session to a running server",
+    "text": "実行中のサーバーへの SSH セッションを開きます"
+  },
+  "cmd.usage.summary": {
+    "en": "What you were charged",
+    "text": "請求された内容"
+  },
+  "cmd.init.summary": {
+    "en": "First run: save an API key, add your SSH key, see balance and prices",
+    "text": "初回セットアップ: API キーを保存し、SSH キーを追加し、残高と料金を確認"
+  },
+  "cmd.up.summary": {
+    "en": "One command from a goal to a running server (chat, images, notebook, train, api)",
+    "text": "1 つのコマンドで目的から実行中のサーバーまで (chat、images、notebook、train、api)"
+  },
+  "cmd.status.summary": {
+    "en": "One screen: balance and runway, running servers and their cost, anything that needs you",
+    "text": "1 画面: 残高ともつ期間、実行中のサーバーと費用、対応が必要なこと"
+  },
+  "cmd.deployments.summary": {
+    "en": "List server requests, show one, cancel one, or launch one again",
+    "text": "サーバーリクエストを一覧表示するか、1 件を表示、キャンセル、またはもう一度起動します"
+  },
+  "cmd.balance.summary": {
+    "en": "Show the prepaid balance, burn rate and runway",
+    "text": "前払い残高、消費ペース、稼働可能時間を表示します"
+  },
+  "cmd.ledger.summary": {
+    "en": "List credits and charges, newest first",
+    "text": "クレジットと料金を新しい順に一覧表示します"
+  },
+  "cmd.invoices.summary": {
+    "en": "List invoices, receipts and statements",
+    "text": "請求書、領収書、明細書を一覧表示します"
+  },
+  "cmd.statements.summary": {
+    "en": "List monthly statements, or show one month (totals, servers, volumes)",
+    "text": "月次明細書を一覧表示するか、1 か月分（合計、サーバー、ボリューム）を表示します"
+  },
+  "cmd.topup.summary": {
+    "en": "Start a checkout to add credit (prints the payment link)",
+    "text": "クレジットを追加するための支払いを開始します（支払いリンクを出力）"
+  },
+  "cmd.team.summary": {
+    "en": "List the members and roles of your organization",
+    "text": "組織のメンバーとロールを一覧表示します"
+  },
+  "cmd.benchmarks.summary": {
+    "en": "Measured performance per GPU class (our own benchmark runs)",
+    "text": "GPU クラスごとの実測性能 (当社自身のベンチマーク)"
+  },
+  "cmd.gpus.summary": {
+    "en": "List GPU models with the lowest price and availability",
+    "text": "最安料金と空き状況つきで GPU モデルを一覧表示します"
+  },
+  "cmd.regions.summary": {
+    "en": "List the regions your servers run in",
+    "text": "サーバーが稼働しているリージョンを一覧表示します"
+  },
+  "cmd.webhooks.summary": {
+    "en": "List, add or remove webhook endpoints and read their deliveries",
+    "text": "Webhook エンドポイントを一覧表示、追加、削除し、その配信を読み取ります"
+  },
+  "cmd.support.summary": {
+    "en": "Open, read, reply to and close support tickets",
+    "text": "サポートチケットを開き、読み取り、返信し、閉じます"
+  },
+  "cmd.groups.summary": {
+    "en": "Manage server groups (a desired number of identical servers)",
+    "text": "サーバーグループ（同一サーバーの希望数）を管理します"
+  },
+  "cmd.exec.summary": {
+    "en": "Run a command on a server: over your own ssh when it runs, ls/du/rm through the API when it is stopped",
+    "text": "サーバーでコマンドを実行します。実行中はご自身の ssh で、停止中は API 経由の ls/du/rm で実行します"
+  },
+  "cmd.terminal.summary": {
+    "en": "Address and password of a running server's browser terminal (deploy with --web-terminal)",
+    "text": "実行中サーバーのブラウザーターミナルのアドレスとパスワード（--web-terminal を付けてデプロイ）"
+  },
+  "cmd.save-image.summary": {
+    "en": "Script that saves a running server as an image in your own registry (you run it on the server)",
+    "text": "実行中のサーバーを自分のレジストリにイメージとして保存するスクリプト (サーバー上で実行します)"
+  },
+  "cmd.secrets.summary": {
+    "en": "List, set or delete organization secrets (values are write-only)",
+    "text": "組織のシークレットを一覧表示、設定、削除します（値は書き込み専用）"
+  },
+  "cmd.scp.summary": {
+    "en": "Copy files to or from a running server with scp",
+    "text": "scp で実行中のサーバーとの間でファイルをコピーします"
+  },
+  "cmd.openapi.summary": {
+    "en": "Print the address of the OpenAPI document, or download it",
+    "text": "OpenAPI ドキュメントのアドレスを出力するか、ダウンロードします"
+  },
+  "cmd.config.summary": {
+    "en": "Read or change saved settings (api-url) and switch between saved profiles",
+    "text": "保存した設定 (api-url) を読み取り、または変更し、保存したプロファイルを切り替えます"
+  },
+  "cmd.automation.summary": {
+    "en": "Read, set or clear a server's automation rules",
+    "text": "サーバーの自動化ルールを読み取り、設定、またはクリアします"
+  },
+  "cmd.volumes.summary": {
+    "en": "List, show, create, price, rename or delete persistent volumes",
+    "text": "永続ボリュームの一覧、表示、作成、料金確認、名前変更、削除"
+  },
+  "cmd.transfers.summary": {
+    "en": "Copy data between servers",
+    "text": "サーバー間でデータをコピーするか、クラウドストレージへバックアップして復元します"
+  },
+  "cmd.registries.summary": {
+    "en": "List, add or remove private image registry logins",
+    "text": "プライベートイメージレジストリのログイン情報を一覧表示、追加、削除します"
+  },
+  "cmd.api-keys.summary": {
+    "en": "List, create, edit, rotate or revoke API keys",
+    "text": "API キーの一覧、作成、編集、ローテーション、失効"
+  },
+  "cmd.endpoints.summary": {
+    "en": "Serverless endpoints: create, scale, pause, read metrics and call them",
+    "text": "サーバーレスエンドポイント: 作成、スケール、一時停止、メトリクスの読み取り、呼び出し"
+  },
+  "cmd.budget.summary": {
+    "en": "Show or change the monthly budget and alert levels",
+    "text": "月次予算とアラートしきい値を表示または変更します"
+  },
+  "cmd.billing.summary": {
+    "en": "Balance, ledger, invoices, usage, top-up and billing details",
+    "text": "残高、元帳、請求書、使用量、チャージ、請求情報"
+  },
+  "cmd.activity.summary": {
+    "en": "Read the organization's activity trail",
+    "text": "組織のアクティビティログを読み取ります"
+  },
+  "cmd.notifications.summary": {
+    "en": "Show or change notification switches",
+    "text": "通知スイッチを表示または変更します"
+  },
+  "cmd.filters.summary": {
+    "en": "List, save or delete saved plan filters (the deploy wizard's saved searches)",
+    "text": "保存済みのプランフィルターの一覧、保存、削除 (デプロイウィザードの保存済み検索)"
+  },
+  "cmd.watch.summary": {
+    "en": "Get one email when an unavailable plan is back (14-day watch)",
+    "text": "在庫切れのプランが戻ったらメールを 1 通受け取る (14 日間ウォッチ)"
+  },
+  "cmd.cost.summary": {
+    "en": "What one server has cost, since creation and this month",
+    "text": "1 台のサーバーの費用 (作成以来と今月分)"
+  },
+  "cmd.ports.summary": {
+    "en": "Check whether each port of a running server answers",
+    "text": "実行中サーバーの各ポートが応答するかを確認"
+  },
+  "cmd.invoice.summary": {
+    "en": "Save one invoice as its printable HTML page",
+    "text": "請求書を 1 件、印刷できる HTML ページとして保存"
+  },
+  "cmd.export.summary": {
+    "en": "Write your servers, volumes and SSH keys as an apidly.yaml file, or download usage, ledger or activity as a CSV file",
+    "text": "サーバー、ボリューム、SSH キーを apidly.yaml ファイルとして書き出すか、利用状況、台帳、アクティビティを CSV ファイルでダウンロード"
+  },
+  "cmd.refund.summary": {
+    "en": "Ask for a refund (opens a billing ticket; no money moves until a person decides)",
+    "text": "返金を依頼 (請求チケットを作成。担当者が判断するまでお金は動きません)"
+  },
+  "cmd.org.summary": {
+    "en": "Rename the organization, change its billing email or country, or its launch defaults",
+    "text": "組織の名前、請求先メールや国、または起動時の既定値を変更する"
+  },
+  "cmd.completion.summary": {
+    "en": "Print a shell completion script (bash, zsh or fish)",
+    "text": "シェル補完スクリプト（bash、zsh、fish）を出力します"
+  },
+  "cmd.doctor.summary": {
+    "en": "Check your setup (version, config, key, API, balance, SSH, completion) and say how to fix what is wrong",
+    "text": "セットアップ（バージョン、設定、キー、API、残高、SSH、補完）を確認し、問題の直し方を示します"
+  },
+  "cmd.doctor.opt.offline": {
+    "en": "Skip the checks that need the network (version, API, key, balance, account SSH keys, servers)",
+    "text": "ネットワークが必要な確認（バージョン、API、キー、残高、アカウントの SSH キー、サーバー）を省きます"
+  },
+  "cmd.gateway.summary": {
+    "en": "HTTPS addresses of a server's ports: list, add, public or private, IP allowlist, domains",
+    "text": "サーバーのポートの HTTPS アドレス: 一覧、追加、公開または非公開、IP 許可リスト、ドメイン"
+  },
+  "tpl.limited": {
+    "en": "{summary} (not available on every account yet)",
+    "text": "{summary}(まだすべてのアカウントでは利用できません)"
+  },
+  "cmd.quote.summary": {
+    "en": "Price the reserved terms (1, 3 or 6 months) for a running server",
+    "text": "実行中のサーバーの予約期間（1、3、6 か月）の料金を見積もります"
+  },
+  "cmd.reserve.summary": {
+    "en": "Reserve a running server for 1, 3 or 6 months at a lower hourly price",
+    "text": "実行中のサーバーを 1、3、6 か月間、割引された時間料金で予約します"
+  },
+  "cmd.extend.summary": {
+    "en": "Add 1, 3 or 6 months to a server's active reservation (priced by `apidly quote ID`)",
+    "text": "サーバーの有効な予約に 1、3、6 か月を追加します（料金は `apidly quote ID` で確認）"
+  },
+  "cmd.reservations.summary": {
+    "en": "List reserved terms, or end one early",
+    "text": "予約した期間を一覧表示するか、1 つを早期終了します"
+  },
+  "cmd.cloud-connections.summary": {
+    "en": "List, add or remove cloud storage connections (S3-compatible or B2)",
+    "text": "クラウドストレージ接続（S3 互換または B2）を一覧表示、追加、削除します"
+  },
+  "cmd.referrals.summary": {
+    "en": "Show your referral code and statistics",
+    "text": "紹介コードと統計を表示します"
+  },
+  "p.reference.confirm": {
+    "en": "Commands that delete or revoke something ask you to confirm on a terminal and need `--yes` in a script. `apidly COMMAND --help` prints the same usage and options as below.",
+    "text": "何かを削除または無効化するコマンドは、ターミナルで確認を求め、スクリプトでは `--yes` が必要です。`apidly COMMAND --help` は、以下と同じ使い方とオプションを出力します。"
+  },
+  "group.Account": {
+    "en": "Account",
+    "text": "アカウント"
+  },
+  "tpl.summary": {
+    "en": "{summary}.",
+    "text": "{summary}。"
+  },
+  "label.option": {
+    "en": "Option",
+    "text": "オプション"
+  },
+  "label.optionDoes": {
+    "en": "What it does",
+    "text": "動作"
+  },
+  "cmd.login.opt.key": {
+    "en": "API key (otherwise asked, or read from piped stdin)",
+    "text": "API キー（指定しない場合は入力を求められるか、パイプされた stdin から読み取られます）"
+  },
+  "tpl.listSep": {
+    "en": ", ",
+    "text": "、"
+  },
+  "tpl.alsoAvailable": {
+    "en": "Also available as {names}.",
+    "text": "{names} としても利用できます。"
+  },
+  "cmd.init.opt.key": {
+    "en": "API key (asked on a terminal; required when stdin is not a terminal unless APIDLY_API_KEY is set)",
+    "text": "API キー (端末で入力を求めます。stdin が端末でない場合は、APIDLY_API_KEY が設定されていない限り必須)"
+  },
+  "cmd.init.opt.ssh-key-file": {
+    "en": "SSH public key to offer (default ~/.ssh/id_ed25519.pub, id_ecdsa.pub or id_rsa.pub)",
+    "text": "アップロードを提案する SSH 公開鍵 (既定は ~/.ssh/id_ed25519.pub、id_ecdsa.pub または id_rsa.pub)"
+  },
+  "cmd.init.opt.upload-ssh-key": {
+    "en": "Upload the SSH public key without asking when none is registered",
+    "text": "登録済みの鍵がない場合は確認せずに SSH 公開鍵をアップロード"
+  },
+  "cmd.init.opt.skip-ssh-key": {
+    "en": "Do not offer to upload an SSH key",
+    "text": "SSH キーのアップロードを提案しない"
+  },
+  "cmd.openapi.opt.fetch": {
+    "en": "Download the document and print it as JSON",
+    "text": "ドキュメントをダウンロードして JSON として出力します"
+  },
+  "cmd.org.opt.name": {
+    "en": "New organization name",
+    "text": "組織の新しい名前"
+  },
+  "cmd.org.opt.billing-email": {
+    "en": "Billing email, or none",
+    "text": "請求先メールアドレス、または none"
+  },
+  "cmd.org.opt.country": {
+    "en": "Two-letter country code, or none",
+    "text": "2 文字の国コード、または none"
+  },
+  "group.Servers": {
+    "en": "Servers",
+    "text": "サーバー"
+  },
+  "tpl.shortcut": {
+    "en": "{from} runs {to}",
+    "text": "{from} は {to} を実行します"
+  },
+  "tpl.shortcutSep": {
+    "en": "; ",
+    "text": "。"
+  },
+  "tpl.shortcuts": {
+    "en": "Shortcuts: {list}.",
+    "text": "ショートカット: {list}。"
+  },
+  "tpl.shortcutsMore": {
+    "en": "{list}.",
+    "text": "{list}。"
+  },
+  "cmd.servers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.servers.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.servers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.servers.opt.from": {
+    "en": "usage: first day (YYYY-MM-DD)",
+    "text": "usage: 最初の日 (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.to": {
+    "en": "usage: last day (YYYY-MM-DD)",
+    "text": "usage: 最後の日 (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.include-destroyed": {
+    "en": "Include destroyed servers",
+    "text": "破棄されたサーバーを含めます"
+  },
+  "cmd.servers.opt.status": {
+    "en": "Only these statuses, comma-separated (running, stopped, interrupted, error, ...); destroyed also lists destroyed servers",
+    "text": "これらの状態のみ、カンマ区切り (running、stopped、interrupted、error など)。destroyed は破棄されたサーバーも一覧表示します"
+  },
+  "cmd.servers.opt.pricing": {
+    "en": "Only on_demand or interruptible servers",
+    "text": "on_demand または interruptible のサーバーのみ"
+  },
+  "cmd.servers.opt.search": {
+    "en": "Only servers whose ID, label, GPU model, note or a tag contains TEXT",
+    "text": "ID、ラベル、GPU モデル、メモ、いずれかのタグに TEXT を含むサーバーのみ"
+  },
+  "cmd.servers.opt.force": {
+    "en": "bulk: stop, restart or destroy even while a copy or backup on the server is unfinished",
+    "text": "bulk: サーバー上のコピーやバックアップが終わっていなくても停止、再起動、削除します"
+  },
+  "cmd.servers.opt.range": {
+    "en": "metrics: 1h (default), 6h, 24h or 48h",
+    "text": "metrics: 1h（デフォルト）、6h、24h、48h"
+  },
+  "tpl.repeatable": {
+    "en": "{flag} (repeatable)",
+    "text": "{flag}（繰り返し可）"
+  },
+  "cmd.servers.opt.tag": {
+    "en": "Only servers that carry every one of these tags (repeat or comma-separate)",
+    "text": "これらのタグをすべて持つサーバーのみ（繰り返すか、カンマで区切ります）"
+  },
+  "cmd.servers.opt.add": {
+    "en": "tag: add this tag, repeatable (up to 10 tags per server)",
+    "text": "tag: このタグを追加します。繰り返し可（サーバーあたり最大 10 個）"
+  },
+  "cmd.servers.opt.remove": {
+    "en": "tag: remove this tag, repeatable",
+    "text": "tag: このタグを削除します。繰り返し可"
+  },
+  "cmd.servers.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.deploy.opt.plan": {
+    "en": "Plan slug or id (see `apidly plans`)",
+    "text": "プランのスラッグまたは ID（`apidly plans` を参照）"
+  },
+  "cmd.deploy.opt.template": {
+    "en": "Template slug or id (see `apidly templates`)",
+    "text": "テンプレートのスラッグまたは ID（`apidly templates` を参照）"
+  },
+  "cmd.deploy.opt.disk": {
+    "en": "Disk in GB (default: the larger of plan minimum and template default)",
+    "text": "ディスク (GB)（デフォルト: プランの最小値とテンプレートのデフォルトの大きいほう）"
+  },
+  "cmd.deploy.opt.ssh-key": {
+    "en": "SSH key id, repeatable (see `apidly ssh-keys`)",
+    "text": "SSH キーの ID。繰り返し可（`apidly ssh-keys` を参照）"
+  },
+  "cmd.deploy.opt.label": {
+    "en": "Server label, up to 60 characters",
+    "text": "サーバーのラベル、最大 60 文字"
+  },
+  "cmd.deploy.opt.tag": {
+    "en": "Tag for the new server, repeatable (up to 10)",
+    "text": "新しいサーバーのタグ。繰り返し可（最大 10 個）"
+  },
+  "cmd.deploy.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable",
+    "text": "環境変数 KEY=VALUE。繰り返し可"
+  },
+  "cmd.deploy.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "FILE から KEY=VALUE 行を読み取ります（stdin は -）。--env が優先されます"
+  },
+  "cmd.deploy.opt.interruptible": {
+    "en": "Cheaper price; the server can be paused when demand rises",
+    "text": "低価格。需要が高まるとサーバーが一時停止されることがあります"
+  },
+  "cmd.deploy.opt.on-demand": {
+    "en": "Fixed price, never paused (the default)",
+    "text": "固定価格で、一時停止されません（デフォルト）"
+  },
+  "cmd.deploy.opt.web-terminal": {
+    "en": "Also run a browser terminal on the server (only where the platform offers it; read it with `apidly terminal ID`)",
+    "text": "サーバー上でブラウザーターミナルも実行します（プラットフォームが提供している場合のみ。`apidly terminal ID` で読み取ります）"
+  },
+  "cmd.deploy.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na、eu、ap、または other"
+  },
+  "cmd.deploy.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter または independent"
+  },
+  "cmd.deploy.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "high にすると、高信頼性のマシンだけを使います"
+  },
+  "cmd.deploy.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "CPU コア数の最小値、1 から 512"
+  },
+  "cmd.deploy.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "RAM の最小値 (GB)、1 から 4096"
+  },
+  "cmd.deploy.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "ダウンロード速度の最小値 (Mbps)"
+  },
+  "cmd.deploy.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "アップロード速度の最小値 (Mbps)"
+  },
+  "cmd.deploy.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "CUDA メジャーバージョンの最小値、11 から 30"
+  },
+  "cmd.deploy.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "ポートに直接到達できるマシンのみ"
+  },
+  "cmd.deploy.opt.fallback-plan": {
+    "en": "Plan slug or id to try when the main plan has no machine, repeatable (up to 2)",
+    "text": "メインのプランにマシンがない場合に試すプランのスラッグまたは ID。繰り返し可（最大 2 個）"
+  },
+  "cmd.deploy.opt.volume": {
+    "en": "Persistent volume id to mount",
+    "text": "マウントする永続ボリュームの ID"
+  },
+  "cmd.deploy.opt.mount": {
+    "en": "Mount path for --volume",
+    "text": "--volume のマウントパス"
+  },
+  "cmd.deploy.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "再試行を安全にするため再利用します（デフォルト: ランダム）"
+  },
+  "cmd.deploy.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "サーバーが目的の状態になるまで待ちます"
+  },
+  "cmd.deploy.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "--wait で待つ秒数（デフォルト 600）"
+  },
+  "cmd.deploy.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "確認を求めません"
+  },
+  "cmd.start.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "サーバーが目的の状態になるまで待ちます"
+  },
+  "cmd.start.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "--wait で待つ秒数（デフォルト 600）"
+  },
+  "cmd.stop.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "サーバーが目的の状態になるまで待ちます"
+  },
+  "cmd.stop.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "--wait で待つ秒数（デフォルト 600）"
+  },
+  "cmd.stop.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "すべてのサーバー (stop は実行中のもの)。一覧を表示してから確認します"
+  },
+  "cmd.stop.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "--all と併用: 少なくともこの時間より前に作成されたサーバーのみ (30m、2h、1d)"
+  },
+  "cmd.stop.opt.yes": {
+    "en": "With --all: do not ask first",
+    "text": "--all と併用: 事前に確認しない"
+  },
+  "cmd.reboot.opt.hard": {
+    "en": "Stop the server and start it again (the next minute job starts it), a cleaner restart; files, /workspace included, are kept",
+    "text": "サーバーを停止して再び起動する (次の毎分ジョブが起動します)。よりクリーンな再起動で、ファイル (/workspace を含む) は残ります"
+  },
+  "cmd.destroy.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "すべてのサーバー (stop は実行中のもの)。一覧を表示してから確認します"
+  },
+  "cmd.destroy.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "--all と併用: 少なくともこの時間より前に作成されたサーバーのみ (30m、2h、1d)"
+  },
+  "cmd.destroy.opt.yes": {
+    "en": "Skip the typed confirmation",
+    "text": "入力による確認を省略します"
+  },
+  "cmd.logs.opt.download": {
+    "en": "Save the last 1000 lines to a text file instead of printing",
+    "text": "最後の 1000 行を出力せずテキストファイルに保存します"
+  },
+  "cmd.logs.opt.out": {
+    "en": "--download: file name (default ID-logs.txt)",
+    "text": "--download: ファイル名（デフォルト ID-logs.txt）"
+  },
+  "cmd.logs.opt.tail": {
+    "en": "Number of lines, 1 to 1000 (default 200)",
+    "text": "行数、1 から 1000（デフォルト 200）"
+  },
+  "cmd.logs.opt.follow": {
+    "en": "Keep printing new lines until Ctrl-C (with --since, older lines stay hidden)",
+    "text": "Ctrl-C を押すまで新しい行を出力します（--since を付けると古い行は表示されません）"
+  },
+  "cmd.up.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "実行 1 時間あたりの上限 (USD、ディスク込み、例: 0.50)"
+  },
+  "cmd.up.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "必要な時間: 事前に料金を計算し、自動停止を設定します (既定 2、0.25 〜 720)"
+  },
+  "cmd.up.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "自動停止を設定しない (停止するまで動き続けます)"
+  },
+  "cmd.up.opt.ssh-key": {
+    "en": "SSH key id for templates used over SSH (default: your only key)",
+    "text": "SSH で使うテンプレートの SSH キー ID (既定: 唯一のキー)"
+  },
+  "cmd.up.opt.label": {
+    "en": "Server label",
+    "text": "サーバーのラベル"
+  },
+  "cmd.up.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "サーバーが実行中になるのを待たない"
+  },
+  "cmd.up.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "サーバーを待つ秒数 (既定 900)"
+  },
+  "cmd.up.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "確認を求めません"
+  },
+  "cmd.deployments.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.deployments.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.deployments.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.deployments.opt.status": {
+    "en": "pending_approval, approved, provisioning, active, rejected, failed or cancelled",
+    "text": "pending_approval、approved、provisioning、active、rejected、failed、または cancelled"
+  },
+  "cmd.exec.opt.identity": {
+    "en": "Private key file passed to ssh -i (running server)",
+    "text": "ssh -i に渡す秘密鍵ファイル（実行中のサーバー）"
+  },
+  "cmd.exec.opt.print": {
+    "en": "Print the ssh command instead of running it (running server)",
+    "text": "ssh コマンドを実行せずに出力します（実行中のサーバー）"
+  },
+  "cmd.terminal.opt.show-password": {
+    "en": "Print the password in the table output (JSON output always includes it)",
+    "text": "表形式の出力にパスワードを出力します（JSON 出力には常に含まれます）"
+  },
+  "cmd.save-image.opt.registry": {
+    "en": "Registry login to push to (`apidly registries` lists them)",
+    "text": "プッシュ先のレジストリのログイン (`apidly registries` で一覧表示)"
+  },
+  "cmd.save-image.opt.name": {
+    "en": "Image name on that registry, without the host (for example myteam/my-model)",
+    "text": "そのレジストリでのイメージ名。ホストは含めません (例: myteam/my-model)"
+  },
+  "cmd.save-image.opt.tag": {
+    "en": "Image tag (default latest)",
+    "text": "イメージのタグ (既定は latest)"
+  },
+  "cmd.save-image.opt.include-workspace": {
+    "en": "Also save the /workspace folder (usually large data; anyone who can pull the image can read it)",
+    "text": "/workspace フォルダーも保存します (通常は大きなデータです。イメージを pull できる人は誰でも読めます)"
+  },
+  "cmd.save-image.opt.script": {
+    "en": "Print only the script (to read it or keep it)",
+    "text": "スクリプトだけを出力します (読む、または保存するため)"
+  },
+  "cmd.automation.opt.max-runtime-hours": {
+    "en": "Stop after this many hours (0.25 to 2160)",
+    "text": "この時間数の後に停止します（0.25 から 2160）"
+  },
+  "cmd.automation.opt.idle-threshold": {
+    "en": "GPU use below this percent (1 to 50) counts as idle",
+    "text": "GPU 使用率がこの割合 (1 から 50) を下回ると、アイドルとみなします"
+  },
+  "cmd.automation.opt.idle-minutes": {
+    "en": "Minutes idle before stopping (10 to 1440)",
+    "text": "停止までのアイドル分数（10 から 1440）"
+  },
+  "cmd.automation.opt.destroy-at": {
+    "en": "Destroy at this time (ISO timestamp ending in Z)",
+    "text": "この時刻に破棄します（Z で終わる ISO タイムスタンプ）"
+  },
+  "cmd.automation.opt.stop-at": {
+    "en": "Stop the server at this time (ISO timestamp ending in Z; it must be at least a minute ahead)",
+    "text": "この時刻にサーバーを停止します（Z で終わる ISO タイムスタンプ。少なくとも 1 分先である必要があります）"
+  },
+  "cmd.automation.opt.stop-after-hours": {
+    "en": "Stop the server this many hours from now (same rule as --stop-at)",
+    "text": "今からこの時間数後にサーバーを停止します（--stop-at と同じルール）"
+  },
+  "cmd.automation.opt.spend-cap": {
+    "en": "Stop after this much spend in USD (0.10 and up)",
+    "text": "この金額 (USD) を使った時点で停止します（0.10 以上）"
+  },
+  "cmd.automation.opt.schedule-file": {
+    "en": "JSON {timezone, windows:[{days,start,stop,count?}]} (- for stdin)",
+    "text": "JSON {timezone, windows:[{days,start,stop,count?}]}（stdin は -）"
+  },
+  "cmd.automation.opt.clear": {
+    "en": "Remove a rule: max-runtime, idle, destroy-at, stop-at, spend-cap or schedule",
+    "text": "ルールを削除します: max-runtime、idle、destroy-at、stop-at、spend-cap、または schedule"
+  },
+  "cmd.automation.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "group.SSH": {
+    "en": "SSH",
+    "text": "SSH"
+  },
+  "cmd.ssh-keys.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.ssh-keys.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.ssh-keys.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.ssh-keys.opt.name": {
+    "en": "Name for the new key (default: the key comment or file name)",
+    "text": "新しいキーの名前（デフォルト: キーのコメントまたはファイル名）"
+  },
+  "cmd.ssh-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.ssh.opt.print": {
+    "en": "Print the ssh command instead of running it",
+    "text": "ssh コマンドを実行せずに出力します"
+  },
+  "cmd.ssh.opt.identity": {
+    "en": "Private key file passed to ssh -i",
+    "text": "ssh -i に渡す秘密鍵ファイル"
+  },
+  "cmd.scp.opt.print": {
+    "en": "Print the scp command instead of running it",
+    "text": "scp コマンドを実行せずに出力します"
+  },
+  "cmd.scp.opt.identity": {
+    "en": "Private key file passed to scp -i",
+    "text": "scp -i に渡す秘密鍵ファイル"
+  },
+  "cmd.scp.opt.recursive": {
+    "en": "Copy directories",
+    "text": "ディレクトリをコピーします"
+  },
+  "group.HTTPS addresses": {
+    "en": "HTTPS addresses",
+    "text": "HTTPS アドレス"
+  },
+  "cmd.gateway.opt.public": {
+    "en": "With add: make the new address public (default: private)",
+    "text": "add と併用: 新しいアドレスを公開にします (既定: 非公開)"
+  },
+  "cmd.gateway.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "group.Plans and templates": {
+    "en": "Plans and templates",
+    "text": "プランとテンプレート"
+  },
+  "cmd.plans.opt.gpu": {
+    "en": "GPU model contains NAME (case-insensitive)",
+    "text": "GPU モデルに NAME を含む（大文字小文字は区別しません）"
+  },
+  "cmd.plans.opt.gpus": {
+    "en": "Exactly N GPUs per server",
+    "text": "サーバーあたりちょうど N 基の GPU"
+  },
+  "cmd.plans.opt.tier": {
+    "en": "standard, performance or enterprise",
+    "text": "standard、performance、または enterprise"
+  },
+  "cmd.plans.opt.min-vram": {
+    "en": "Minimum VRAM of each GPU in GB (filtered by the API)",
+    "text": "各 GPU の VRAM の最小値 (GB)（API がフィルタリング）"
+  },
+  "cmd.plans.opt.min-ram": {
+    "en": "Minimum system RAM in GB (filtered by the API)",
+    "text": "システム RAM の最小値 (GB)（API がフィルタリング）"
+  },
+  "cmd.plans.opt.min-cpu": {
+    "en": "Minimum vCPUs (filtered by the API)",
+    "text": "vCPU の最小数（API がフィルタリング）"
+  },
+  "cmd.plans.opt.min-disk": {
+    "en": "Minimum disk in GB",
+    "text": "ディスクの最小値 (GB)"
+  },
+  "cmd.plans.opt.max-price": {
+    "en": "Maximum price per hour in USD (filtered by the API)",
+    "text": "1 時間あたりの最大料金 (USD)（API がフィルタリング）"
+  },
+  "cmd.plans.opt.region": {
+    "en": "na, eu, ap or other (filtered by the API)",
+    "text": "na、eu、ap、または other（API がフィルタリング）"
+  },
+  "cmd.plans.opt.hosting": {
+    "en": "datacenter, independent or any (filtered by the API)",
+    "text": "datacenter、independent、または any（API がフィルタリング）"
+  },
+  "cmd.plans.opt.min-perf": {
+    "en": "Minimum Apidly performance index, reference GPU = 100 (filtered by the API)",
+    "text": "Apidly パフォーマンス指数の最小値、基準 GPU = 100（API で絞り込み）"
+  },
+  "cmd.plans.opt.availability": {
+    "en": "available, limited or unavailable (filtered by the API)",
+    "text": "available、limited、または unavailable（API がフィルタリング）"
+  },
+  "cmd.plans.opt.available": {
+    "en": "Only plans that can be requested now",
+    "text": "現在リクエストできるプランのみ"
+  },
+  "cmd.plans.opt.sort": {
+    "en": "recommended (default), price (cheapest first), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus or name",
+    "text": "recommended（デフォルト）、price（安い順）、perf、perf-per-dollar、vram、price-desc、ram、cpu、gpus、または name"
+  },
+  "cmd.plans.opt.limit": {
+    "en": "Show at most N plans",
+    "text": "最大 N 件のプランを表示します"
+  },
+  "cmd.templates.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.templates.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.templates.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.templates.opt.reason": {
+    "en": "report: malware, illegal, secrets or other",
+    "text": "report: malware、illegal、secrets または other"
+  },
+  "cmd.templates.opt.details": {
+    "en": "report: what you saw",
+    "text": "report: 見た内容"
+  },
+  "cmd.templates.opt.file": {
+    "en": "JSON body for create/update (- for stdin)",
+    "text": "create/update 用の JSON 本文（stdin は -）"
+  },
+  "cmd.templates.opt.name": {
+    "en": "Display name on a share link; save: the new template's name (default: the server's label)",
+    "text": "共有リンクに表示される名前; save: 新しいテンプレートの名前（既定: サーバーのラベル）"
+  },
+  "cmd.templates.opt.summary": {
+    "en": "save: a short summary of the new template",
+    "text": "save: 新しいテンプレートの短い概要"
+  },
+  "cmd.templates.opt.idempotency-key": {
+    "en": "save: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "save: 独自の Idempotency-Key（これを使った再試行は二重に実行されません）"
+  },
+  "cmd.templates.opt.include-start-script": {
+    "en": "Let people who open the share link see the start script",
+    "text": "共有リンクを開いた人に起動スクリプトを見せます"
+  },
+  "cmd.templates.opt.expires-days": {
+    "en": "Share link lifetime in days, 1 to 365 (default: no expiry)",
+    "text": "共有リンクの有効期間（日）、1 から 365（デフォルト: 期限なし）"
+  },
+  "cmd.templates.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.benchmarks.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.benchmarks.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.benchmarks.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.benchmarks.opt.gpu": {
+    "en": "Only this GPU model (exact name)",
+    "text": "この GPU モデルのみ (正確な名前)"
+  },
+  "cmd.gpus.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.gpus.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.gpus.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.regions.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.regions.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.regions.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.filters.opt.file": {
+    "en": "Filter set as JSON (- for stdin)",
+    "text": "JSON のフィルターセット (- で stdin)"
+  },
+  "cmd.filters.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "独自の Idempotency-Key (これを付けた再試行は二重に実行されません)"
+  },
+  "cmd.filters.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.watch.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "group.Reservations": {
+    "en": "Reservations",
+    "text": "予約"
+  },
+  "cmd.reserve.opt.months": {
+    "en": "Term length: 1, 3 or 6",
+    "text": "期間の長さ: 1、3、または 6"
+  },
+  "cmd.reserve.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "コンソールで予約条件を読んだことを確認します"
+  },
+  "cmd.reserve.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "マシンの利用可能期間を超えて終了する期間を受け入れます"
+  },
+  "cmd.reserve.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "合計がこの金額 (USD) と異なる場合は拒否します（デフォルト: 見積もられた合計）"
+  },
+  "cmd.reserve.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "再試行を安全にするため再利用します（デフォルト: ランダム）"
+  },
+  "cmd.reserve.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "確認を求めません"
+  },
+  "cmd.extend.opt.months": {
+    "en": "Term to add: 1, 3 or 6",
+    "text": "追加する期間: 1、3、または 6"
+  },
+  "cmd.extend.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "コンソールで予約条件を読んだことを確認します"
+  },
+  "cmd.extend.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "マシンの利用可能期間を超えて終了する期間を受け入れます"
+  },
+  "cmd.extend.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "合計がこの金額 (USD) と異なる場合は拒否します（デフォルト: 見積もられた合計）"
+  },
+  "cmd.extend.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "再試行を安全にするため再利用します（デフォルト: ランダム）"
+  },
+  "cmd.extend.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "確認を求めません"
+  },
+  "cmd.reservations.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.reservations.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.reservations.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.reservations.opt.idempotency-key": {
+    "en": "cancel: reuse a key to make a retry safe",
+    "text": "cancel: 再試行を安全にするためキーを再利用します"
+  },
+  "cmd.reservations.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.reservations.opt.status": {
+    "en": "pending, active, expired, ended_early, machine_failed or failed",
+    "text": "pending、active、expired、ended_early、machine_failed、または failed"
+  },
+  "group.Server groups": {
+    "en": "Server groups",
+    "text": "サーバーグループ"
+  },
+  "cmd.groups.opt.file": {
+    "en": "JSON body for create (- for stdin)",
+    "text": "create 用の JSON 本文（stdin は -）"
+  },
+  "cmd.groups.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "group.Serverless endpoints": {
+    "en": "Serverless endpoints",
+    "text": "サーバーレスエンドポイント"
+  },
+  "cmd.endpoints.opt.file": {
+    "en": "JSON body for create/update; flags override it (- for stdin)",
+    "text": "create/update 用の JSON 本文。フラグが優先されます（stdin は -）"
+  },
+  "cmd.endpoints.opt.name": {
+    "en": "Endpoint name, up to 40 characters",
+    "text": "エンドポイント名、最大 40 文字"
+  },
+  "cmd.endpoints.opt.plan": {
+    "en": "Plan slug or id (create)",
+    "text": "プランのスラッグまたは ID（create）"
+  },
+  "cmd.endpoints.opt.template": {
+    "en": "Template slug or id (create; update starts a rolling update)",
+    "text": "テンプレートのスラッグまたは ID（create）"
+  },
+  "cmd.endpoints.opt.disk": {
+    "en": "Disk in GB (create; default: the larger of plan minimum and template default; update starts a rolling update)",
+    "text": "ディスク (GB)（create。デフォルト: プランの最小値とテンプレートのデフォルトの大きいほう）"
+  },
+  "cmd.endpoints.opt.clear": {
+    "en": "set-groups: remove all groups (one implicit group again)",
+    "text": "set-groups: すべてのグループを削除 (再び暗黙のグループ 1 つに)"
+  },
+  "cmd.endpoints.opt.tail": {
+    "en": "Log lines per worker for `logs` (1-500, default 100)",
+    "text": "`logs` のワーカーあたりのログ行数（1-500、デフォルト 100）"
+  },
+  "cmd.endpoints.opt.health-path": {
+    "en": "Health check path",
+    "text": "ヘルスチェックのパス"
+  },
+  "cmd.endpoints.opt.cold-start-note": {
+    "en": "Note shown while a worker starts",
+    "text": "ワーカーの起動中に表示されるメモ"
+  },
+  "cmd.endpoints.opt.max-spend": {
+    "en": "Hourly spend cap in USD, or none",
+    "text": "1 時間あたりの支出上限 (USD) または none"
+  },
+  "cmd.endpoints.opt.rate-limit": {
+    "en": "Proxy requests per minute for the endpoint, all keys together (1 to 1200), or none for the platform limit of 1200",
+    "text": "エンドポイントへの1分あたりのプロキシリクエスト数（すべてのキーの合計、1〜1200）、またはプラットフォームの上限1200にする none"
+  },
+  "cmd.endpoints.opt.auto-rollback": {
+    "en": "on: roll back by itself when a new worker fails its health check during a rolling update; off (default): the update pauses",
+    "text": "on: ローリング更新中に新しいワーカーがヘルスチェックに失敗したら自動でロールバックする。off（既定）: 更新は一時停止する"
+  },
+  "cmd.endpoints.opt.fallback-plan": {
+    "en": "Alternative plan slug or id, repeatable (up to 2)",
+    "text": "代替プランのスラッグまたは ID。繰り返し可（最大 2 個）"
+  },
+  "cmd.endpoints.opt.job-mode": {
+    "en": "sync or kit",
+    "text": "sync または kit"
+  },
+  "cmd.endpoints.opt.model-cache": {
+    "en": "Model cache: GB (10 to 1000) added to each worker's disk, billed as disk, with HF_HOME and MODEL_CACHE_DIR pointing there; off removes it (update starts a rolling update)",
+    "text": "モデルキャッシュ: 各ワーカーのディスクに追加する GB (10〜1000)。ディスクとして課金され、HF_HOME と MODEL_CACHE_DIR がそこを指します。off で削除します (update ではローリング更新が始まります)"
+  },
+  "cmd.endpoints.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable (create; on update it replaces all variables and starts a rolling update)",
+    "text": "環境変数 KEY=VALUE。繰り返し可（create）"
+  },
+  "cmd.endpoints.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (create, update)",
+    "text": "FILE から KEY=VALUE 行を読み取ります（create）"
+  },
+  "cmd.endpoints.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na、eu、ap、または other"
+  },
+  "cmd.endpoints.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter または independent"
+  },
+  "cmd.endpoints.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "high にすると、高信頼性のマシンだけを使います"
+  },
+  "cmd.endpoints.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "CPU コア数の最小値、1 から 512"
+  },
+  "cmd.endpoints.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "RAM の最小値 (GB)、1 から 4096"
+  },
+  "cmd.endpoints.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "ダウンロード速度の最小値 (Mbps)"
+  },
+  "cmd.endpoints.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "アップロード速度の最小値 (Mbps)"
+  },
+  "cmd.endpoints.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "CUDA メジャーバージョンの最小値、11 から 30"
+  },
+  "cmd.endpoints.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "ポートに直接到達できるマシンのみ"
+  },
+  "cmd.endpoints.opt.http-port": {
+    "en": "Port the worker listens on (1 to 65535)",
+    "text": "ワーカーが待ち受けるポート（1 から 65535）"
+  },
+  "cmd.endpoints.opt.min-workers": {
+    "en": "Workers kept running (0 to 10)",
+    "text": "稼働させておくワーカー数（0 から 10）"
+  },
+  "cmd.endpoints.opt.max-workers": {
+    "en": "Most workers at once (1 to 20)",
+    "text": "同時に稼働するワーカーの最大数（1 から 20）"
+  },
+  "cmd.endpoints.opt.idle-seconds": {
+    "en": "Idle seconds before a worker is released (60 to 86400)",
+    "text": "ワーカーを解放するまでのアイドル秒数（60 から 86400）"
+  },
+  "cmd.endpoints.opt.target-concurrency": {
+    "en": "Requests one worker handles at once (1 to 256)",
+    "text": "1 つのワーカーが同時に処理するリクエスト数（1 から 256）"
+  },
+  "cmd.endpoints.opt.startup-seconds": {
+    "en": "Seconds a worker may take to become ready (120 to 7200)",
+    "text": "ワーカーが準備完了になるまでにかかる可能性のある秒数（120 から 7200）"
+  },
+  "cmd.endpoints.opt.min-warm-workers": {
+    "en": "Workers kept warm (0 to 10)",
+    "text": "ウォーム状態を保つワーカー数（0 から 10）"
+  },
+  "cmd.endpoints.opt.warm-percent": {
+    "en": "Extra warm capacity in percent (0 to 500)",
+    "text": "追加のウォーム容量（パーセント、0 から 500）"
+  },
+  "cmd.endpoints.opt.max-queue-seconds": {
+    "en": "Longest a request may queue (0 to 120)",
+    "text": "リクエストがキューで待てる最長時間（0 から 120）"
+  },
+  "cmd.endpoints.opt.target-queue-seconds": {
+    "en": "Queue time the scaler aims for (1 to 120)",
+    "text": "スケーラーが目標とするキュー内時間（1 から 120）"
+  },
+  "cmd.endpoints.opt.job-timeout-seconds": {
+    "en": "Job timeout (10 to 3600)",
+    "text": "ジョブのタイムアウト（10 から 3600）"
+  },
+  "cmd.endpoints.opt.max-surge": {
+    "en": "New workers started above the wanted count during a rolling update (1 to 5)",
+    "text": "ローリング更新中に希望数を超えて起動する新しいワーカー (1 〜 5)"
+  },
+  "cmd.endpoints.opt.range": {
+    "en": "Metrics window: 1h, 24h or 7d (default 24h)",
+    "text": "メトリクスのウィンドウ: 1h、24h、または 7d（デフォルト 24h）"
+  },
+  "cmd.endpoints.opt.method": {
+    "en": "HTTP method for invoke (GET or POST)",
+    "text": "invoke の HTTP メソッド（GET または POST）"
+  },
+  "cmd.endpoints.opt.data": {
+    "en": "Request body for invoke: text, @FILE or - for stdin",
+    "text": "invoke のリクエスト本文: テキスト、@FILE、または stdin は -"
+  },
+  "cmd.endpoints.opt.content-type": {
+    "en": "Content type of the body (default application/json)",
+    "text": "本文のコンテンツタイプ（デフォルト application/json）"
+  },
+  "cmd.endpoints.opt.openai": {
+    "en": "Send through the OpenAI-style base URL: PATH is relative to the worker's /v1",
+    "text": "OpenAI 形式のベース URL 経由で送信します。PATH はワーカーの /v1 からの相対パスです"
+  },
+  "cmd.endpoints.opt.query": {
+    "en": "Query string for submit (without ?)",
+    "text": "submit のクエリ文字列（? は不要）"
+  },
+  "cmd.endpoints.opt.webhook": {
+    "en": "Send an endpoint.job.completed webhook when the job ends",
+    "text": "ジョブが完了したときに endpoint.job.completed Webhook を送信します"
+  },
+  "cmd.endpoints.opt.cost": {
+    "en": "Load units of a job, 1 to 100",
+    "text": "ジョブの負荷単位、1 から 100"
+  },
+  "cmd.endpoints.opt.priority": {
+    "en": "submit: priority -10 to 10 (default 0); waiting jobs with a higher priority go to a worker first. Write a negative value as --priority=-5",
+    "text": "submit: 優先度 -10〜10（既定 0）。待機中のジョブは優先度の高いものから先にワーカーへ送られます。負の値は --priority=-5 のように書きます"
+  },
+  "cmd.endpoints.opt.queue-ttl": {
+    "en": "submit: seconds the job may wait for a worker before it expires, 60 to 3600 (default 3600)",
+    "text": "submit: ジョブが期限切れになる前にワーカーを待てる秒数、60〜3600（既定 3600）"
+  },
+  "cmd.endpoints.opt.result-ttl": {
+    "en": "submit: seconds the answer is kept, 60 to 86400 (default 86400)",
+    "text": "submit: 応答を保持する秒数、60〜86400（既定 86400）"
+  },
+  "cmd.endpoints.opt.status": {
+    "en": "Request log filter: all, 2xx, 4xx, 5xx or queued_out",
+    "text": "リクエストログのフィルター: all、2xx、4xx、5xx、または queued_out"
+  },
+  "cmd.endpoints.opt.kind": {
+    "en": "Request log filter: all, proxy or job",
+    "text": "リクエストログのフィルター: all、proxy、または job"
+  },
+  "cmd.endpoints.opt.limit": {
+    "en": "Rows to return (jobs, requests)",
+    "text": "返す行数（jobs、requests）"
+  },
+  "cmd.endpoints.opt.before": {
+    "en": "Request log: rows older than this cursor",
+    "text": "リクエストログ: このカーソルより古い行"
+  },
+  "cmd.endpoints.opt.csv": {
+    "en": "Request log as CSV text",
+    "text": "CSV テキストとしてのリクエストログ"
+  },
+  "cmd.endpoints.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "group.Storage": {
+    "en": "Storage",
+    "text": "ストレージ"
+  },
+  "cmd.secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.volumes.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.volumes.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.volumes.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.volumes.opt.size": {
+    "en": "Size in GB, 10 to 2000",
+    "text": "サイズ (GB)、10 から 2000"
+  },
+  "cmd.volumes.opt.plan": {
+    "en": "GPU plan (id or slug) the volume is for: it is created on a machine that offers this plan, and servers with it run there",
+    "text": "ボリュームの用途となる GPU プラン (ID またはスラッグ)。このプランを提供するマシン上に作成され、そのプランのサーバーはそこで動きます"
+  },
+  "cmd.volumes.opt.region": {
+    "en": "No longer used for create (a volume is placed by --plan)",
+    "text": "作成時には使われなくなりました (ボリュームは --plan で配置されます)"
+  },
+  "cmd.volumes.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.transfers.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.transfers.opt.frequency": {
+    "en": "schedule: hourly, daily (default) or weekly",
+    "text": "schedule: hourly、daily (既定) または weekly"
+  },
+  "cmd.transfers.opt.weekday": {
+    "en": "schedule, weekly: sunday to saturday (or 0 to 6, 0 = Sunday), UTC",
+    "text": "schedule、weekly: sunday 〜 saturday (または 0 〜 6、0 = 日曜日)、UTC"
+  },
+  "cmd.transfers.opt.hour": {
+    "en": "schedule, daily and weekly: hour of the day 0-23, UTC (daily without it: 24 hours after the last backup)",
+    "text": "schedule、daily と weekly: 0-23 の時刻、UTC (daily で省略した場合は前回のバックアップの 24 時間後)"
+  },
+  "cmd.transfers.opt.ends": {
+    "en": "schedule: no backup starts after this date and time (such as 2026-12-31T23:59:59Z)",
+    "text": "schedule: この日時以降はバックアップを開始しません (例: 2026-12-31T23:59:59Z)"
+  },
+  "cmd.transfers.opt.target": {
+    "en": "restore-backup: restore onto this server instead of the backup's own",
+    "text": "restore-backup: バックアップ元のサーバーではなく、このサーバーに復元"
+  },
+  "cmd.transfers.opt.acknowledge-insecure-host": {
+    "en": "backup, restore: confirm that your cloud credentials may reach a server that is not on a data-centre host (needed only when the platform requires it)",
+    "text": "backup、restore: データセンターのホスト上にないサーバーにクラウド認証情報が到達してよいことを確認します（プラットフォームが求める場合のみ必要）"
+  },
+  "cmd.cloud-connections.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.cloud-connections.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.cloud-connections.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.cloud-connections.opt.kind": {
+    "en": "s3 or b2",
+    "text": "s3 または b2"
+  },
+  "cmd.cloud-connections.opt.bucket": {
+    "en": "Bucket name",
+    "text": "バケット名"
+  },
+  "cmd.cloud-connections.opt.access-key-id": {
+    "en": "Access key id",
+    "text": "アクセスキー ID"
+  },
+  "cmd.cloud-connections.opt.endpoint": {
+    "en": "S3 endpoint URL (s3 only, required)",
+    "text": "S3 エンドポイント URL（s3 のみ、必須）"
+  },
+  "cmd.cloud-connections.opt.region": {
+    "en": "S3 region (s3 only)",
+    "text": "S3 リージョン（s3 のみ）"
+  },
+  "cmd.cloud-connections.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.registries.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.registries.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.registries.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.registries.opt.username": {
+    "en": "Registry user name",
+    "text": "レジストリのユーザー名"
+  },
+  "cmd.registries.opt.rotate-token": {
+    "en": "update: read a new token from stdin",
+    "text": "update: 新しいトークンを stdin から読み取ります"
+  },
+  "cmd.registries.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "group.Access": {
+    "en": "Access",
+    "text": "アクセス"
+  },
+  "cmd.team.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.team.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.team.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.team.opt.permissions": {
+    "en": "role-create, role-update: comma-separated permission names (see `team roles`)",
+    "text": "role-create、role-update: カンマ区切りの権限名（`team roles` を参照）"
+  },
+  "cmd.team.opt.description": {
+    "en": "role-create, role-update: short note, up to 200 characters",
+    "text": "role-create、role-update: 短いメモ、最大 200 文字"
+  },
+  "cmd.team.opt.role": {
+    "en": "invite: admin, member (default) or a custom role id",
+    "text": "invite: admin、member（デフォルト）、またはカスタムロールの ID"
+  },
+  "cmd.team.opt.idempotency-key": {
+    "en": "invite: reuse a key to make a retry safe",
+    "text": "invite: 再試行を安全にするためキーを再利用します"
+  },
+  "cmd.team.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.webhooks.opt.url": {
+    "en": "update: the new HTTPS address",
+    "text": "update: 新しい HTTPS アドレス"
+  },
+  "cmd.webhooks.opt.active": {
+    "en": "update: on or off (off pauses deliveries)",
+    "text": "update: on または off（off は配信を一時停止します）"
+  },
+  "cmd.webhooks.opt.events": {
+    "en": "Comma-separated event types (see `webhooks list`)",
+    "text": "カンマ区切りのイベントタイプ（`webhooks list` を参照）"
+  },
+  "cmd.webhooks.opt.description": {
+    "en": "Short note, up to 120 characters",
+    "text": "短いメモ、最大 120 文字"
+  },
+  "cmd.webhooks.opt.limit": {
+    "en": "Deliveries to show, 1 to 100",
+    "text": "表示する配信数、1 から 100"
+  },
+  "cmd.webhooks.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.support.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.support.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.support.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.support.opt.status": {
+    "en": "Only open, pending or closed tickets",
+    "text": "オープン、保留中、またはクローズ済みのチケットのみ"
+  },
+  "cmd.support.opt.message": {
+    "en": "open: the text of the ticket (- reads stdin)",
+    "text": "open: チケットの本文（- は stdin を読み取ります）"
+  },
+  "cmd.support.opt.category": {
+    "en": "open: ticket category",
+    "text": "open: チケットのカテゴリー"
+  },
+  "cmd.support.opt.priority": {
+    "en": "open: low, normal or high",
+    "text": "open: low、normal、または high"
+  },
+  "cmd.support.opt.server": {
+    "en": "open: a related server ID",
+    "text": "open: 関連するサーバーの ID"
+  },
+  "cmd.support.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.api-keys.opt.scope": {
+    "en": "read, servers or full (default full)",
+    "text": "read、servers、または full（デフォルト full）"
+  },
+  "cmd.api-keys.opt.expires": {
+    "en": "Expiry: 30d, 12h, a date (2027-01-31) or an ISO timestamp",
+    "text": "有効期限: 30d、12h、日付 (2027-01-31)、または ISO タイムスタンプ"
+  },
+  "cmd.api-keys.opt.allowed-ip": {
+    "en": "Only accept the key from this IP or CIDR, repeatable (up to 20)",
+    "text": "この IP または CIDR からのキーのみ受け付けます。繰り返し可（最大 20 個）"
+  },
+  "cmd.api-keys.opt.permission": {
+    "en": "Limit the key to this permission (for example servers.view), repeatable",
+    "text": "キーをこの権限（例: servers.view）に制限します。繰り返し可"
+  },
+  "cmd.api-keys.opt.endpoint": {
+    "en": "Bind the key to one serverless endpoint (ID): it can then only call that endpoint",
+    "text": "キーを 1 つのサーバーレスエンドポイント (ID) に紐付けます。そのエンドポイントしか呼び出せなくなります"
+  },
+  "cmd.api-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.activity.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.activity.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.activity.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.activity.opt.category": {
+    "en": "signIn, team, keys, servers, billing or settings",
+    "text": "signIn、team、keys、servers、billing、または settings"
+  },
+  "cmd.activity.opt.actor": {
+    "en": "Only this actor (a member user id or an API key id)",
+    "text": "この操作者のみ（メンバーのユーザー ID または API キー ID）"
+  },
+  "cmd.activity.opt.from": {
+    "en": "Start (inclusive)",
+    "text": "開始（含む）"
+  },
+  "cmd.activity.opt.to": {
+    "en": "End (exclusive)",
+    "text": "終了（含まない）"
+  },
+  "cmd.notifications.opt.limit": {
+    "en": "inbox: 1 to 100 (default 20)",
+    "text": "inbox: 1 から 100（デフォルト 20）"
+  },
+  "cmd.notifications.opt.email": {
+    "en": "Email for this category: on or off",
+    "text": "このカテゴリーのメール: on または off"
+  },
+  "cmd.notifications.opt.in-app": {
+    "en": "In-app for this category: on or off",
+    "text": "このカテゴリーのアプリ内通知: on または off"
+  },
+  "cmd.notifications.opt.webhook": {
+    "en": "Organization webhook for this category: on or off",
+    "text": "このカテゴリーの組織 Webhook: on または off"
+  },
+  "group.Billing": {
+    "en": "Billing",
+    "text": "請求"
+  },
+  "cmd.usage.opt.from": {
+    "en": "Start (inclusive), 2026-11-01 or a timestamp",
+    "text": "開始（含む）、2026-11-01 またはタイムスタンプ"
+  },
+  "cmd.usage.opt.to": {
+    "en": "End (exclusive)",
+    "text": "終了（含まない）"
+  },
+  "cmd.usage.opt.by-day": {
+    "en": "Group by day instead of by server",
+    "text": "サーバーではなく日ごとにグループ化します"
+  },
+  "cmd.usage.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.usage.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.usage.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.ledger.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.ledger.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.ledger.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.ledger.opt.type": {
+    "en": "topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "topup、usage、refund、adjustment、subscription_credit、promo、または reservation"
+  },
+  "cmd.ledger.opt.server": {
+    "en": "Only the charges and credits of this server",
+    "text": "このサーバーの料金とクレジットのみ"
+  },
+  "cmd.ledger.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "この日付または日時から（含む）、例: 2026-11-01"
+  },
+  "cmd.ledger.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "この日付または日時より前（含まない）"
+  },
+  "cmd.ledger.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "PDF の出力ファイル（デフォルト: apidly-statement-YYYY-MM.pdf または apidly-receipt-ID.pdf）"
+  },
+  "cmd.ledger.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "PDF のラベルの言語（de などの言語コード。PDF のフォントで描画できない場合は英語）"
+  },
+  "cmd.invoices.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.invoices.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.invoices.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.invoices.opt.kind": {
+    "en": "topup, subscription or statement",
+    "text": "topup、subscription、または statement"
+  },
+  "cmd.invoices.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "この日付または日時から（含む）、例: 2026-11-01"
+  },
+  "cmd.invoices.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "この日付または日時より前（含まない）"
+  },
+  "cmd.statements.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.statements.opt.all": {
+    "en": "Follow every page",
+    "text": "すべてのページをたどります"
+  },
+  "cmd.statements.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.statements.opt.csv": {
+    "en": "show: print the CSV download",
+    "text": "show: CSV のダウンロードを出力します"
+  },
+  "cmd.statements.opt.pdf": {
+    "en": "show: save the statement as a PDF file",
+    "text": "show: 明細書を PDF ファイルとして保存します"
+  },
+  "cmd.statements.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "PDF の出力ファイル（デフォルト: apidly-statement-YYYY-MM.pdf または apidly-receipt-ID.pdf）"
+  },
+  "cmd.statements.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "PDF のラベルの言語（de などの言語コード。PDF のフォントで描画できない場合は英語）"
+  },
+  "cmd.topup.opt.accept-terms": {
+    "en": "Confirm the express request and acknowledgement the console asks for",
+    "text": "コンソールが求める明示的な依頼と了承を確認します"
+  },
+  "cmd.topup.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "再試行を安全にするため再利用します（デフォルト: ランダム）"
+  },
+  "cmd.budget.opt.monthly": {
+    "en": "Monthly budget in USD, or none",
+    "text": "月次予算 (USD) または none"
+  },
+  "cmd.budget.opt.alert": {
+    "en": "Comma-separated percent levels from 50, 80, 100",
+    "text": "50、80、100 から選ぶカンマ区切りのパーセントしきい値"
+  },
+  "cmd.budget.opt.hard-stop": {
+    "en": "Stop servers when the budget is reached",
+    "text": "予算に達したらサーバーを停止します"
+  },
+  "cmd.budget.opt.no-hard-stop": {
+    "en": "Only alert at the budget",
+    "text": "予算に達したときにアラートのみ出します"
+  },
+  "cmd.budget.opt.confirm-hard-stop": {
+    "en": "Acknowledge that a hard stop stops running servers",
+    "text": "強制停止で実行中のサーバーが停止されることを確認します"
+  },
+  "cmd.budget.opt.low-balance": {
+    "en": "Warn when the balance falls below this many USD, or none",
+    "text": "残高がこの金額 (USD) を下回ったら警告します。または none"
+  },
+  "cmd.billing-details.summary": {
+    "en": "Show or change the billing name, address and tax ID",
+    "text": "請求先の名前、住所、税 ID を表示または変更します"
+  },
+  "cmd.billing-details.opt.name": {
+    "en": "Billing name",
+    "text": "請求先の名前"
+  },
+  "cmd.billing-details.opt.line1": {
+    "en": "Address line 1",
+    "text": "住所 1 行目"
+  },
+  "cmd.billing-details.opt.line2": {
+    "en": "Address line 2",
+    "text": "住所 2 行目"
+  },
+  "cmd.billing-details.opt.city": {
+    "en": "City",
+    "text": "市区町村"
+  },
+  "cmd.billing-details.opt.state": {
+    "en": "State or region",
+    "text": "州または地域"
+  },
+  "cmd.billing-details.opt.postal-code": {
+    "en": "Postal code",
+    "text": "郵便番号"
+  },
+  "cmd.billing-details.opt.country": {
+    "en": "Country code",
+    "text": "国コード"
+  },
+  "cmd.billing-details.opt.tax-id": {
+    "en": "Tax or VAT id",
+    "text": "税 ID または VAT ID"
+  },
+  "cmd.billing-details.opt.file": {
+    "en": "JSON with the fields to change (- for stdin)",
+    "text": "変更するフィールドの JSON（stdin は -）"
+  },
+  "cmd.invoice.opt.out": {
+    "en": "Output file (default: apidly-invoice-ID.html; - prints it)",
+    "text": "出力ファイル (既定: apidly-invoice-ID.html、- で標準出力)"
+  },
+  "cmd.invoice.opt.lang": {
+    "en": "Label language (a locale code such as de)",
+    "text": "ラベルの言語 (de などのロケールコード)"
+  },
+  "cmd.export.opt.group-by": {
+    "en": "usage: how rows are grouped (default instance)",
+    "text": "usage: 行のまとめ方 (既定は instance)"
+  },
+  "cmd.export.opt.type": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "ledger: topup、usage、refund、adjustment、subscription_credit、promo または reservation"
+  },
+  "cmd.export.opt.category": {
+    "en": "activity: signIn, team, keys, servers, billing or settings",
+    "text": "activity: signIn、team、keys、servers、billing または settings"
+  },
+  "cmd.export.opt.actor": {
+    "en": "activity: a member user id or an API key id",
+    "text": "activity: メンバーのユーザー ID または API キー ID"
+  },
+  "cmd.export.opt.from": {
+    "en": "Start (inclusive), e.g. 2026-11-01",
+    "text": "開始 (含む)、例: 2026-11-01"
+  },
+  "cmd.export.opt.to": {
+    "en": "End (usage and ledger: exclusive; activity: last day)",
+    "text": "終了 (usage と ledger は含まない、activity は最終日)"
+  },
+  "cmd.export.opt.out": {
+    "en": "Output file (default: prints the file)",
+    "text": "出力ファイル (既定: ファイルを標準出力)"
+  },
+  "cmd.refund.opt.reason": {
+    "en": "Why, 10 to 2000 characters",
+    "text": "理由、10 〜 2000 文字"
+  },
+  "cmd.refund.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "独自の Idempotency-Key (これを付けた再試行は二重に実行されません)"
+  },
+  "cmd.refund.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "h.output": {
+    "en": "Lists, pages and output",
+    "text": "一覧、ページ、出力"
+  },
+  "p.output.pages": {
+    "en": "Every list command takes `--limit N` (default 50), `--all` to follow every page, and `--cursor C` to continue from a `nextCursor`. When a list is cut short the command says so on stderr.",
+    "text": "一覧表示コマンドはすべて、`--limit N`（デフォルト 50）、すべてのページをたどる `--all`、`nextCursor` から続ける `--cursor C` を受け付けます。一覧が切り詰められた場合、コマンドは stderr でそれを知らせます。"
+  },
+  "p.output.formats": {
+    "en": "`--output table` is the default. `--output json` (or `--json`) prints the API's own JSON, including `nextCursor`. `--output yaml` prints the same data as YAML. Errors go to stderr, as JSON when the output is not a table. Exit code `0` is success, `1` a failure, `2` a typing mistake, `3` from `apidly plan --detailed-exitcode` when applying would change something, and `130` when Ctrl-C interrupted a wait (the server is left as it is).",
+    "text": "`--output table` がデフォルトです。`--output json`（または `--json`）は、`nextCursor` を含む API 自身の JSON を出力します。`--output yaml` は同じデータを YAML で出力します。エラーは stderr に出力され、出力が表でない場合は JSON になります。終了コード `0` は成功、`1` は失敗、`2` は入力ミス、`3` は `apidly plan --detailed-exitcode` で適用すると何かが変わる場合、`130` は Ctrl-C で待機を中断した場合です（サーバーはそのまま残ります）。"
+  },
+  "h.completion": {
+    "en": "Shell completion",
+    "text": "シェル補完"
+  },
+  "p.completion": {
+    "en": "Generated from the same command table, so new commands and flags appear without any change to the scripts.",
+    "text": "同じコマンド表から生成されるため、新しいコマンドやフラグは、スクリプトを変更しなくても表示されます。"
+  },
+  "h.errors": {
+    "en": "Errors",
+    "text": "エラー"
+  },
+  "p.errors.intro": {
+    "en": "Every API error prints the API's own sentence, the error code, a `Next:` line with the command to run where there is one, a help link when the API sends one, and the request id to quote to support. `--debug` also prints the raw response (address, status, headers and body). An unknown command suggests the closest one.",
+    "text": "API のエラーごとに、API 自身の文、エラーコード、実行すべきコマンドがある場合はそれを示す `Next:` 行、API が送った場合はヘルプへのリンク、サポートに伝えるリクエスト ID を表示します。`--debug` を付けると生の応答 (アドレス、ステータス、ヘッダー、本文) も表示します。不明なコマンドには最も近いものを提案します。"
+  },
+  "li.errors.key": {
+    "en": "Key missing or rejected: run `apidly init`.",
+    "text": "キーがない、または拒否された: `apidly init` を実行します。"
+  },
+  "li.errors.balance": {
+    "en": "Balance too low: the message links to the billing page in the console. See [billing and balance](/docs/billing-and-balance).",
+    "text": "残高が少なすぎます: メッセージにコンソールの請求ページへのリンクが含まれます。[請求と残高](/docs/billing-and-balance) を参照してください。"
+  },
+  "li.errors.rate": {
+    "en": "Too many requests: the message says how many seconds to wait. Limits are in the [API reference](/docs/api-reference#rate-limits).",
+    "text": "リクエストが多すぎます: メッセージに待つべき秒数が表示されます。上限は [API リファレンス](/docs/api-reference#レート制限) に記載されています。"
+  },
+  "p.errors.delete": {
+    "en": "Deleting a server needs a key created by an owner or admin.",
+    "text": "サーバーを削除するには、オーナーまたは管理者が作成したキーが必要です。"
+  },
+  "h.settings": {
+    "en": "Settings",
+    "text": "設定"
+  },
+  "p.settings": {
+    "en": "`APIDLY_API_KEY` overrides the saved key. `--api-url`, `APIDLY_API_URL` or `apidly config set api-url URL` sets the address of the service, for example when you use your own domain.",
+    "text": "`APIDLY_API_KEY` は保存したキーを上書きします。`--api-url`、`APIDLY_API_URL`、または `apidly config set api-url URL` でサービスのアドレスを設定できます。たとえば独自ドメインを使う場合です。"
+  },
+  "p.settings.sdks": {
+    "en": "For code instead of a shell, see the [SDKs](/docs/sdks).",
+    "text": "シェルではなくコードが必要な場合は、[SDK](/docs/sdks) を参照してください。"
+  },
+  "cmd.ledger.opt.type.off": {
+    "en": "topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "topup、usage、refund、adjustment、subscription_credit、または promo"
+  },
+  "cmd.export.opt.type.off": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "ledger: topup、usage、refund、adjustment、subscription_credit または promo"
+  },
+  "cmd.recreate.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "入力による確認を省略する (ターミナル以外で実行するときに必要)"
+  },
+  "cmd.recycle.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "入力による確認を省略する (ターミナル以外で実行するときに必要)"
+  },
+  "cmd.clone.summary": {
+    "en": "Launch a copy of a server: same plan, template, disk, keys, variables and tags",
+    "text": "サーバーのコピーを起動します（同じプラン、テンプレート、ディスク、キー、変数、タグ）"
+  },
+  "cmd.deployments.opt.label": {
+    "en": "again: a label for the new server (default: the same)",
+    "text": "again: 新しいサーバーのラベル（デフォルト: 同じ）"
+  },
+  "cmd.deployments.opt.idempotency-key": {
+    "en": "again: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "again: 独自の Idempotency-Key（これを使った再試行は二重に実行されません）"
+  },
+  "cmd.automation.opt.weeks": {
+    "en": "calendar: how many weeks ahead (1 to 12, default 4)",
+    "text": "calendar: 何週間先まで（1〜12、デフォルト 4）"
+  },
+  "cmd.automation.opt.out": {
+    "en": "calendar: write to this file (default: print it)",
+    "text": "calendar: このファイルに書き込みます（デフォルト: 表示）"
+  },
+  "cmd.clone.opt.label": {
+    "en": "Label of the copy (default: \"<label> copy\")",
+    "text": "コピーのラベル（デフォルト: \"<label> copy\"）"
+  },
+  "cmd.clone.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "独自の Idempotency-Key（これを使った再試行は二重に実行されません）"
+  },
+  "cmd.usage.opt.by": {
+    "en": "Group by instance, day, gpu, member, template, tag (a server with several tags counts under each) or api-key (the key each server was launched with)",
+    "text": "instance、day、gpu、member、template、tag（複数タグのサーバーはそれぞれで集計）、api-key（各サーバーの起動に使ったキー）でグループ化"
+  },
+  "cmd.profile.summary": {
+    "en": "Show or change your display name, language and time zone",
+    "text": "表示名、言語、タイムゾーンを表示または変更する"
+  },
+  "cmd.org.opt.ssh-key": {
+    "en": "defaults: SSH key preselected on every launch, repeatable; none = no key, unset = not chosen",
+    "text": "defaults: 起動のたびにあらかじめ選択される SSH キー（繰り返し指定可）。none = キーなし、unset = 未選択"
+  },
+  "cmd.org.opt.auto-stop": {
+    "en": "defaults: stop new servers after HOURS of running (1 to 720); none = no automatic stop, unset = not chosen",
+    "text": "defaults: 新しいサーバーを HOURS 時間稼働した後に停止（1〜720）。none = 自動停止なし、unset = 未選択"
+  },
+  "cmd.org.opt.region": {
+    "en": "defaults: preferred region for plan suggestions (na, eu, ap, other); any = no preference",
+    "text": "defaults: プラン候補の優先リージョン（na、eu、ap、other）。any = 指定なし"
+  },
+  "cmd.profile.opt.name": {
+    "en": "set: display name (1 to 80 characters)",
+    "text": "set: 表示名（1〜80 文字）"
+  },
+  "cmd.profile.opt.locale": {
+    "en": "set: language of mail, for example de or pt-BR",
+    "text": "set: メールの言語（例: de、pt-BR）"
+  },
+  "cmd.profile.opt.time-zone": {
+    "en": "set: IANA time zone for dates in mail (Europe/Berlin), or utc",
+    "text": "set: メールの日付に使う IANA タイムゾーン（Europe/Berlin）、または utc"
+  },
+  "cmd.servers.opt.clear": {
+    "en": "note: remove the note",
+    "text": "note: メモを削除"
+  },
+  "cmd.sub-accounts.summary": {
+    "en": "List, create, limit, pause, resume and close sub-accounts of your organization",
+    "text": "組織のサブアカウントの一覧・作成・上限設定・一時停止・再開・閉鎖"
+  },
+  "cmd.credit-transfers.summary": {
+    "en": "Move paid credit between your organization and its sub-accounts",
+    "text": "組織とそのサブアカウントの間で支払い済みクレジットを移動"
+  },
+  "cmd.sign-ins.summary": {
+    "en": "Your recent sign-ins: time, method, network and device family (needs a full key)",
+    "text": "最近のサインイン: 日時、方法、ネットワーク、デバイスの種類 (full キーが必要)"
+  },
+  "cmd.networks.summary": {
+    "en": "Networks your organization was used from in the last 90 days",
+    "text": "過去 90 日間に組織が利用されたネットワーク"
+  },
+  "cmd.sub-accounts.opt.limit": {
+    "en": "create, set: monthly spending limit in US dollars, or none",
+    "text": "create、set: 月間の利用上限 (米ドル)、または none"
+  },
+  "cmd.sub-accounts.opt.name": {
+    "en": "set: new name",
+    "text": "set: 新しい名前"
+  },
+  "cmd.credit-transfers.opt.note": {
+    "en": "to, from: note on both statements (up to 200 characters)",
+    "text": "to、from: 両方の明細に載るメモ (200 文字まで)"
+  },
+  "cmd.sub-accounts.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.credit-transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.credit-transfers.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "独自の Idempotency-Key (これを付けた再試行は二重に実行されません)"
+  },
+  "cmd.webhooks.opt.format": {
+    "en": "json (signed envelope, default), slack, discord or teams (a short message posted to that app's incoming-webhook URL, no signature)",
+    "text": "json（署名付きエンベロープ、既定）、slack、discord、teams（そのアプリの受信 Webhook URL に投稿する短いメッセージ、署名なし）"
+  },
+  "cmd.promo.summary": {
+    "en": "Redeem a promo code (promotional credit, never refundable)",
+    "text": "プロモーションコードを使う（プロモーションクレジットは返金されません）"
+  },
+  "cmd.run.summary": {
+    "en": "Run an open model by name: we pick the template, the GPU and the disk, show the price, then start it",
+    "text": "名前でオープンモデルを実行: テンプレート、GPU、ディスクを選び、料金を示してから起動します"
+  },
+  "cmd.run.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "実行 1 時間あたりの上限 (USD、ディスク込み、例: 0.50)"
+  },
+  "cmd.run.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "必要な時間: 事前に料金を計算し、自動停止を設定します (既定 2、0.25 〜 720)"
+  },
+  "cmd.run.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "自動停止を設定しない (停止するまで動き続けます)"
+  },
+  "cmd.run.opt.label": {
+    "en": "Server label",
+    "text": "サーバーのラベル"
+  },
+  "cmd.run.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "サーバーが実行中になるのを待たない"
+  },
+  "cmd.run.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "サーバーを待つ秒数 (既定 900)"
+  },
+  "cmd.run.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "確認を求めません"
+  },
+  "cmd.endpoints.opt.session": {
+    "en": "invoke: sticky session; calls with the same ID reach the same worker (X-Session-Id)",
+    "text": "invoke: スティッキーセッション。同じ ID の呼び出しは同じワーカーに届きます（X-Session-Id）"
+  },
+  "cmd.deploy.opt.self-stop": {
+    "en": "Give the server a key (GPU_SERVER_KEY) that can only stop or destroy this server, so a script can end it when done",
+    "text": "このサーバーの停止または削除だけができるキー (GPU_SERVER_KEY) をサーバーに渡し、スクリプトが処理の終わりにサーバーを終了できるようにします"
+  },
+  "cmd.endpoints.opt.keep-env": {
+    "en": "update: keep this stored variable as it is, repeatable (its value is never shown again); variables not kept and not in --env are removed",
+    "text": "update: 保存済みのこの変数をそのまま残します。繰り返し指定可 (値が再び表示されることはありません)。残す指定がなく --env にもない変数は削除されます"
+  },
+  "cmd.endpoints.opt.keep-other-env": {
+    "en": "update: keep every stored variable not named in --env/--env-file, so you change one value without sending the others",
+    "text": "update: --env/--env-file に書かれていない保存済みの変数をすべて残します。ほかの値を送らずに 1 つだけ変更できます"
+  },
+  "cmd.api-keys.opt.name": {
+    "en": "update: the new name",
+    "text": "update: 新しい名前"
+  },
+  "cmd.api-keys.opt.any-ip": {
+    "en": "update: remove the IP allowlist",
+    "text": "update: 許可 IP リストを削除"
+  },
+  "cmd.api-keys.opt.grace": {
+    "en": "rotate: how long the old secret keeps working: 0 (default, revoked at once), 30m, 1h ... up to 24h",
+    "text": "rotate: 古いシークレットを使える期間: 0 (既定、すぐに失効)、30m、1h ... 最大 24h"
+  },
+  "cmd.api-keys.opt.monthly-limit": {
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
+    "text": "create, limit: このキーで起動したサーバーとエンドポイントに対する月間の利用上限 (USD、none で削除)。上限に達すると、このキーでの新しい起動と開始は拒否されます。稼働中のサーバーは停止されません"
+  },
+  "cmd.endpoints.opt.model": {
+    "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",
+    "text": "create: --plan/--template/--disk の代わりにモデル ID(Hub の ID、モデルページのアドレスまたはスラッグ)。サーバーがそれらを選びます"
+  },
+  "cmd.endpoints.opt.hf-token-secret": {
+    "en": "create --model: name of a stored secret holding a Hub access token, for a gated model",
+    "text": "create --model: アクセス制限付きモデル用に、Hub のアクセストークンを保存したシークレットの名前"
+  },
+  "cmd.endpoints.opt.dry-run": {
+    "en": "create --model: show the GPU, disk and hourly price that would be chosen, without creating anything",
+    "text": "create --model: 何も作成せずに、選ばれる GPU、ディスク、1 時間あたりの料金を表示"
+  },
+  "cmd.schedule.summary": {
+    "en": "Schedule one action for a set time: start, stop or delete a server, or launch a saved request again",
+    "text": "指定した時刻に 1 つのアクションを予約: サーバーの起動、停止、削除、または保存したリクエストの再起動"
+  },
+  "cmd.scoped-secrets.summary": {
+    "en": "List, set or delete secrets that only one template or endpoint can use (values are write-only)",
+    "text": "1 つのテンプレートまたはエンドポイントだけが使えるシークレットの一覧、設定、削除 (値は書き込み専用)"
+  },
+  "cmd.schedule.opt.at": {
+    "en": "When: an ISO 8601 time with a zone, or +30m, +3h, +2d from now",
+    "text": "いつ: タイムゾーン付きの ISO 8601 時刻、または現在からの +30m、+3h、+2d"
+  },
+  "cmd.schedule.opt.tz": {
+    "en": "Time zone the console shows the time in (default: this computer's)",
+    "text": "コンソールで時刻を表示するタイムゾーン (既定: このコンピューターのもの)"
+  },
+  "cmd.schedule.opt.label": {
+    "en": "launch: name of the new server",
+    "text": "launch: 新しいサーバーの名前"
+  },
+  "cmd.schedule.opt.server": {
+    "en": "ls: only this server",
+    "text": "ls: このサーバーのみ"
+  },
+  "cmd.schedule.opt.status": {
+    "en": "ls: only this status",
+    "text": "ls: このステータスのみ"
+  },
+  "cmd.scoped-secrets.opt.template": {
+    "en": "Only launches of this template can use it",
+    "text": "このテンプレートの起動だけが使用できます"
+  },
+  "cmd.scoped-secrets.opt.endpoint": {
+    "en": "Only workers of this endpoint can use it",
+    "text": "このエンドポイントのワーカーだけが使用できます"
+  },
+  "cmd.schedule.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.scoped-secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.schedule.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "独自の Idempotency-Key (これを付けた再試行は二重に実行されません)"
+  },
+  "cmd.alerts.summary": {
+    "en": "Notify-only alerts: GPU idle, disk or GPU memory full, server stopped, spend today",
+    "text": "通知のみのアラート: GPU アイドル、ディスクまたは GPU メモリの不足、サーバー停止、今日の支出"
+  },
+  "cmd.alerts.opt.server": {
+    "en": "One server (default: every server of the organization)",
+    "text": "1 台のサーバー (既定: 組織のすべてのサーバー)"
+  },
+  "cmd.alerts.opt.percent": {
+    "en": "gpu_idle: under this (1-50); disk_full, gpu_memory: at or above (50-99)",
+    "text": "gpu_idle: この値未満 (1-50)。disk_full、gpu_memory: この値以上 (50-99)"
+  },
+  "cmd.alerts.opt.minutes": {
+    "en": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 or 1440",
+    "text": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 または 1440"
+  },
+  "cmd.alerts.opt.amount": {
+    "en": "spend_today: US dollars",
+    "text": "spend_today: 米ドル"
+  },
+  "cmd.alerts.opt.enabled": {
+    "en": "on or off",
+    "text": "on または off"
+  },
+  "cmd.alerts.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.plan.summary": {
+    "en": "Show what `apidly apply` would create, change or leave for an apidly.yaml file, and the price; changes nothing",
+    "text": "apidly.yaml ファイルに対して `apidly apply` が作成・変更・そのままにするものと料金を表示します。何も変更しません"
+  },
+  "cmd.apply.summary": {
+    "en": "Create and change what an apidly.yaml file describes, after showing the plan and asking",
+    "text": "プランを表示して確認したあと、apidly.yaml ファイルに書かれた内容を作成・変更します"
+  },
+  "cmd.plan.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "ファイル (既定はこのフォルダの apidly.yaml。- で stdin)"
+  },
+  "cmd.apply.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "ファイル (既定はこのフォルダの apidly.yaml。- で stdin)"
+  },
+  "cmd.plan.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "作成されるものの料金が 1 時間あたりこの米ドル額を超える場合は実行しません"
+  },
+  "cmd.apply.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "作成されるものの料金が 1 時間あたりこの米ドル額を超える場合は実行しません"
+  },
+  "cmd.plan.opt.prune": {
+    "en": "Show the servers of this stack that are no longer in the file as deleted",
+    "text": "ファイルから消えたこのスタックのサーバーを削除として表示します"
+  },
+  "cmd.plan.opt.detailed-exitcode": {
+    "en": "Exit with code 3 when apply would change something, 0 when it has nothing to do (1 is a failure, 2 a typing mistake)",
+    "text": "apply で何かが変わるときは終了コード 3、何もすることがないときは 0 で終了します（1 は失敗、2 は入力ミス）"
+  },
+  "cmd.apply.opt.prune": {
+    "en": "Also destroy the servers that carry this stack's tag but are no longer in the file",
+    "text": "このスタックのタグが付いていてファイルから消えたサーバーも破棄します"
+  },
+  "cmd.apply.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.export.opt.stack": {
+    "en": "stack: the stack name to write (default main); servers of other stacks are left out",
+    "text": "stack: 書き出すスタック名 (既定は main)。ほかのスタックのサーバーは含めません"
+  },
+  "cmd.volumes.opt.url": {
+    "en": "import: a public https:// address to download",
+    "text": "import: ダウンロードする公開 https:// アドレス"
+  },
+  "cmd.volumes.opt.file-name": {
+    "en": "import --url: file name in the volume",
+    "text": "import --url: ボリューム内のファイル名"
+  },
+  "cmd.volumes.opt.sha256": {
+    "en": "import --url: expected SHA-256 of the file",
+    "text": "import --url: ファイルの想定 SHA-256"
+  },
+  "cmd.volumes.opt.hf": {
+    "en": "import: a Hugging Face repository id (owner/name)",
+    "text": "import: Hugging Face のリポジトリ ID (所有者/名前)"
+  },
+  "cmd.volumes.opt.dataset": {
+    "en": "import --hf: the repository is a dataset",
+    "text": "import --hf: リポジトリはデータセット"
+  },
+  "cmd.volumes.opt.revision": {
+    "en": "import --hf: branch, tag or commit (default main)",
+    "text": "import --hf: ブランチ、タグ、またはコミット (既定は main)"
+  },
+  "cmd.volumes.opt.bucket": {
+    "en": "import: id of the connection to your bucket",
+    "text": "import: バケットへの接続の ID"
+  },
+  "cmd.volumes.opt.path": {
+    "en": "import --bucket: folder inside the bucket",
+    "text": "import --bucket: バケット内のフォルダー"
+  },
+  "cmd.volumes.opt.folder": {
+    "en": "import: folder inside the volume (default its root)",
+    "text": "import: ボリューム内のフォルダー (既定はルート)"
+  },
+  "cmd.volumes.opt.expected-gb": {
+    "en": "import: expected size in GB, for the estimate",
+    "text": "import: 見積もり用の想定サイズ (GB)"
+  },
+  "cmd.volumes.opt.max-minutes": {
+    "en": "import: the import machine is destroyed after this many minutes (10 to 360, default 60)",
+    "text": "import: この分数が過ぎるとインポート用マシンを削除 (10〜360、既定 60)"
+  },
+  "cmd.volumes.opt.token-secret": {
+    "en": "import --hf: name of a secret holding an access token (gated or private repositories)",
+    "text": "import --hf: アクセストークンを保存したシークレットの名前 (制限付きまたは非公開のリポジトリ)"
+  },
+  "cmd.credit-transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "最大 N 件を返します（デフォルト 50）"
+  },
+  "cmd.credit-transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "nextCursor から続けます"
+  },
+  "cmd.deploy.opt.dry-run": {
+    "en": "Check the request and show its price per hour (and anything that would refuse it, such as a low balance); creates nothing",
+    "text": "リクエストを確認し、1 時間あたりの料金（と、残高不足など拒否される理由）を表示します。何も作成しません"
+  },
+  "cmd.ssh-config.summary": {
+    "en": "Print SSH config entries for your running servers, or keep them in ~/.ssh/config (then `ssh ID` just works)",
+    "text": "実行中のサーバーの SSH 設定エントリを表示するか、~/.ssh/config に保持します（以後は `ssh ID` だけで接続できます）"
+  },
+  "cmd.ssh-config.opt.identity": {
+    "en": "Private key file to add as IdentityFile",
+    "text": "IdentityFile として追加する秘密鍵ファイル"
+  },
+  "cmd.ssh-config.opt.write": {
+    "en": "Keep the entries in a marked block of the SSH config file; a later run replaces only that block",
+    "text": "エントリを SSH 設定ファイル内の目印付きブロックに保持します。次回の実行ではそのブロックだけを置き換えます"
+  },
+  "cmd.ssh-config.opt.file": {
+    "en": "--write: config file to update (default ~/.ssh/config)",
+    "text": "--write: 更新する設定ファイル（既定は ~/.ssh/config）"
+  },
+  "cmd.servers.opt.watch": {
+    "en": "List: redraw the list every 5 seconds until Ctrl-C",
+    "text": "一覧: Ctrl-C を押すまで 5 秒ごとに一覧を描き直します"
+  },
+  "cmd.templates.opt.search": {
+    "en": "List: only templates whose name, slug, summary, image or category contains this text",
+    "text": "一覧: 名前、slug、概要、イメージ、カテゴリのいずれかにこの文字列を含むテンプレートのみ"
+  },
+  "cmd.templates.opt.category": {
+    "en": "List: only this category (base, llm, image, notebook, training or custom)",
+    "text": "一覧: このカテゴリのみ (base、llm、image、notebook、training、custom)"
+  },
+  "cmd.templates.opt.own": {
+    "en": "List: only your organization's own templates",
+    "text": "一覧: 組織独自のテンプレートのみ"
+  },
+  "cmd.templates.opt.builtin": {
+    "en": "List: only the public catalogue",
+    "text": "一覧: 公開カタログのみ"
+  },
+  "cmd.templates.opt.vram": {
+    "en": "List: only templates that run on a GPU with this much memory (GB)",
+    "text": "一覧: このメモリ量 (GB) の GPU で動くテンプレートのみ"
+  },
+  "cmd.usage.opt.server": {
+    "en": "Only this server's compute and disk charges (with --by instance or day)",
+    "text": "このサーバーのコンピューティングとディスクの料金のみ (--by instance または day と併用)"
+  },
+  "cmd.balance.opt.below": {
+    "en": "Exit with code 3 when the balance is below this many US dollars (scripts, cron); with --watch, stop at the first reading below it",
+    "text": "残高がこの米ドル額を下回ったら終了コード 3 で終了 (スクリプト、cron)。--watch では最初に下回った時点で停止"
+  },
+  "cmd.balance.opt.watch": {
+    "en": "Read the balance again every 60 seconds (or --interval) until Ctrl-C",
+    "text": "Ctrl-C まで 60 秒ごと (または --interval) に残高を読み直す"
+  },
+  "cmd.balance.opt.interval": {
+    "en": "--watch: seconds between readings, 10 to 3600",
+    "text": "--watch: 読み取り間隔の秒数、10〜3600"
+  },
+  "cmd.billing.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しない"
+  },
+  "cmd.avoided-machines.summary": {
+    "en": "Never place your servers on a machine again: mark one by its server, list, remove",
+    "text": "特定のマシンにサーバーを二度と配置しない: そのサーバーで指定、一覧、削除"
+  },
+  "cmd.avoided-machines.opt.reason": {
+    "en": "Why you avoid it, for your own list (up to 200 characters)",
+    "text": "避ける理由（自分用のメモ、200 文字まで）"
+  },
+  "cmd.ssh-keys.opt.site": {
+    "en": "Where `import` reads the public keys: github (default) or gitlab",
+    "text": "`import` が公開鍵を読み込む場所: github（既定）または gitlab"
+  },
+  "cmd.avoided-machines.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.endpoints.opt.keep-request": {
+    "en": "submit: keep the request after the job ends, so retry-job can send it again",
+    "text": "submit: ジョブ終了後もリクエストを保持し、retry-job で再送信できるようにする"
+  },
+  "cmd.endpoints.opt.wait": {
+    "en": "job: wait until the job has ended (each call waits up to 60 seconds on the server)",
+    "text": "job: ジョブが終了するまで待つ（各呼び出しはサーバー側で最大 60 秒待つ）"
+  },
+  "cmd.endpoints.opt.wait-timeout": {
+    "en": "job --wait: give up after this many seconds, 1 to 86400 (default 600)",
+    "text": "job --wait: この秒数で待つのをやめる、1〜86400（既定 600）"
+  },
+  "cmd.endpoints.opt.older-than": {
+    "en": "purge: only jobs that have waited at least this many seconds, 0 to 3600",
+    "text": "purge: 少なくともこの秒数待っているジョブだけ、0〜3600"
+  },
+  "cmd.endpoints.opt.idempotency-key": {
+    "en": "retry-job: repeat with the same key to get the same new job instead of a second one",
+    "text": "retry-job: 同じキーで繰り返すと、2 つ目ではなく同じ新しいジョブが返る"
+  },
+  "cmd.servers.opt.file": {
+    "en": "export: write the launch file to FILE (default: print it; - also prints)",
+    "text": "export: 起動ファイルを FILE に書き込む (既定: 表示。- でも表示)"
+  },
+  "cmd.deploy.opt.file": {
+    "en": "Launch file (a `POST /servers` body, such as the one `apidly servers export ID` writes; - for stdin); options given as well win",
+    "text": "起動ファイル (`apidly servers export ID` が書き出すような `POST /servers` の本文。- で標準入力)。同時に指定したオプションが優先されます"
+  },
+  "cmd.gateway.opt.clear": {
+    "en": "With allow: remove the IP allowlist (anyone may reach the address again)",
+    "text": "allow と併用: IP 許可リストを削除します (誰でも再びアドレスに到達できます)"
+  },
+  "cmd.team.opt.clear": {
+    "en": "limit: remove the member's spending limit",
+    "text": "limit: メンバーの利用上限を削除します"
+  },
+  "cmd.endpoints.opt.window": {
+    "en": "metrics: time window, 1h, 24h or 7d (default 24h; same as --range)",
+    "text": "metrics: 時間範囲、1h・24h・7d (既定は 24h、--range と同じ)"
+  },
+  "cmd.endpoints.opt.worker": {
+    "en": "logs: only this worker (its server id)",
+    "text": "logs: このワーカーのみ (サーバー ID)"
+  },
+  "cmd.endpoints.opt.monthly-cap": {
+    "en": "Hard monthly spending cap in USD (the endpoint pauses itself at it), or none",
+    "text": "USD での厳格な月間支出上限 (到達するとエンドポイントが自ら一時停止)、または none"
+  },
+  "cmd.update.summary": {
+    "en": "Check for a newer CLI and install it (checksum verified)",
+    "text": "新しい CLI があるか確認してインストールします (チェックサムを検証)"
+  },
+  "cmd.config.opt.yes": {
+    "en": "Do not ask before removing a profile",
+    "text": "プロファイルを削除する前に確認しません"
+  },
+  "cmd.update.opt.check": {
+    "en": "Only say whether a newer version is out (exit 3 if so)",
+    "text": "新しいバージョンが出ているかだけを伝えます (出ていれば終了コード 3)"
+  },
+  "cmd.update.opt.print": {
+    "en": "Print the download and install commands, run nothing",
+    "text": "ダウンロードとインストールのコマンドを表示し、何も実行しません"
+  },
+  "cmd.update.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.servers.opt.for": {
+    "en": "wait: the state to wait for, running (default), stopped or destroyed",
+    "text": "wait: 待つ状態: running (既定)、stopped または destroyed"
+  },
+  "cmd.servers.opt.timeout": {
+    "en": "wait: give up after this many seconds (default 600)",
+    "text": "wait: この秒数が過ぎたら待つのをやめます (既定 600)"
+  },
+  "cmd.plans.opt.query": {
+    "en": "All filters as one line, for example 'vram>=24 gpus>=2 price<1.5' (keys: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)",
+    "text": "すべてのフィルターを 1 行で指定します。例: 'vram>=24 gpus>=2 price<1.5' (キー: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)"
+  },
+  "cmd.endpoints.opt.resume-at-new-month": {
+    "en": "on: an endpoint paused by its monthly cap resumes by itself when a new month starts below the cap; off (default): it stays paused",
+    "text": "on: 月間上限で一時停止したエンドポイントは、上限を下回って新しい月が始まると自動で再開します。off(既定): 一時停止のままです"
+  },
+  "cmd.endpoints.opt.release-stopped-at-cap": {
+    "en": "on: a stopped endpoint releases its stopped workers at the monthly cap, so their disks stop billing; off (default): they are kept",
+    "text": "on: 停止中のエンドポイントは月間上限で停止中のワーカーを解放し、ディスクの課金が止まります。off(既定): ワーカーは保持されます"
+  },
+  "cmd.variable-sets.summary": {
+    "en": "Save named sets of environment variables (secret values included) and attach them to a launch (values are write-only)",
+    "text": "環境変数の名前付きセット（シークレット値を含む）を保存し、起動時に付けます（値は書き込み専用です）"
+  },
+  "cmd.__complete.summary": {
+    "en": "Words for shell completion (used by the completion scripts)",
+    "text": "シェル補完用の単語です（補完スクリプトが使います）"
+  },
+  "cmd.deploy.opt.var-set": {
+    "en": "Attach a saved variable set (id or name, `apidly variable-sets`), repeatable up to 5; a later one wins, --env wins over all",
+    "text": "保存した変数セットを付けます（ID または名前、`apidly variable-sets`）。5 個まで繰り返せます。後のものが優先され、--env はすべてより優先されます"
+  },
+  "cmd.logs.opt.since": {
+    "en": "Only lines timed at or after TIME: 2026-11-24T10:00:00Z or 15m, 2h, 1d back (applies to lines that start with a date-time and its zone)",
+    "text": "TIME 以降の時刻の行だけ: 2026-11-24T10:00:00Z、または 15m、2h、1d 前（日付・時刻・タイムゾーンで始まる行に適用されます）"
+  },
+  "cmd.logs.opt.until": {
+    "en": "Only lines timed before TIME (same forms as --since)",
+    "text": "TIME より前の時刻の行だけ（--since と同じ形式）"
+  },
+  "cmd.volumes.opt.dest": {
+    "en": "upload: folder inside the volume (default its root)",
+    "text": "upload: ボリューム内のフォルダー (既定はルート)"
+  },
+  "cmd.volumes.opt.template": {
+    "en": "upload: template of the short-lived server (default ubuntu-cuda)",
+    "text": "upload: 一時サーバーのテンプレート（既定 ubuntu-cuda）"
+  },
+  "cmd.volumes.opt.ssh-key": {
+    "en": "upload: SSH key id for the short-lived server (default: the organization's default keys, or your only key)",
+    "text": "upload: 一時サーバーの SSH キー ID（既定は組織の既定キー、またはただ 1 つのキー）"
+  },
+  "cmd.volumes.opt.identity": {
+    "en": "upload: private key file passed to scp -i",
+    "text": "upload: scp -i に渡す秘密鍵ファイル"
+  },
+  "cmd.volumes.opt.recursive": {
+    "en": "upload: copy a directory",
+    "text": "upload: ディレクトリをコピーします"
+  },
+  "cmd.volumes.opt.timeout": {
+    "en": "upload: seconds to wait for the short-lived server to start (default 600)",
+    "text": "upload: 一時サーバーの起動を待つ秒数（既定 600）"
+  },
+  "cmd.variable-sets.opt.env-file": {
+    "en": "create, update: file of KEY=VALUE lines (- reads stdin); values are never taken from arguments",
+    "text": "create, update: KEY=VALUE 行のファイル（- は stdin を読みます）。値を引数から受け取ることはありません"
+  },
+  "cmd.variable-sets.opt.unset": {
+    "en": "update: remove this variable from the set",
+    "text": "update: このセットから変数を削除します"
+  },
+  "cmd.variable-sets.opt.name": {
+    "en": "update: rename the set",
+    "text": "update: セットの名前を変更します"
+  },
+  "cmd.variable-sets.opt.yes": {
+    "en": "Do not ask",
+    "text": "確認しません"
+  },
+  "cmd.plans.opt.max-vram": {
+    "en": "Maximum VRAM of each GPU in GB (filtered by the API)",
+    "text": "各 GPU の VRAM の最大値 (GB)（API がフィルタリング）"
+  },
+  "cmd.plans.opt.min-gpus": {
+    "en": "At least N GPUs per server (filtered by the API)",
+    "text": "サーバーあたり N 基以上の GPU（API がフィルタリング）"
+  },
+  "cmd.plans.opt.max-gpus": {
+    "en": "At most N GPUs per server (filtered by the API)",
+    "text": "サーバーあたり N 基以下の GPU（API がフィルタリング）"
+  },
+  "cmd.servers.opt.budget": {
+    "en": "benchmark: seconds the tests may take, 60 to 900 (default 240)",
+    "text": "benchmark: テストにかけられる秒数、60〜900 (既定は 240)"
+  },
+  "cmd.servers.opt.identity": {
+    "en": "benchmark: private key file passed to ssh -i",
+    "text": "benchmark: ssh -i に渡す秘密鍵ファイル"
+  },
+  "cmd.servers.opt.no-save": {
+    "en": "benchmark: print the result without recording it",
+    "text": "benchmark: 結果を記録せずに表示する"
+  },
+  "cmd.servers.opt.print": {
+    "en": "benchmark: print the ssh command instead of running it",
+    "text": "benchmark: ssh コマンドを実行せずに表示する"
+  },
+  "cmd.servers.opt.preview": {
+    "en": "bulk --tag: list the servers the tags select and change nothing",
+    "text": "bulk --tag: タグで選ばれるサーバーを一覧表示し、何も変更しない"
+  },
+  "cmd.deployments.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "保存された値が消去された変数の値を再指定 (secret_values_cleared)、KEY=VALUE、複数指定可"
+  },
+  "cmd.deployments.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "それらの KEY=VALUE 行を FILE から読み込む（- で stdin）。--env が優先"
+  },
+  "cmd.clone.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "保存された値が消去された変数の値を再指定 (secret_values_cleared)、KEY=VALUE、複数指定可"
+  },
+  "cmd.clone.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "それらの KEY=VALUE 行を FILE から読み込む（- で stdin）。--env が優先"
+  }
+}

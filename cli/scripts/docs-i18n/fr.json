@@ -1,0 +1,2622 @@
+{
+  "page.title": {
+    "en": "Command-line tool",
+    "text": "Outil en ligne de commande"
+  },
+  "page.description": {
+    "en": "Install the apidly command, sign in with an API key and manage servers, endpoints, storage, keys, billing and teams from your terminal or scripts.",
+    "text": "Installez la commande apidly, connectez-vous avec une clé d'API et gérez serveurs, points de terminaison, stockage, clés, facturation et équipes en terminal ou en script."
+  },
+  "p.intro": {
+    "en": "The `apidly` command does from a terminal what the console does: list prices, deploy servers, open SSH sessions, read logs, run serverless endpoints, manage storage, keys, budget and billing. It uses the [public API](/docs/api-reference) and an [API key](/docs/api-keys), and covers every operation in the API. It needs Node 18 or newer and has no other dependencies.",
+    "text": "La commande `apidly` fait depuis un terminal ce que fait la console : lister les prix, déployer des serveurs, ouvrir des sessions SSH, lire les journaux, exécuter des points de terminaison serverless, gérer le stockage, les clés, le budget et la facturation. Elle utilise l'[API publique](/docs/api-reference) et une [clé d'API](/docs/api-keys), et couvre chaque opération de l'API. Elle nécessite Node 18 ou plus récent et n'a aucune autre dépendance."
+  },
+  "h.install": {
+    "en": "Install and sign in",
+    "text": "Installation et connexion"
+  },
+  "p.install.download": {
+    "en": "The CLI is not on the npm registry yet. Download it from this site, check it against the checksum list and install the file. You need Node 18 or newer.",
+    "text": "La CLI n'est pas encore sur le registre npm. Téléchargez-la depuis ce site, vérifiez-la avec la liste de sommes de contrôle et installez le fichier. Il vous faut Node 18 ou plus récent."
+  },
+  "p.install.checksum": {
+    "en": "The checksum catches a damaged or truncated download. The file and the list come from the same site, so it is not a defence against that site itself being compromised. `https://apidly.com/downloads/latest.json` lists the current version and the hash of every file; to update, repeat the commands with the new file name.",
+    "text": "La somme de contrôle détecte un téléchargement endommagé ou tronqué. Le fichier et la liste proviennent du même site : elle ne protège donc pas contre la compromission de ce site lui-même. `https://apidly.com/downloads/latest.json` indique la version actuelle et le hachage de chaque fichier ; pour mettre à jour, répétez les commandes avec le nouveau nom de fichier."
+  },
+  "p.install.npm": {
+    "en": "npm 11 and older can also install straight from the address that always points at the newest release; npm 12 refuses remote addresses unless you add `--allow-remote=root`:",
+    "text": "npm 11 et antérieur peut aussi installer directement depuis l'adresse qui pointe toujours vers la dernière version ; npm 12 refuse les adresses distantes sauf si vous ajoutez `--allow-remote=root` :"
+  },
+  "p.install.planned": {
+    "en": "Packages on the npm registry (`@apidly/cli`) and on PyPI are planned; this page will change when they exist.",
+    "text": "Des paquets sur le registre npm (`@apidly/cli`) et sur PyPI sont prévus ; cette page changera quand ils existeront."
+  },
+  "p.install.init": {
+    "en": "`apidly init` is the guided first run. It says where to create a key in the console (API keys), asks for it (the text is hidden), checks it, and saves it in `~/.config/apidly/config.json`, readable only by you. If you have no SSH key registered yet it offers to upload `~/.ssh/id_ed25519.pub` (or the file you name with `--ssh-key-file`), then shows your balance and the cheapest server in stock. When stdin is not a terminal it asks nothing: pass `--key KEY` (or set `APIDLY_API_KEY`) and `--upload-ssh-key` if you want the key uploaded; without a key it stops with exit code 1. `apidly login` only saves a key. For CI, set the `APIDLY_API_KEY` environment variable instead. `apidly logout` removes the saved key.",
+    "text": "`apidly init` est le premier lancement guidé. Il indique où créer une clé dans la console (Clés API), la demande (le texte est masqué), la vérifie et l'enregistre dans `~/.config/apidly/config.json`, lisible par vous seul. Si vous n'avez encore aucune clé SSH enregistrée, il propose d'envoyer `~/.ssh/id_ed25519.pub` (ou le fichier indiqué avec `--ssh-key-file`), puis affiche votre solde et le serveur disponible le moins cher. Quand stdin n'est pas un terminal, il ne demande rien : passez `--key KEY` (ou définissez `APIDLY_API_KEY`) et `--upload-ssh-key` si vous voulez envoyer la clé ; sans clé, il s'arrête avec le code de sortie 1. `apidly login` enregistre seulement une clé. Pour la CI, définissez plutôt la variable d'environnement `APIDLY_API_KEY`. `apidly logout` supprime la clé enregistrée."
+  },
+  "p.install.scopes": {
+    "en": "What a command may do depends on the scope of the key: `read` lists and shows, `servers` also starts, stops and deploys, `full` does everything its creator may do. See [API keys](/docs/api-keys).",
+    "text": "Ce qu'une commande peut faire dépend de la portée de la clé : `read` liste et affiche, `servers` démarre, arrête et déploie en plus, `full` fait tout ce que son créateur peut faire. Voir [Clés d'API](/docs/api-keys)."
+  },
+  "p.install.doctor": {
+    "en": "Something not working? Run `apidly doctor`. It checks the version, your saved key, the connection to the API, your balance and your SSH keys, and says how to fix what is wrong. `apidly doctor --offline` skips the checks that need the network.",
+    "text": "Quelque chose ne marche pas ? Lancez `apidly doctor`. Il vérifie la version, votre clé enregistrée, la connexion à l’API, votre solde et vos clés SSH, et indique comment corriger ce qui ne va pas. `apidly doctor --offline` saute les vérifications qui ont besoin du réseau."
+  },
+  "h.up": {
+    "en": "From a goal to a running server",
+    "text": "D'un objectif à un serveur en marche"
+  },
+  "p.up.goal": {
+    "en": "`apidly up GOAL` chooses the app and the server the same way Quick start in the console does: the goals are `chat`, `images`, `notebook`, `train` and `api` (also `transcribe` and `server`). It prints the server, the price per hour while it runs, the cost for the hours you asked for (`--hours`, default 2) and what the disk costs while the server is stopped, and asks before it starts anything (`--yes` skips the question). `--budget` is the most you want to pay per running hour, disk included; when nothing fits within it, the cheapest server that fits is shown and marked as over the budget.",
+    "text": "`apidly up GOAL` choisit l'application et le serveur de la même façon que le démarrage rapide de la console : les objectifs sont `chat`, `images`, `notebook`, `train` et `api` (ainsi que `transcribe` et `server`). Il affiche le serveur, le prix horaire pendant qu'il tourne, le coût pour les heures demandées (`--hours`, 2 par défaut) et ce que coûte le disque quand le serveur est arrêté, puis demande avant de lancer quoi que ce soit (`--yes` saute la question). `--budget` est le maximum que vous voulez payer par heure de fonctionnement, disque compris ; si rien n'y entre, le serveur adapté le moins cher est affiché et marqué au-dessus du budget."
+  },
+  "p.up.autostop": {
+    "en": "The server gets an automatic stop after `--hours` of running (`--no-auto-stop` leaves it off; the disk is kept when it stops). The command then waits with one progress line and prints the address to open and the sign-in. Ctrl-C ends the waiting only: the server keeps starting, and the command prints how to stop it. `--detach` does not wait at all.",
+    "text": "Le serveur reçoit un arrêt automatique après `--hours` de fonctionnement (`--no-auto-stop` le désactive ; le disque est conservé à l'arrêt). La commande attend ensuite avec une ligne de progression, puis affiche l'adresse à ouvrir et la connexion. Ctrl-C n'arrête que l'attente : le serveur continue de démarrer, et la commande indique comment l'arrêter. `--detach` n'attend pas du tout."
+  },
+  "p.up.status": {
+    "en": "`apidly status` is one screen: balance and how long it lasts, every server with its cost so far and when it stops by itself, and what needs you: a low balance, a running server without an automatic stop, a launch that failed with \"Try instead\" commands for servers that are in stock.",
+    "text": "`apidly status` tient sur un écran : le solde et sa durée, chaque serveur avec son coût jusqu'ici et le moment où il s'arrête tout seul, et ce qui demande votre attention : un solde bas, un serveur en marche sans arrêt automatique, un lancement échoué avec des commandes \"Try instead\" pour des serveurs disponibles."
+  },
+  "p.up.all": {
+    "en": "`apidly stop --all` and `apidly destroy --all` list the servers they would touch and what keeps costing money (a stopped server still pays for its disk) before they ask. `--older-than 2h` keeps only servers created at least that long ago.",
+    "text": "`apidly stop --all` et `apidly destroy --all` listent les serveurs concernés et ce qui continue de coûter (un serveur arrêté paie toujours son disque) avant de demander. `--older-than 2h` ne garde que les serveurs créés depuis au moins cette durée."
+  },
+  "h.deploy": {
+    "en": "Deploy a server",
+    "text": "Déployer un serveur"
+  },
+  "p.deploy.confirm": {
+    "en": "Before it sends anything, `deploy` shows the hourly price and the storage price and asks you to confirm. Add `--yes` to skip the question in scripts. If your organization [requires approval](/docs/why-was-my-request-reviewed) for new servers, the command says the request is waiting; nothing is charged until an owner or admin approves it.",
+    "text": "Avant d'envoyer quoi que ce soit, `deploy` affiche le prix horaire et le prix du stockage et demande une confirmation. Ajoutez `--yes` pour ignorer la question dans les scripts. Si votre organisation [exige une approbation](/docs/why-was-my-request-reviewed) pour les nouveaux serveurs, la commande indique que la demande est en attente ; rien n'est facturé tant qu'un propriétaire ou un administrateur ne l'a pas approuvée."
+  },
+  "p.deploy.env": {
+    "en": "`--env-file FILE` reads `KEY=VALUE` lines (comments, `export` and quotes are understood); `--env K=V` overrides single values. Placement flags (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) narrow which machines may be used. `--wait` (also on `start` and `stop`) polls until the server is `running` or `stopped`; it stops with an error if the server fails or if `--timeout` seconds (default 600) pass. Progress goes to stderr, so a script can still read stdout.",
+    "text": "`--env-file FILE` lit des lignes `KEY=VALUE` (commentaires, `export` et guillemets sont compris) ; `--env K=V` remplace des valeurs individuelles. Les options de placement (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) restreignent les machines utilisables. `--wait` (aussi sur `start` et `stop`) interroge jusqu'à ce que le serveur soit `running` ou `stopped` ; il s'arrête avec une erreur si le serveur échoue ou si `--timeout` secondes (600 par défaut) s'écoulent. La progression va sur stderr, un script peut donc toujours lire stdout."
+  },
+  "p.deploy.idempotency": {
+    "en": "`deploy` and `topup` send an `Idempotency-Key` so a retry cannot create a second server or checkout. The command makes one up; pass `--idempotency-key KEY` to reuse your own.",
+    "text": "`deploy` et `topup` envoient un `Idempotency-Key` pour qu'une nouvelle tentative ne puisse pas créer un second serveur ou un second paiement. La commande en génère un ; passez `--idempotency-key KEY` pour réutiliser le vôtre."
+  },
+  "p.deploy.filters": {
+    "en": "The plan catalogue is filtered in two places. The API applies `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` and `--availability`, and orders by `recommended`, `price`, `perf`, `perf-per-dollar` or `vram`. `plans` applies `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` and the remaining sort keys (`price-desc`, `ram`, `cpu`, `gpus`, `name`) itself on what comes back.",
+    "text": "Le catalogue de plans est filtré à deux endroits. L'API applique `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` et `--availability`, et trie par `recommended`, `price`, `perf`, `perf-per-dollar` ou `vram`. `plans` applique lui-même `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` et les autres clés de tri (`price-desc`, `ram`, `cpu`, `gpus`, `name`) sur le résultat."
+  },
+  "h.bulk": {
+    "en": "Several servers at once",
+    "text": "Plusieurs serveurs à la fois"
+  },
+  "p.bulk.ids": {
+    "en": "`start`, `stop`, `restart`, `reboot`, `recreate` and `destroy` take any number of ids. They run in order, a failure does not stop the rest, and the exit code is `1` if any id failed. `apidly servers start|stop|...` is the same command; `servers` also routes `create`, `logs`, `exec`, `ssh`, `scp` and `automation`.",
+    "text": "`start`, `stop`, `restart`, `reboot`, `recreate` et `destroy` acceptent un nombre quelconque d'identifiants. Ils s'exécutent dans l'ordre, un échec n'arrête pas les autres, et le code de sortie est `1` si un identifiant a échoué. `apidly servers start|stop|...` est la même commande ; `servers` redirige aussi `create`, `logs`, `exec`, `ssh`, `scp` et `automation`."
+  },
+  "p.bulk.reboot": {
+    "en": "`reboot` is `restart`: the API has one restart action.",
+    "text": "`reboot` équivaut à `restart` : l'API n'a qu'une seule action de redémarrage."
+  },
+  "h.secrets": {
+    "en": "Secrets are never arguments",
+    "text": "Les secrets ne sont jamais des arguments"
+  },
+  "p.secrets.intro": {
+    "en": "Values for secrets and registry tokens are read from a hidden prompt or from stdin, never from an argument, because arguments end up in shell history and the process list:",
+    "text": "Les valeurs des secrets et des jetons de registre sont lues depuis une invite masquée ou depuis stdin, jamais depuis un argument, car les arguments finissent dans l'historique du shell et la liste des processus :"
+  },
+  "p.secrets.printed": {
+    "en": "The only secrets the CLI ever prints are the ones the API returns once, when you create them: a new API key (`api-keys create`) and a webhook signing secret (`webhooks add`). Store them then.",
+    "text": "Les seuls secrets que la CLI affiche sont ceux que l'API renvoie une seule fois, à leur création : une nouvelle clé d'API (`api-keys create`) et un secret de signature de webhook (`webhooks add`). Conservez-les à ce moment-là."
+  },
+  "h.reference": {
+    "en": "Command reference",
+    "text": "Référence des commandes"
+  },
+  "label.command": {
+    "en": "Command",
+    "text": "Commande"
+  },
+  "label.commandDoes": {
+    "en": "What it does",
+    "text": "Ce qu'elle fait"
+  },
+  "cmd.login.summary": {
+    "en": "Save your API key",
+    "text": "Enregistrer votre clé d'API"
+  },
+  "cmd.logout.summary": {
+    "en": "Remove the saved API key",
+    "text": "Supprimer la clé d'API enregistrée"
+  },
+  "cmd.whoami.summary": {
+    "en": "Show the organization, balance and runway",
+    "text": "Afficher l'organisation, le solde et l'autonomie"
+  },
+  "cmd.plans.summary": {
+    "en": "List GPU plans with price and availability, or one plan's price history",
+    "text": "Lister les plans GPU avec prix et disponibilité, ou l'historique de prix d'un plan"
+  },
+  "cmd.templates.summary": {
+    "en": "List, show, create, update or delete templates",
+    "text": "Lister, afficher, créer, modifier ou supprimer des modèles"
+  },
+  "cmd.ssh-keys.summary": {
+    "en": "List, add, rename or remove SSH keys",
+    "text": "Lister, ajouter, renommer ou supprimer des clés SSH"
+  },
+  "cmd.servers.summary": {
+    "en": "List servers, show one, rename it or read its events",
+    "text": "Lister les serveurs, en afficher un, le renommer ou lire ses événements"
+  },
+  "cmd.deploy.summary": {
+    "en": "Request a new server",
+    "text": "Demander un nouveau serveur"
+  },
+  "cmd.start.summary": {
+    "en": "Start stopped servers",
+    "text": "Démarrer des serveurs arrêtés"
+  },
+  "cmd.stop.summary": {
+    "en": "Stop running servers (the disk is kept and still billed)",
+    "text": "Arrêter des serveurs en cours d'exécution (le disque est conservé et reste facturé)"
+  },
+  "cmd.restart.summary": {
+    "en": "Restart servers",
+    "text": "Redémarrer des serveurs"
+  },
+  "cmd.reboot.summary": {
+    "en": "Reboot servers (same as restart; --hard stops them first and starts them again)",
+    "text": "Redémarrer des serveurs (comme restart ; --hard les arrête d'abord puis les redémarre)"
+  },
+  "cmd.recreate.summary": {
+    "en": "Erase every file on servers, /workspace included, and recreate them from a freshly pulled image (asks first)",
+    "text": "Effacer tous les fichiers des serveurs, /workspace compris, et les recréer à partir d’une image fraîchement téléchargée (demande d’abord)"
+  },
+  "cmd.recycle.summary": {
+    "en": "Deprecated name of `apidly recreate`: erase every file on servers and recreate them (asks first)",
+    "text": "Ancien nom obsolète de `apidly recreate` : efface tous les fichiers des serveurs et les recrée (demande d'abord)"
+  },
+  "cmd.destroy.summary": {
+    "en": "Delete servers and their disks (cannot be undone)",
+    "text": "Supprimer des serveurs et leurs disques (irréversible)"
+  },
+  "cmd.logs.summary": {
+    "en": "Show server logs",
+    "text": "Afficher les journaux d'un serveur"
+  },
+  "cmd.ssh.summary": {
+    "en": "Open an SSH session to a running server",
+    "text": "Ouvrir une session SSH vers un serveur en cours d'exécution"
+  },
+  "cmd.usage.summary": {
+    "en": "What you were charged",
+    "text": "Ce qui vous a été facturé"
+  },
+  "cmd.init.summary": {
+    "en": "First run: save an API key, add your SSH key, see balance and prices",
+    "text": "Premier lancement : enregistrer une clé API, ajouter votre clé SSH, voir le solde et les prix"
+  },
+  "cmd.up.summary": {
+    "en": "One command from a goal to a running server (chat, images, notebook, train, api)",
+    "text": "Une commande, d'un objectif à un serveur en marche (chat, images, notebook, train, api)"
+  },
+  "cmd.status.summary": {
+    "en": "One screen: balance and runway, running servers and their cost, anything that needs you",
+    "text": "Un écran : solde et autonomie, serveurs en marche et leur coût, tout ce qui demande votre attention"
+  },
+  "cmd.deployments.summary": {
+    "en": "List server requests, show one, cancel one, or launch one again",
+    "text": "Lister les demandes de serveur, en afficher une, en annuler une ou la relancer"
+  },
+  "cmd.balance.summary": {
+    "en": "Show the prepaid balance, burn rate and runway",
+    "text": "Afficher le solde prépayé, le rythme de consommation et l'autonomie"
+  },
+  "cmd.ledger.summary": {
+    "en": "List credits and charges, newest first",
+    "text": "Lister les crédits et débits, du plus récent au plus ancien"
+  },
+  "cmd.invoices.summary": {
+    "en": "List invoices, receipts and statements",
+    "text": "Lister les factures, reçus et relevés"
+  },
+  "cmd.statements.summary": {
+    "en": "List monthly statements, or show one month (totals, servers, volumes)",
+    "text": "Lister les relevés mensuels, ou afficher un mois (totaux, serveurs, volumes)"
+  },
+  "cmd.topup.summary": {
+    "en": "Start a checkout to add credit (prints the payment link)",
+    "text": "Démarrer un paiement pour ajouter du crédit (affiche le lien de paiement)"
+  },
+  "cmd.team.summary": {
+    "en": "List the members and roles of your organization",
+    "text": "Lister les membres et les rôles de votre organisation"
+  },
+  "cmd.benchmarks.summary": {
+    "en": "Measured performance per GPU class (our own benchmark runs)",
+    "text": "Performances mesurées par classe de GPU (nos propres tests de performance)"
+  },
+  "cmd.gpus.summary": {
+    "en": "List GPU models with the lowest price and availability",
+    "text": "Lister les modèles de GPU avec le prix le plus bas et la disponibilité"
+  },
+  "cmd.regions.summary": {
+    "en": "List the regions your servers run in",
+    "text": "Lister les régions où tournent vos serveurs"
+  },
+  "cmd.webhooks.summary": {
+    "en": "List, add or remove webhook endpoints and read their deliveries",
+    "text": "Lister, ajouter ou supprimer des points de terminaison de webhook et lire leurs livraisons"
+  },
+  "cmd.support.summary": {
+    "en": "Open, read, reply to and close support tickets",
+    "text": "Ouvrir, lire, répondre à et clore des tickets d'assistance"
+  },
+  "cmd.groups.summary": {
+    "en": "Manage server groups (a desired number of identical servers)",
+    "text": "Gérer des groupes de serveurs (un nombre souhaité de serveurs identiques)"
+  },
+  "cmd.exec.summary": {
+    "en": "Run a command on a server: over your own ssh when it runs, ls/du/rm through the API when it is stopped",
+    "text": "Exécuter une commande sur un serveur : via votre propre ssh quand il tourne, ls/du/rm via l'API quand il est arrêté"
+  },
+  "cmd.terminal.summary": {
+    "en": "Address and password of a running server's browser terminal (deploy with --web-terminal)",
+    "text": "Adresse et mot de passe du terminal de navigateur d'un serveur en cours d'exécution (déployer avec --web-terminal)"
+  },
+  "cmd.save-image.summary": {
+    "en": "Script that saves a running server as an image in your own registry (you run it on the server)",
+    "text": "Script qui enregistre un serveur en marche comme image dans votre propre registre (vous le lancez sur le serveur)"
+  },
+  "cmd.secrets.summary": {
+    "en": "List, set or delete organization secrets (values are write-only)",
+    "text": "Lister, définir ou supprimer les secrets de l'organisation (les valeurs sont en écriture seule)"
+  },
+  "cmd.scp.summary": {
+    "en": "Copy files to or from a running server with scp",
+    "text": "Copier des fichiers vers ou depuis un serveur en cours d'exécution avec scp"
+  },
+  "cmd.openapi.summary": {
+    "en": "Print the address of the OpenAPI document, or download it",
+    "text": "Afficher l'adresse du document OpenAPI, ou le télécharger"
+  },
+  "cmd.config.summary": {
+    "en": "Read or change saved settings (api-url) and switch between saved profiles",
+    "text": "Lire ou modifier les paramètres enregistrés (api-url) et passer d'un profil enregistré à l'autre"
+  },
+  "cmd.automation.summary": {
+    "en": "Read, set or clear a server's automation rules",
+    "text": "Lire, définir ou effacer les règles d'automatisation d'un serveur"
+  },
+  "cmd.volumes.summary": {
+    "en": "List, show, create, price, rename or delete persistent volumes",
+    "text": "Lister, afficher, créer, chiffrer, renommer ou supprimer des volumes persistants"
+  },
+  "cmd.transfers.summary": {
+    "en": "Copy data between servers",
+    "text": "Copier des données entre serveurs, ou sauvegarder vers et restaurer depuis le stockage cloud"
+  },
+  "cmd.registries.summary": {
+    "en": "List, add or remove private image registry logins",
+    "text": "Lister, ajouter ou supprimer des identifiants de registres d'images privés"
+  },
+  "cmd.api-keys.summary": {
+    "en": "List, create, edit, rotate or revoke API keys",
+    "text": "Lister, créer, modifier, renouveler ou révoquer des clés API"
+  },
+  "cmd.endpoints.summary": {
+    "en": "Serverless endpoints: create, scale, pause, read metrics and call them",
+    "text": "Points de terminaison serverless : créer, mettre à l'échelle, mettre en pause, lire les métriques et les appeler"
+  },
+  "cmd.budget.summary": {
+    "en": "Show or change the monthly budget and alert levels",
+    "text": "Afficher ou modifier le budget mensuel et les niveaux d'alerte"
+  },
+  "cmd.billing.summary": {
+    "en": "Balance, ledger, invoices, usage, top-up and billing details",
+    "text": "Solde, grand livre, factures, consommation, recharge et informations de facturation"
+  },
+  "cmd.activity.summary": {
+    "en": "Read the organization's activity trail",
+    "text": "Lire le journal d'activité de l'organisation"
+  },
+  "cmd.notifications.summary": {
+    "en": "Show or change notification switches",
+    "text": "Afficher ou modifier les interrupteurs de notification"
+  },
+  "cmd.filters.summary": {
+    "en": "List, save or delete saved plan filters (the deploy wizard's saved searches)",
+    "text": "Lister, enregistrer ou supprimer les filtres d'offres enregistrés (les recherches enregistrées de l'assistant de déploiement)"
+  },
+  "cmd.watch.summary": {
+    "en": "Get one email when an unavailable plan is back (14-day watch)",
+    "text": "Recevoir un e-mail quand une offre indisponible revient (surveillance de 14 jours)"
+  },
+  "cmd.cost.summary": {
+    "en": "What one server has cost, since creation and this month",
+    "text": "Ce qu'un serveur a coûté, depuis sa création et ce mois-ci"
+  },
+  "cmd.ports.summary": {
+    "en": "Check whether each port of a running server answers",
+    "text": "Vérifier si chaque port d'un serveur en marche répond"
+  },
+  "cmd.invoice.summary": {
+    "en": "Save one invoice as its printable HTML page",
+    "text": "Enregistrer une facture sous forme de page HTML imprimable"
+  },
+  "cmd.export.summary": {
+    "en": "Write your servers, volumes and SSH keys as an apidly.yaml file, or download usage, ledger or activity as a CSV file",
+    "text": "Écrire vos serveurs, volumes et clés SSH dans un fichier apidly.yaml, ou télécharger l'utilisation, le grand livre ou l'activité en fichier CSV"
+  },
+  "cmd.refund.summary": {
+    "en": "Ask for a refund (opens a billing ticket; no money moves until a person decides)",
+    "text": "Demander un remboursement (ouvre un ticket de facturation ; aucun argent ne bouge avant la décision d'une personne)"
+  },
+  "cmd.org.summary": {
+    "en": "Rename the organization, change its billing email or country, or its launch defaults",
+    "text": "Renommer l’organisation, modifier son e-mail de facturation ou son pays, ou ses valeurs par défaut de lancement"
+  },
+  "cmd.completion.summary": {
+    "en": "Print a shell completion script (bash, zsh or fish)",
+    "text": "Afficher un script de complétion pour le shell (bash, zsh ou fish)"
+  },
+  "cmd.doctor.summary": {
+    "en": "Check your setup (version, config, key, API, balance, SSH, completion) and say how to fix what is wrong",
+    "text": "Vérifier votre installation (version, configuration, clé, API, solde, SSH, complétion) et indiquer comment corriger ce qui ne va pas"
+  },
+  "cmd.doctor.opt.offline": {
+    "en": "Skip the checks that need the network (version, API, key, balance, account SSH keys, servers)",
+    "text": "Ignorer les vérifications qui ont besoin du réseau (version, API, clé, solde, clés SSH du compte, serveurs)"
+  },
+  "cmd.gateway.summary": {
+    "en": "HTTPS addresses of a server's ports: list, add, public or private, IP allowlist, domains",
+    "text": "Adresses HTTPS des ports d'un serveur : lister, ajouter, publique ou privée, IP autorisées, domaines"
+  },
+  "tpl.limited": {
+    "en": "{summary} (not available on every account yet)",
+    "text": "{summary} (pas encore disponible sur tous les comptes)"
+  },
+  "cmd.quote.summary": {
+    "en": "Price the reserved terms (1, 3 or 6 months) for a running server",
+    "text": "Chiffrer les durées de réservation (1, 3 ou 6 mois) pour un serveur en cours d'exécution"
+  },
+  "cmd.reserve.summary": {
+    "en": "Reserve a running server for 1, 3 or 6 months at a lower hourly price",
+    "text": "Réserver un serveur en cours d'exécution pour 1, 3 ou 6 mois à un prix horaire réduit"
+  },
+  "cmd.extend.summary": {
+    "en": "Add 1, 3 or 6 months to a server's active reservation (priced by `apidly quote ID`)",
+    "text": "Ajouter 1, 3 ou 6 mois à la réservation active d'un serveur (prix donné par `apidly quote ID`)"
+  },
+  "cmd.reservations.summary": {
+    "en": "List reserved terms, or end one early",
+    "text": "Lister les durées réservées, ou en terminer une plus tôt"
+  },
+  "cmd.cloud-connections.summary": {
+    "en": "List, add or remove cloud storage connections (S3-compatible or B2)",
+    "text": "Lister, ajouter ou supprimer des connexions de stockage cloud (compatible S3 ou B2)"
+  },
+  "cmd.referrals.summary": {
+    "en": "Show your referral code and statistics",
+    "text": "Afficher votre code de parrainage et les statistiques"
+  },
+  "p.reference.confirm": {
+    "en": "Commands that delete or revoke something ask you to confirm on a terminal and need `--yes` in a script. `apidly COMMAND --help` prints the same usage and options as below.",
+    "text": "Les commandes qui suppriment ou révoquent quelque chose demandent une confirmation dans un terminal et nécessitent `--yes` dans un script. `apidly COMMAND --help` affiche la même utilisation et les mêmes options que ci-dessous."
+  },
+  "group.Account": {
+    "en": "Account",
+    "text": "Compte"
+  },
+  "tpl.summary": {
+    "en": "{summary}.",
+    "text": "{summary}."
+  },
+  "label.option": {
+    "en": "Option",
+    "text": "Option"
+  },
+  "label.optionDoes": {
+    "en": "What it does",
+    "text": "Ce qu'elle fait"
+  },
+  "cmd.login.opt.key": {
+    "en": "API key (otherwise asked, or read from piped stdin)",
+    "text": "Clé d'API (sinon demandée, ou lue depuis stdin en entrée redirigée)"
+  },
+  "tpl.listSep": {
+    "en": ", ",
+    "text": ", "
+  },
+  "tpl.alsoAvailable": {
+    "en": "Also available as {names}.",
+    "text": "Aussi disponible sous {names}."
+  },
+  "cmd.init.opt.key": {
+    "en": "API key (asked on a terminal; required when stdin is not a terminal unless APIDLY_API_KEY is set)",
+    "text": "Clé API (demandée dans un terminal ; obligatoire quand stdin n'est pas un terminal, sauf si APIDLY_API_KEY est défini)"
+  },
+  "cmd.init.opt.ssh-key-file": {
+    "en": "SSH public key to offer (default ~/.ssh/id_ed25519.pub, id_ecdsa.pub or id_rsa.pub)",
+    "text": "Clé SSH publique à proposer (par défaut ~/.ssh/id_ed25519.pub, id_ecdsa.pub ou id_rsa.pub)"
+  },
+  "cmd.init.opt.upload-ssh-key": {
+    "en": "Upload the SSH public key without asking when none is registered",
+    "text": "Envoyer la clé SSH publique sans demander quand aucune n'est enregistrée"
+  },
+  "cmd.init.opt.skip-ssh-key": {
+    "en": "Do not offer to upload an SSH key",
+    "text": "Ne pas proposer d'envoyer une clé SSH"
+  },
+  "cmd.openapi.opt.fetch": {
+    "en": "Download the document and print it as JSON",
+    "text": "Télécharger le document et l'afficher en JSON"
+  },
+  "cmd.org.opt.name": {
+    "en": "New organization name",
+    "text": "Nouveau nom de l'organisation"
+  },
+  "cmd.org.opt.billing-email": {
+    "en": "Billing email, or none",
+    "text": "E-mail de facturation, ou none"
+  },
+  "cmd.org.opt.country": {
+    "en": "Two-letter country code, or none",
+    "text": "Code pays à deux lettres, ou none"
+  },
+  "group.Servers": {
+    "en": "Servers",
+    "text": "Serveurs"
+  },
+  "tpl.shortcut": {
+    "en": "{from} runs {to}",
+    "text": "{from} exécute {to}"
+  },
+  "tpl.shortcutSep": {
+    "en": "; ",
+    "text": " ; "
+  },
+  "tpl.shortcuts": {
+    "en": "Shortcuts: {list}.",
+    "text": "Raccourcis : {list}."
+  },
+  "tpl.shortcutsMore": {
+    "en": "{list}.",
+    "text": "{list}."
+  },
+  "cmd.servers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.servers.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.servers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.servers.opt.from": {
+    "en": "usage: first day (YYYY-MM-DD)",
+    "text": "usage : premier jour (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.to": {
+    "en": "usage: last day (YYYY-MM-DD)",
+    "text": "usage : dernier jour (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.include-destroyed": {
+    "en": "Include destroyed servers",
+    "text": "Inclure les serveurs détruits"
+  },
+  "cmd.servers.opt.status": {
+    "en": "Only these statuses, comma-separated (running, stopped, interrupted, error, ...); destroyed also lists destroyed servers",
+    "text": "Uniquement ces statuts, séparés par des virgules (running, stopped, interrupted, error, ...) ; destroyed liste aussi les serveurs détruits"
+  },
+  "cmd.servers.opt.pricing": {
+    "en": "Only on_demand or interruptible servers",
+    "text": "Uniquement les serveurs on_demand ou interruptible"
+  },
+  "cmd.servers.opt.search": {
+    "en": "Only servers whose ID, label, GPU model, note or a tag contains TEXT",
+    "text": "Uniquement les serveurs dont l'ID, le nom, le modèle de GPU, la note ou un tag contient TEXT"
+  },
+  "cmd.servers.opt.force": {
+    "en": "bulk: stop, restart or destroy even while a copy or backup on the server is unfinished",
+    "text": "bulk : arrête, redémarre ou supprime même si une copie ou une sauvegarde sur le serveur n'est pas terminée"
+  },
+  "cmd.servers.opt.range": {
+    "en": "metrics: 1h (default), 6h, 24h or 48h",
+    "text": "metrics : 1h (par défaut), 6h, 24h ou 48h"
+  },
+  "tpl.repeatable": {
+    "en": "{flag} (repeatable)",
+    "text": "{flag} (répétable)"
+  },
+  "cmd.servers.opt.tag": {
+    "en": "Only servers that carry every one of these tags (repeat or comma-separate)",
+    "text": "Uniquement les serveurs qui portent tous ces tags (répétez ou séparez par des virgules)"
+  },
+  "cmd.servers.opt.add": {
+    "en": "tag: add this tag, repeatable (up to 10 tags per server)",
+    "text": "tag : ajouter ce tag, répétable (jusqu'à 10 tags par serveur)"
+  },
+  "cmd.servers.opt.remove": {
+    "en": "tag: remove this tag, repeatable",
+    "text": "tag : retirer ce tag, répétable"
+  },
+  "cmd.servers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.deploy.opt.plan": {
+    "en": "Plan slug or id (see `apidly plans`)",
+    "text": "Slug ou ID du plan (voir `apidly plans`)"
+  },
+  "cmd.deploy.opt.template": {
+    "en": "Template slug or id (see `apidly templates`)",
+    "text": "Slug ou ID du modèle (voir `apidly templates`)"
+  },
+  "cmd.deploy.opt.disk": {
+    "en": "Disk in GB (default: the larger of plan minimum and template default)",
+    "text": "Disque en Go (par défaut : le plus grand du minimum du plan et de la valeur par défaut du modèle)"
+  },
+  "cmd.deploy.opt.ssh-key": {
+    "en": "SSH key id, repeatable (see `apidly ssh-keys`)",
+    "text": "ID de clé SSH, répétable (voir `apidly ssh-keys`)"
+  },
+  "cmd.deploy.opt.label": {
+    "en": "Server label, up to 60 characters",
+    "text": "Libellé du serveur, 60 caractères maximum"
+  },
+  "cmd.deploy.opt.tag": {
+    "en": "Tag for the new server, repeatable (up to 10)",
+    "text": "Tag du nouveau serveur, répétable (jusqu'à 10)"
+  },
+  "cmd.deploy.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable",
+    "text": "Variable d'environnement KEY=VALUE, répétable"
+  },
+  "cmd.deploy.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Lire les lignes KEY=VALUE depuis FILE (- pour stdin) ; --env l'emporte"
+  },
+  "cmd.deploy.opt.interruptible": {
+    "en": "Cheaper price; the server can be paused when demand rises",
+    "text": "Prix réduit ; le serveur peut être mis en pause quand la demande augmente"
+  },
+  "cmd.deploy.opt.on-demand": {
+    "en": "Fixed price, never paused (the default)",
+    "text": "Prix fixe, jamais mis en pause (par défaut)"
+  },
+  "cmd.deploy.opt.web-terminal": {
+    "en": "Also run a browser terminal on the server (only where the platform offers it; read it with `apidly terminal ID`)",
+    "text": "Exécuter aussi un terminal de navigateur sur le serveur (uniquement là où la plateforme le propose ; lisez-le avec `apidly terminal ID`)"
+  },
+  "cmd.deploy.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap ou other"
+  },
+  "cmd.deploy.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter ou independent"
+  },
+  "cmd.deploy.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Mettez high pour n’utiliser que des machines à haute fiabilité"
+  },
+  "cmd.deploy.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "Nombre minimal de cœurs CPU, de 1 à 512"
+  },
+  "cmd.deploy.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "RAM minimale en Go, de 1 à 4096"
+  },
+  "cmd.deploy.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Débit descendant minimal en Mbit/s"
+  },
+  "cmd.deploy.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Débit montant minimal en Mbit/s"
+  },
+  "cmd.deploy.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "Version majeure CUDA minimale, de 11 à 30"
+  },
+  "cmd.deploy.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Uniquement les machines avec des ports directement accessibles"
+  },
+  "cmd.deploy.opt.fallback-plan": {
+    "en": "Plan slug or id to try when the main plan has no machine, repeatable (up to 2)",
+    "text": "Slug ou ID du plan à essayer quand le plan principal n'a pas de machine, répétable (jusqu'à 2)"
+  },
+  "cmd.deploy.opt.volume": {
+    "en": "Persistent volume id to mount",
+    "text": "ID du volume persistant à monter"
+  },
+  "cmd.deploy.opt.mount": {
+    "en": "Mount path for --volume",
+    "text": "Chemin de montage pour --volume"
+  },
+  "cmd.deploy.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "À réutiliser pour sécuriser une nouvelle tentative (par défaut : aléatoire)"
+  },
+  "cmd.deploy.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Attendre que le serveur atteigne l'état cible"
+  },
+  "cmd.deploy.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Secondes d'attente avec --wait (600 par défaut)"
+  },
+  "cmd.deploy.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Ne pas demander de confirmation"
+  },
+  "cmd.start.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Attendre que le serveur atteigne l'état cible"
+  },
+  "cmd.start.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Secondes d'attente avec --wait (600 par défaut)"
+  },
+  "cmd.stop.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Attendre que le serveur atteigne l'état cible"
+  },
+  "cmd.stop.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Secondes d'attente avec --wait (600 par défaut)"
+  },
+  "cmd.stop.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Tous les serveurs (stop : ceux en marche) ; les liste et demande d'abord"
+  },
+  "cmd.stop.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "Avec --all : seulement les serveurs créés depuis au moins cette durée (30m, 2h, 1d)"
+  },
+  "cmd.stop.opt.yes": {
+    "en": "With --all: do not ask first",
+    "text": "Avec --all : ne pas demander d'abord"
+  },
+  "cmd.reboot.opt.hard": {
+    "en": "Stop the server and start it again (the next minute job starts it), a cleaner restart; files, /workspace included, are kept",
+    "text": "Arrêter le serveur et le redémarrer (la tâche de la minute suivante le démarre), un redémarrage plus propre ; les fichiers, /workspace compris, sont conservés"
+  },
+  "cmd.destroy.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Tous les serveurs (stop : ceux en marche) ; les liste et demande d'abord"
+  },
+  "cmd.destroy.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "Avec --all : seulement les serveurs créés depuis au moins cette durée (30m, 2h, 1d)"
+  },
+  "cmd.destroy.opt.yes": {
+    "en": "Skip the typed confirmation",
+    "text": "Ignorer la confirmation saisie"
+  },
+  "cmd.logs.opt.download": {
+    "en": "Save the last 1000 lines to a text file instead of printing",
+    "text": "Enregistrer les 1000 dernières lignes dans un fichier texte au lieu de les afficher"
+  },
+  "cmd.logs.opt.out": {
+    "en": "--download: file name (default ID-logs.txt)",
+    "text": "--download : nom du fichier (par défaut ID-logs.txt)"
+  },
+  "cmd.logs.opt.tail": {
+    "en": "Number of lines, 1 to 1000 (default 200)",
+    "text": "Nombre de lignes, de 1 à 1000 (200 par défaut)"
+  },
+  "cmd.logs.opt.follow": {
+    "en": "Keep printing new lines until Ctrl-C (with --since, older lines stay hidden)",
+    "text": "Continuer d'afficher les nouvelles lignes jusqu'à Ctrl-C (avec --since, les lignes plus anciennes restent masquées)"
+  },
+  "cmd.up.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "Maximum à payer par heure de fonctionnement, en USD, disque compris (par exemple 0.50)"
+  },
+  "cmd.up.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Combien de temps il vous le faut : chiffré à l'avance et arrêt automatique (2 par défaut, de 0.25 à 720)"
+  },
+  "cmd.up.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Ne pas définir d'arrêt automatique (il tourne jusqu'à ce que vous l'arrêtiez)"
+  },
+  "cmd.up.opt.ssh-key": {
+    "en": "SSH key id for templates used over SSH (default: your only key)",
+    "text": "Identifiant de clé SSH pour les modèles utilisés en SSH (par défaut : votre seule clé)"
+  },
+  "cmd.up.opt.label": {
+    "en": "Server label",
+    "text": "Libellé du serveur"
+  },
+  "cmd.up.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Ne pas attendre que le serveur tourne"
+  },
+  "cmd.up.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Secondes d'attente du serveur (900 par défaut)"
+  },
+  "cmd.up.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Ne pas demander de confirmation"
+  },
+  "cmd.deployments.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.deployments.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.deployments.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.deployments.opt.status": {
+    "en": "pending_approval, approved, provisioning, active, rejected, failed or cancelled",
+    "text": "pending_approval, approved, provisioning, active, rejected, failed ou cancelled"
+  },
+  "cmd.exec.opt.identity": {
+    "en": "Private key file passed to ssh -i (running server)",
+    "text": "Fichier de clé privée passé à ssh -i (serveur en cours d'exécution)"
+  },
+  "cmd.exec.opt.print": {
+    "en": "Print the ssh command instead of running it (running server)",
+    "text": "Afficher la commande ssh au lieu de l'exécuter (serveur en cours d'exécution)"
+  },
+  "cmd.terminal.opt.show-password": {
+    "en": "Print the password in the table output (JSON output always includes it)",
+    "text": "Afficher le mot de passe dans la sortie en tableau (la sortie JSON l'inclut toujours)"
+  },
+  "cmd.save-image.opt.registry": {
+    "en": "Registry login to push to (`apidly registries` lists them)",
+    "text": "Connexion au registre vers lequel pousser (`apidly registries` les liste)"
+  },
+  "cmd.save-image.opt.name": {
+    "en": "Image name on that registry, without the host (for example myteam/my-model)",
+    "text": "Nom de l'image dans ce registre, sans l'hôte (par exemple myteam/my-model)"
+  },
+  "cmd.save-image.opt.tag": {
+    "en": "Image tag (default latest)",
+    "text": "Tag de l'image (latest par défaut)"
+  },
+  "cmd.save-image.opt.include-workspace": {
+    "en": "Also save the /workspace folder (usually large data; anyone who can pull the image can read it)",
+    "text": "Enregistrer aussi le dossier /workspace (souvent de grosses données ; quiconque peut tirer l'image peut les lire)"
+  },
+  "cmd.save-image.opt.script": {
+    "en": "Print only the script (to read it or keep it)",
+    "text": "Afficher seulement le script (pour le lire ou le garder)"
+  },
+  "cmd.automation.opt.max-runtime-hours": {
+    "en": "Stop after this many hours (0.25 to 2160)",
+    "text": "Arrêter après ce nombre d'heures (0.25 à 2160)"
+  },
+  "cmd.automation.opt.idle-threshold": {
+    "en": "GPU use below this percent (1 to 50) counts as idle",
+    "text": "Une utilisation du GPU sous ce pourcentage (1 à 50) compte comme inactive"
+  },
+  "cmd.automation.opt.idle-minutes": {
+    "en": "Minutes idle before stopping (10 to 1440)",
+    "text": "Minutes d'inactivité avant l'arrêt (10 à 1440)"
+  },
+  "cmd.automation.opt.destroy-at": {
+    "en": "Destroy at this time (ISO timestamp ending in Z)",
+    "text": "Détruire à cette heure (horodatage ISO se terminant par Z)"
+  },
+  "cmd.automation.opt.stop-at": {
+    "en": "Stop the server at this time (ISO timestamp ending in Z; it must be at least a minute ahead)",
+    "text": "Arrêter le serveur à cette heure (horodatage ISO se terminant par Z ; au moins une minute dans le futur)"
+  },
+  "cmd.automation.opt.stop-after-hours": {
+    "en": "Stop the server this many hours from now (same rule as --stop-at)",
+    "text": "Arrêter le serveur dans ce nombre d'heures à partir de maintenant (même règle que --stop-at)"
+  },
+  "cmd.automation.opt.spend-cap": {
+    "en": "Stop after this much spend in USD (0.10 and up)",
+    "text": "Arrêter après cette dépense en USD (à partir de 0.10)"
+  },
+  "cmd.automation.opt.schedule-file": {
+    "en": "JSON {timezone, windows:[{days,start,stop,count?}]} (- for stdin)",
+    "text": "JSON {timezone, windows:[{days,start,stop,count?}]} (- pour stdin)"
+  },
+  "cmd.automation.opt.clear": {
+    "en": "Remove a rule: max-runtime, idle, destroy-at, stop-at, spend-cap or schedule",
+    "text": "Supprimer une règle : max-runtime, idle, destroy-at, stop-at, spend-cap ou schedule"
+  },
+  "cmd.automation.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "group.SSH": {
+    "en": "SSH",
+    "text": "SSH"
+  },
+  "cmd.ssh-keys.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.ssh-keys.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.ssh-keys.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.ssh-keys.opt.name": {
+    "en": "Name for the new key (default: the key comment or file name)",
+    "text": "Nom de la nouvelle clé (par défaut : le commentaire de la clé ou le nom du fichier)"
+  },
+  "cmd.ssh-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.ssh.opt.print": {
+    "en": "Print the ssh command instead of running it",
+    "text": "Afficher la commande ssh au lieu de l'exécuter"
+  },
+  "cmd.ssh.opt.identity": {
+    "en": "Private key file passed to ssh -i",
+    "text": "Fichier de clé privée passé à ssh -i"
+  },
+  "cmd.scp.opt.print": {
+    "en": "Print the scp command instead of running it",
+    "text": "Afficher la commande scp au lieu de l'exécuter"
+  },
+  "cmd.scp.opt.identity": {
+    "en": "Private key file passed to scp -i",
+    "text": "Fichier de clé privée passé à scp -i"
+  },
+  "cmd.scp.opt.recursive": {
+    "en": "Copy directories",
+    "text": "Copier des répertoires"
+  },
+  "group.HTTPS addresses": {
+    "en": "HTTPS addresses",
+    "text": "Adresses HTTPS"
+  },
+  "cmd.gateway.opt.public": {
+    "en": "With add: make the new address public (default: private)",
+    "text": "Avec add : rend la nouvelle adresse publique (par défaut : privée)"
+  },
+  "cmd.gateway.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "group.Plans and templates": {
+    "en": "Plans and templates",
+    "text": "Plans et modèles"
+  },
+  "cmd.plans.opt.gpu": {
+    "en": "GPU model contains NAME (case-insensitive)",
+    "text": "Le modèle de GPU contient NAME (insensible à la casse)"
+  },
+  "cmd.plans.opt.gpus": {
+    "en": "Exactly N GPUs per server",
+    "text": "Exactement N GPU par serveur"
+  },
+  "cmd.plans.opt.tier": {
+    "en": "standard, performance or enterprise",
+    "text": "standard, performance ou enterprise"
+  },
+  "cmd.plans.opt.min-vram": {
+    "en": "Minimum VRAM of each GPU in GB (filtered by the API)",
+    "text": "VRAM minimale de chaque GPU en Go (filtré par l'API)"
+  },
+  "cmd.plans.opt.min-ram": {
+    "en": "Minimum system RAM in GB (filtered by the API)",
+    "text": "RAM système minimale en Go (filtré par l'API)"
+  },
+  "cmd.plans.opt.min-cpu": {
+    "en": "Minimum vCPUs (filtered by the API)",
+    "text": "vCPU minimum (filtré par l'API)"
+  },
+  "cmd.plans.opt.min-disk": {
+    "en": "Minimum disk in GB",
+    "text": "Disque minimal en Go"
+  },
+  "cmd.plans.opt.max-price": {
+    "en": "Maximum price per hour in USD (filtered by the API)",
+    "text": "Prix maximal par heure en USD (filtré par l'API)"
+  },
+  "cmd.plans.opt.region": {
+    "en": "na, eu, ap or other (filtered by the API)",
+    "text": "na, eu, ap ou other (filtré par l'API)"
+  },
+  "cmd.plans.opt.hosting": {
+    "en": "datacenter, independent or any (filtered by the API)",
+    "text": "datacenter, independent ou any (filtré par l'API)"
+  },
+  "cmd.plans.opt.min-perf": {
+    "en": "Minimum Apidly performance index, reference GPU = 100 (filtered by the API)",
+    "text": "Indice de performance Apidly minimal, GPU de référence = 100 (filtré par l'API)"
+  },
+  "cmd.plans.opt.availability": {
+    "en": "available, limited or unavailable (filtered by the API)",
+    "text": "available, limited ou unavailable (filtré par l'API)"
+  },
+  "cmd.plans.opt.available": {
+    "en": "Only plans that can be requested now",
+    "text": "Uniquement les plans qui peuvent être demandés maintenant"
+  },
+  "cmd.plans.opt.sort": {
+    "en": "recommended (default), price (cheapest first), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus or name",
+    "text": "recommended (par défaut), price (moins cher d'abord), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus ou name"
+  },
+  "cmd.plans.opt.limit": {
+    "en": "Show at most N plans",
+    "text": "Afficher au plus N plans"
+  },
+  "cmd.templates.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.templates.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.templates.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.templates.opt.reason": {
+    "en": "report: malware, illegal, secrets or other",
+    "text": "report : malware, illegal, secrets ou other"
+  },
+  "cmd.templates.opt.details": {
+    "en": "report: what you saw",
+    "text": "report : ce que vous avez vu"
+  },
+  "cmd.templates.opt.file": {
+    "en": "JSON body for create/update (- for stdin)",
+    "text": "Corps JSON pour create/update (- pour stdin)"
+  },
+  "cmd.templates.opt.name": {
+    "en": "Display name on a share link; save: the new template's name (default: the server's label)",
+    "text": "Nom affiché sur un lien de partage; save: le nom du nouveau modèle (par défaut : le libellé du serveur)"
+  },
+  "cmd.templates.opt.summary": {
+    "en": "save: a short summary of the new template",
+    "text": "save: un court résumé du nouveau modèle"
+  },
+  "cmd.templates.opt.idempotency-key": {
+    "en": "save: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "save: Votre propre Idempotency-Key (une nouvelle tentative avec elle ne se répète jamais)"
+  },
+  "cmd.templates.opt.include-start-script": {
+    "en": "Let people who open the share link see the start script",
+    "text": "Laisser les personnes qui ouvrent le lien de partage voir le script de démarrage"
+  },
+  "cmd.templates.opt.expires-days": {
+    "en": "Share link lifetime in days, 1 to 365 (default: no expiry)",
+    "text": "Durée de vie du lien de partage en jours, de 1 à 365 (par défaut : sans expiration)"
+  },
+  "cmd.templates.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.benchmarks.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.benchmarks.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.benchmarks.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.benchmarks.opt.gpu": {
+    "en": "Only this GPU model (exact name)",
+    "text": "Seulement ce modèle de GPU (nom exact)"
+  },
+  "cmd.gpus.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.gpus.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.gpus.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.regions.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.regions.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.regions.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.filters.opt.file": {
+    "en": "Filter set as JSON (- for stdin)",
+    "text": "Jeu de filtres en JSON (- pour stdin)"
+  },
+  "cmd.filters.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Votre propre Idempotency-Key (une nouvelle tentative avec elle ne se répète jamais)"
+  },
+  "cmd.filters.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.watch.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "group.Reservations": {
+    "en": "Reservations",
+    "text": "Réservations"
+  },
+  "cmd.reserve.opt.months": {
+    "en": "Term length: 1, 3 or 6",
+    "text": "Durée : 1, 3 ou 6"
+  },
+  "cmd.reserve.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Confirmer que vous avez lu les conditions de réservation dans la console"
+  },
+  "cmd.reserve.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Accepter une durée qui se termine après la disponibilité de la machine"
+  },
+  "cmd.reserve.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Refuser si le total diffère de ce montant en USD (par défaut : le total chiffré)"
+  },
+  "cmd.reserve.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "À réutiliser pour sécuriser une nouvelle tentative (par défaut : aléatoire)"
+  },
+  "cmd.reserve.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Ne pas demander de confirmation"
+  },
+  "cmd.extend.opt.months": {
+    "en": "Term to add: 1, 3 or 6",
+    "text": "Durée à ajouter : 1, 3 ou 6"
+  },
+  "cmd.extend.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Confirmer que vous avez lu les conditions de réservation dans la console"
+  },
+  "cmd.extend.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Accepter une durée qui se termine après la disponibilité de la machine"
+  },
+  "cmd.extend.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Refuser si le total diffère de ce montant en USD (par défaut : le total chiffré)"
+  },
+  "cmd.extend.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "À réutiliser pour sécuriser une nouvelle tentative (par défaut : aléatoire)"
+  },
+  "cmd.extend.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Ne pas demander de confirmation"
+  },
+  "cmd.reservations.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.reservations.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.reservations.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.reservations.opt.idempotency-key": {
+    "en": "cancel: reuse a key to make a retry safe",
+    "text": "cancel : réutiliser une clé pour sécuriser une nouvelle tentative"
+  },
+  "cmd.reservations.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.reservations.opt.status": {
+    "en": "pending, active, expired, ended_early, machine_failed or failed",
+    "text": "pending, active, expired, ended_early, machine_failed ou failed"
+  },
+  "group.Server groups": {
+    "en": "Server groups",
+    "text": "Groupes de serveurs"
+  },
+  "cmd.groups.opt.file": {
+    "en": "JSON body for create (- for stdin)",
+    "text": "Corps JSON pour create (- pour stdin)"
+  },
+  "cmd.groups.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "group.Serverless endpoints": {
+    "en": "Serverless endpoints",
+    "text": "Points de terminaison serverless"
+  },
+  "cmd.endpoints.opt.file": {
+    "en": "JSON body for create/update; flags override it (- for stdin)",
+    "text": "Corps JSON pour create/update ; les options le remplacent (- pour stdin)"
+  },
+  "cmd.endpoints.opt.name": {
+    "en": "Endpoint name, up to 40 characters",
+    "text": "Nom du point de terminaison, 40 caractères maximum"
+  },
+  "cmd.endpoints.opt.plan": {
+    "en": "Plan slug or id (create)",
+    "text": "Slug ou ID du plan (create)"
+  },
+  "cmd.endpoints.opt.template": {
+    "en": "Template slug or id (create; update starts a rolling update)",
+    "text": "Slug ou ID du modèle (create)"
+  },
+  "cmd.endpoints.opt.disk": {
+    "en": "Disk in GB (create; default: the larger of plan minimum and template default; update starts a rolling update)",
+    "text": "Disque en Go (create ; par défaut : le plus grand du minimum du plan et de la valeur par défaut du modèle)"
+  },
+  "cmd.endpoints.opt.clear": {
+    "en": "set-groups: remove all groups (one implicit group again)",
+    "text": "set-groups : supprimer tous les groupes (de nouveau un seul groupe implicite)"
+  },
+  "cmd.endpoints.opt.tail": {
+    "en": "Log lines per worker for `logs` (1-500, default 100)",
+    "text": "Lignes de journal par worker pour `logs` (1-500, 100 par défaut)"
+  },
+  "cmd.endpoints.opt.health-path": {
+    "en": "Health check path",
+    "text": "Chemin du contrôle de santé"
+  },
+  "cmd.endpoints.opt.cold-start-note": {
+    "en": "Note shown while a worker starts",
+    "text": "Note affichée pendant le démarrage d'un worker"
+  },
+  "cmd.endpoints.opt.max-spend": {
+    "en": "Hourly spend cap in USD, or none",
+    "text": "Plafond de dépense horaire en USD, ou none"
+  },
+  "cmd.endpoints.opt.rate-limit": {
+    "en": "Proxy requests per minute for the endpoint, all keys together (1 to 1200), or none for the platform limit of 1200",
+    "text": "Requêtes proxy par minute pour l'endpoint, toutes clés confondues (1 à 1200), ou none pour la limite de la plateforme de 1200"
+  },
+  "cmd.endpoints.opt.auto-rollback": {
+    "en": "on: roll back by itself when a new worker fails its health check during a rolling update; off (default): the update pauses",
+    "text": "on : revenir en arrière automatiquement quand un nouveau worker échoue à son contrôle de santé pendant une mise à jour progressive ; off (par défaut) : la mise à jour se met en pause"
+  },
+  "cmd.endpoints.opt.fallback-plan": {
+    "en": "Alternative plan slug or id, repeatable (up to 2)",
+    "text": "Slug ou ID d'un plan alternatif, répétable (jusqu'à 2)"
+  },
+  "cmd.endpoints.opt.job-mode": {
+    "en": "sync or kit",
+    "text": "sync ou kit"
+  },
+  "cmd.endpoints.opt.model-cache": {
+    "en": "Model cache: GB (10 to 1000) added to each worker's disk, billed as disk, with HF_HOME and MODEL_CACHE_DIR pointing there; off removes it (update starts a rolling update)",
+    "text": "Cache de modèles : Go (10 à 1000) ajoutés au disque de chaque worker, facturés comme du disque, avec HF_HOME et MODEL_CACHE_DIR qui y pointent ; off le retire (update lance une mise à jour progressive)"
+  },
+  "cmd.endpoints.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable (create; on update it replaces all variables and starts a rolling update)",
+    "text": "Variable d'environnement KEY=VALUE, répétable (create)"
+  },
+  "cmd.endpoints.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (create, update)",
+    "text": "Lire les lignes KEY=VALUE depuis FILE (create)"
+  },
+  "cmd.endpoints.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap ou other"
+  },
+  "cmd.endpoints.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter ou independent"
+  },
+  "cmd.endpoints.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Mettez high pour n’utiliser que des machines à haute fiabilité"
+  },
+  "cmd.endpoints.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "Nombre minimal de cœurs CPU, de 1 à 512"
+  },
+  "cmd.endpoints.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "RAM minimale en Go, de 1 à 4096"
+  },
+  "cmd.endpoints.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Débit descendant minimal en Mbit/s"
+  },
+  "cmd.endpoints.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Débit montant minimal en Mbit/s"
+  },
+  "cmd.endpoints.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "Version majeure CUDA minimale, de 11 à 30"
+  },
+  "cmd.endpoints.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Uniquement les machines avec des ports directement accessibles"
+  },
+  "cmd.endpoints.opt.http-port": {
+    "en": "Port the worker listens on (1 to 65535)",
+    "text": "Port sur lequel le worker écoute (1 à 65535)"
+  },
+  "cmd.endpoints.opt.min-workers": {
+    "en": "Workers kept running (0 to 10)",
+    "text": "Workers maintenus en marche (0 à 10)"
+  },
+  "cmd.endpoints.opt.max-workers": {
+    "en": "Most workers at once (1 to 20)",
+    "text": "Nombre maximal de workers simultanés (1 à 20)"
+  },
+  "cmd.endpoints.opt.idle-seconds": {
+    "en": "Idle seconds before a worker is released (60 to 86400)",
+    "text": "Secondes d'inactivité avant libération d'un worker (60 à 86400)"
+  },
+  "cmd.endpoints.opt.target-concurrency": {
+    "en": "Requests one worker handles at once (1 to 256)",
+    "text": "Requêtes qu'un worker traite à la fois (1 à 256)"
+  },
+  "cmd.endpoints.opt.startup-seconds": {
+    "en": "Seconds a worker may take to become ready (120 to 7200)",
+    "text": "Secondes dont un worker dispose pour devenir prêt (120 à 7200)"
+  },
+  "cmd.endpoints.opt.min-warm-workers": {
+    "en": "Workers kept warm (0 to 10)",
+    "text": "Workers maintenus au chaud (0 à 10)"
+  },
+  "cmd.endpoints.opt.warm-percent": {
+    "en": "Extra warm capacity in percent (0 to 500)",
+    "text": "Capacité chaude supplémentaire en pourcentage (0 à 500)"
+  },
+  "cmd.endpoints.opt.max-queue-seconds": {
+    "en": "Longest a request may queue (0 to 120)",
+    "text": "Durée maximale d'attente d'une requête en file (0 à 120)"
+  },
+  "cmd.endpoints.opt.target-queue-seconds": {
+    "en": "Queue time the scaler aims for (1 to 120)",
+    "text": "Temps d'attente en file visé par l'autoscaler (1 à 120)"
+  },
+  "cmd.endpoints.opt.job-timeout-seconds": {
+    "en": "Job timeout (10 to 3600)",
+    "text": "Délai d'expiration d'un job (10 à 3600)"
+  },
+  "cmd.endpoints.opt.max-surge": {
+    "en": "New workers started above the wanted count during a rolling update (1 to 5)",
+    "text": "Nouveaux workers démarrés au-delà du nombre voulu pendant une mise à jour progressive (1 à 5)"
+  },
+  "cmd.endpoints.opt.range": {
+    "en": "Metrics window: 1h, 24h or 7d (default 24h)",
+    "text": "Fenêtre de métriques : 1h, 24h ou 7d (24h par défaut)"
+  },
+  "cmd.endpoints.opt.method": {
+    "en": "HTTP method for invoke (GET or POST)",
+    "text": "Méthode HTTP pour invoke (GET ou POST)"
+  },
+  "cmd.endpoints.opt.data": {
+    "en": "Request body for invoke: text, @FILE or - for stdin",
+    "text": "Corps de la requête pour invoke : texte, @FILE ou - pour stdin"
+  },
+  "cmd.endpoints.opt.content-type": {
+    "en": "Content type of the body (default application/json)",
+    "text": "Type de contenu du corps (application/json par défaut)"
+  },
+  "cmd.endpoints.opt.openai": {
+    "en": "Send through the OpenAI-style base URL: PATH is relative to the worker's /v1",
+    "text": "Envoyer via l'URL de base de style OpenAI : PATH est relatif au /v1 du worker"
+  },
+  "cmd.endpoints.opt.query": {
+    "en": "Query string for submit (without ?)",
+    "text": "Chaîne de requête pour submit (sans ?)"
+  },
+  "cmd.endpoints.opt.webhook": {
+    "en": "Send an endpoint.job.completed webhook when the job ends",
+    "text": "Envoyer un webhook endpoint.job.completed à la fin du job"
+  },
+  "cmd.endpoints.opt.cost": {
+    "en": "Load units of a job, 1 to 100",
+    "text": "Unités de charge d'un job, de 1 à 100"
+  },
+  "cmd.endpoints.opt.priority": {
+    "en": "submit: priority -10 to 10 (default 0); waiting jobs with a higher priority go to a worker first. Write a negative value as --priority=-5",
+    "text": "submit : priorité de -10 à 10 (0 par défaut) ; les jobs en attente de priorité plus haute partent en premier vers un worker. Écrivez une valeur négative sous la forme --priority=-5"
+  },
+  "cmd.endpoints.opt.queue-ttl": {
+    "en": "submit: seconds the job may wait for a worker before it expires, 60 to 3600 (default 3600)",
+    "text": "submit : secondes pendant lesquelles le job peut attendre un worker avant d'expirer, 60 à 3600 (3600 par défaut)"
+  },
+  "cmd.endpoints.opt.result-ttl": {
+    "en": "submit: seconds the answer is kept, 60 to 86400 (default 86400)",
+    "text": "submit : secondes pendant lesquelles la réponse est conservée, 60 à 86400 (86400 par défaut)"
+  },
+  "cmd.endpoints.opt.status": {
+    "en": "Request log filter: all, 2xx, 4xx, 5xx or queued_out",
+    "text": "Filtre du journal des requêtes : all, 2xx, 4xx, 5xx ou queued_out"
+  },
+  "cmd.endpoints.opt.kind": {
+    "en": "Request log filter: all, proxy or job",
+    "text": "Filtre du journal des requêtes : all, proxy ou job"
+  },
+  "cmd.endpoints.opt.limit": {
+    "en": "Rows to return (jobs, requests)",
+    "text": "Lignes à renvoyer (jobs, requests)"
+  },
+  "cmd.endpoints.opt.before": {
+    "en": "Request log: rows older than this cursor",
+    "text": "Journal des requêtes : lignes plus anciennes que ce curseur"
+  },
+  "cmd.endpoints.opt.csv": {
+    "en": "Request log as CSV text",
+    "text": "Journal des requêtes en texte CSV"
+  },
+  "cmd.endpoints.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "group.Storage": {
+    "en": "Storage",
+    "text": "Stockage"
+  },
+  "cmd.secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.volumes.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.volumes.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.volumes.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.volumes.opt.size": {
+    "en": "Size in GB, 10 to 2000",
+    "text": "Taille en Go, de 10 à 2000"
+  },
+  "cmd.volumes.opt.plan": {
+    "en": "GPU plan (id or slug) the volume is for: it is created on a machine that offers this plan, and servers with it run there",
+    "text": "Offre GPU (id ou slug) à laquelle le volume est destiné : il est créé sur une machine qui propose cette offre, et les serveurs qui l'utilisent tournent là"
+  },
+  "cmd.volumes.opt.region": {
+    "en": "No longer used for create (a volume is placed by --plan)",
+    "text": "N'est plus utilisé à la création (un volume est placé par --plan)"
+  },
+  "cmd.volumes.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.transfers.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.transfers.opt.frequency": {
+    "en": "schedule: hourly, daily (default) or weekly",
+    "text": "schedule : hourly, daily (par défaut) ou weekly"
+  },
+  "cmd.transfers.opt.weekday": {
+    "en": "schedule, weekly: sunday to saturday (or 0 to 6, 0 = Sunday), UTC",
+    "text": "schedule, weekly : sunday à saturday (ou 0 à 6, 0 = dimanche), UTC"
+  },
+  "cmd.transfers.opt.hour": {
+    "en": "schedule, daily and weekly: hour of the day 0-23, UTC (daily without it: 24 hours after the last backup)",
+    "text": "schedule, daily et weekly : heure du jour 0-23, UTC (daily sans elle : 24 heures après la dernière sauvegarde)"
+  },
+  "cmd.transfers.opt.ends": {
+    "en": "schedule: no backup starts after this date and time (such as 2026-12-31T23:59:59Z)",
+    "text": "schedule : aucune sauvegarde ne démarre après cette date et heure (par exemple 2026-12-31T23:59:59Z)"
+  },
+  "cmd.transfers.opt.target": {
+    "en": "restore-backup: restore onto this server instead of the backup's own",
+    "text": "restore-backup : restaurer sur ce serveur au lieu du serveur de la sauvegarde"
+  },
+  "cmd.transfers.opt.acknowledge-insecure-host": {
+    "en": "backup, restore: confirm that your cloud credentials may reach a server that is not on a data-centre host (needed only when the platform requires it)",
+    "text": "backup, restore : confirmer que vos identifiants cloud peuvent atteindre un serveur qui n'est pas sur un hôte de centre de données (nécessaire seulement quand la plateforme l'exige)"
+  },
+  "cmd.cloud-connections.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.cloud-connections.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.cloud-connections.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.cloud-connections.opt.kind": {
+    "en": "s3 or b2",
+    "text": "s3 ou b2"
+  },
+  "cmd.cloud-connections.opt.bucket": {
+    "en": "Bucket name",
+    "text": "Nom du bucket"
+  },
+  "cmd.cloud-connections.opt.access-key-id": {
+    "en": "Access key id",
+    "text": "ID de la clé d'accès"
+  },
+  "cmd.cloud-connections.opt.endpoint": {
+    "en": "S3 endpoint URL (s3 only, required)",
+    "text": "URL du point de terminaison S3 (s3 uniquement, obligatoire)"
+  },
+  "cmd.cloud-connections.opt.region": {
+    "en": "S3 region (s3 only)",
+    "text": "Région S3 (s3 uniquement)"
+  },
+  "cmd.cloud-connections.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.registries.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.registries.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.registries.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.registries.opt.username": {
+    "en": "Registry user name",
+    "text": "Nom d'utilisateur du registre"
+  },
+  "cmd.registries.opt.rotate-token": {
+    "en": "update: read a new token from stdin",
+    "text": "update : lire un nouveau jeton depuis stdin"
+  },
+  "cmd.registries.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "group.Access": {
+    "en": "Access",
+    "text": "Accès"
+  },
+  "cmd.team.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.team.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.team.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.team.opt.permissions": {
+    "en": "role-create, role-update: comma-separated permission names (see `team roles`)",
+    "text": "role-create, role-update : noms de permissions séparés par des virgules (voir `team roles`)"
+  },
+  "cmd.team.opt.description": {
+    "en": "role-create, role-update: short note, up to 200 characters",
+    "text": "role-create, role-update : courte note, 200 caractères maximum"
+  },
+  "cmd.team.opt.role": {
+    "en": "invite: admin, member (default) or a custom role id",
+    "text": "invite : admin, member (par défaut) ou l'ID d'un rôle personnalisé"
+  },
+  "cmd.team.opt.idempotency-key": {
+    "en": "invite: reuse a key to make a retry safe",
+    "text": "invite : réutiliser une clé pour sécuriser une nouvelle tentative"
+  },
+  "cmd.team.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.webhooks.opt.url": {
+    "en": "update: the new HTTPS address",
+    "text": "update : la nouvelle adresse HTTPS"
+  },
+  "cmd.webhooks.opt.active": {
+    "en": "update: on or off (off pauses deliveries)",
+    "text": "update : on ou off (off met les livraisons en pause)"
+  },
+  "cmd.webhooks.opt.events": {
+    "en": "Comma-separated event types (see `webhooks list`)",
+    "text": "Types d'événements séparés par des virgules (voir `webhooks list`)"
+  },
+  "cmd.webhooks.opt.description": {
+    "en": "Short note, up to 120 characters",
+    "text": "Courte note, 120 caractères maximum"
+  },
+  "cmd.webhooks.opt.limit": {
+    "en": "Deliveries to show, 1 to 100",
+    "text": "Livraisons à afficher, de 1 à 100"
+  },
+  "cmd.webhooks.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.support.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.support.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.support.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.support.opt.status": {
+    "en": "Only open, pending or closed tickets",
+    "text": "Uniquement les tickets ouverts, en attente ou clos"
+  },
+  "cmd.support.opt.message": {
+    "en": "open: the text of the ticket (- reads stdin)",
+    "text": "open : le texte du ticket (- lit stdin)"
+  },
+  "cmd.support.opt.category": {
+    "en": "open: ticket category",
+    "text": "open : catégorie du ticket"
+  },
+  "cmd.support.opt.priority": {
+    "en": "open: low, normal or high",
+    "text": "open : low, normal ou high"
+  },
+  "cmd.support.opt.server": {
+    "en": "open: a related server ID",
+    "text": "open : l'ID d'un serveur associé"
+  },
+  "cmd.support.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.api-keys.opt.scope": {
+    "en": "read, servers or full (default full)",
+    "text": "read, servers ou full (full par défaut)"
+  },
+  "cmd.api-keys.opt.expires": {
+    "en": "Expiry: 30d, 12h, a date (2027-01-31) or an ISO timestamp",
+    "text": "Expiration : 30d, 12h, une date (2027-01-31) ou un horodatage ISO"
+  },
+  "cmd.api-keys.opt.allowed-ip": {
+    "en": "Only accept the key from this IP or CIDR, repeatable (up to 20)",
+    "text": "N'accepter la clé que depuis cette IP ou ce CIDR, répétable (jusqu'à 20)"
+  },
+  "cmd.api-keys.opt.permission": {
+    "en": "Limit the key to this permission (for example servers.view), repeatable",
+    "text": "Limiter la clé à cette permission (par exemple servers.view), répétable"
+  },
+  "cmd.api-keys.opt.endpoint": {
+    "en": "Bind the key to one serverless endpoint (ID): it can then only call that endpoint",
+    "text": "Lier la clé à un point de terminaison serverless (ID) : elle ne peut alors appeler que celui-ci"
+  },
+  "cmd.api-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.activity.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.activity.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.activity.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.activity.opt.category": {
+    "en": "signIn, team, keys, servers, billing or settings",
+    "text": "signIn, team, keys, servers, billing ou settings"
+  },
+  "cmd.activity.opt.actor": {
+    "en": "Only this actor (a member user id or an API key id)",
+    "text": "Uniquement cet acteur (un ID de membre ou un ID de clé d'API)"
+  },
+  "cmd.activity.opt.from": {
+    "en": "Start (inclusive)",
+    "text": "Début (inclus)"
+  },
+  "cmd.activity.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Fin (exclue)"
+  },
+  "cmd.notifications.opt.limit": {
+    "en": "inbox: 1 to 100 (default 20)",
+    "text": "inbox : de 1 à 100 (20 par défaut)"
+  },
+  "cmd.notifications.opt.email": {
+    "en": "Email for this category: on or off",
+    "text": "E-mail pour cette catégorie : on ou off"
+  },
+  "cmd.notifications.opt.in-app": {
+    "en": "In-app for this category: on or off",
+    "text": "Dans l'application pour cette catégorie : on ou off"
+  },
+  "cmd.notifications.opt.webhook": {
+    "en": "Organization webhook for this category: on or off",
+    "text": "Webhook de l'organisation pour cette catégorie : on ou off"
+  },
+  "group.Billing": {
+    "en": "Billing",
+    "text": "Facturation"
+  },
+  "cmd.usage.opt.from": {
+    "en": "Start (inclusive), 2026-11-01 or a timestamp",
+    "text": "Début (inclus), 2026-11-01 ou un horodatage"
+  },
+  "cmd.usage.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Fin (exclue)"
+  },
+  "cmd.usage.opt.by-day": {
+    "en": "Group by day instead of by server",
+    "text": "Regrouper par jour plutôt que par serveur"
+  },
+  "cmd.usage.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.usage.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.usage.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.ledger.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.ledger.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.ledger.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.ledger.opt.type": {
+    "en": "topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "topup, usage, refund, adjustment, subscription_credit, promo ou reservation"
+  },
+  "cmd.ledger.opt.server": {
+    "en": "Only the charges and credits of this server",
+    "text": "Uniquement les débits et crédits de ce serveur"
+  },
+  "cmd.ledger.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "À partir de cette date ou date-heure (incluse), p. ex. 2026-11-01"
+  },
+  "cmd.ledger.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Avant cette date ou date-heure (exclue)"
+  },
+  "cmd.ledger.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "Fichier PDF de sortie (par défaut : apidly-statement-YYYY-MM.pdf ou apidly-receipt-ID.pdf)"
+  },
+  "cmd.ledger.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "Langue des libellés du PDF (un code de langue comme de ; l'anglais quand la police du PDF ne peut pas les dessiner)"
+  },
+  "cmd.invoices.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.invoices.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.invoices.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.invoices.opt.kind": {
+    "en": "topup, subscription or statement",
+    "text": "topup, subscription ou statement"
+  },
+  "cmd.invoices.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "À partir de cette date ou date-heure (incluse), p. ex. 2026-11-01"
+  },
+  "cmd.invoices.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Avant cette date ou date-heure (exclue)"
+  },
+  "cmd.statements.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.statements.opt.all": {
+    "en": "Follow every page",
+    "text": "Suivre chaque page"
+  },
+  "cmd.statements.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.statements.opt.csv": {
+    "en": "show: print the CSV download",
+    "text": "show : afficher le téléchargement CSV"
+  },
+  "cmd.statements.opt.pdf": {
+    "en": "show: save the statement as a PDF file",
+    "text": "show : enregistrer le relevé dans un fichier PDF"
+  },
+  "cmd.statements.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "Fichier PDF de sortie (par défaut : apidly-statement-YYYY-MM.pdf ou apidly-receipt-ID.pdf)"
+  },
+  "cmd.statements.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "Langue des libellés du PDF (un code de langue comme de ; l'anglais quand la police du PDF ne peut pas les dessiner)"
+  },
+  "cmd.topup.opt.accept-terms": {
+    "en": "Confirm the express request and acknowledgement the console asks for",
+    "text": "Confirmer la demande expresse et la reconnaissance que demande la console"
+  },
+  "cmd.topup.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "À réutiliser pour sécuriser une nouvelle tentative (par défaut : aléatoire)"
+  },
+  "cmd.budget.opt.monthly": {
+    "en": "Monthly budget in USD, or none",
+    "text": "Budget mensuel en USD, ou none"
+  },
+  "cmd.budget.opt.alert": {
+    "en": "Comma-separated percent levels from 50, 80, 100",
+    "text": "Niveaux en pourcentage séparés par des virgules parmi 50, 80, 100"
+  },
+  "cmd.budget.opt.hard-stop": {
+    "en": "Stop servers when the budget is reached",
+    "text": "Arrêter les serveurs quand le budget est atteint"
+  },
+  "cmd.budget.opt.no-hard-stop": {
+    "en": "Only alert at the budget",
+    "text": "Alerter seulement au budget"
+  },
+  "cmd.budget.opt.confirm-hard-stop": {
+    "en": "Acknowledge that a hard stop stops running servers",
+    "text": "Reconnaître qu'un arrêt strict arrête les serveurs en cours d'exécution"
+  },
+  "cmd.budget.opt.low-balance": {
+    "en": "Warn when the balance falls below this many USD, or none",
+    "text": "Avertir quand le solde passe sous ce nombre d'USD, ou none"
+  },
+  "cmd.billing-details.summary": {
+    "en": "Show or change the billing name, address and tax ID",
+    "text": "Afficher ou modifier le nom de facturation, l'adresse et le numéro fiscal"
+  },
+  "cmd.billing-details.opt.name": {
+    "en": "Billing name",
+    "text": "Nom de facturation"
+  },
+  "cmd.billing-details.opt.line1": {
+    "en": "Address line 1",
+    "text": "Ligne d'adresse 1"
+  },
+  "cmd.billing-details.opt.line2": {
+    "en": "Address line 2",
+    "text": "Ligne d'adresse 2"
+  },
+  "cmd.billing-details.opt.city": {
+    "en": "City",
+    "text": "Ville"
+  },
+  "cmd.billing-details.opt.state": {
+    "en": "State or region",
+    "text": "État ou région"
+  },
+  "cmd.billing-details.opt.postal-code": {
+    "en": "Postal code",
+    "text": "Code postal"
+  },
+  "cmd.billing-details.opt.country": {
+    "en": "Country code",
+    "text": "Code pays"
+  },
+  "cmd.billing-details.opt.tax-id": {
+    "en": "Tax or VAT id",
+    "text": "Numéro fiscal ou de TVA"
+  },
+  "cmd.billing-details.opt.file": {
+    "en": "JSON with the fields to change (- for stdin)",
+    "text": "JSON avec les champs à modifier (- pour stdin)"
+  },
+  "cmd.invoice.opt.out": {
+    "en": "Output file (default: apidly-invoice-ID.html; - prints it)",
+    "text": "Fichier de sortie (par défaut : apidly-invoice-ID.html ; - l'affiche)"
+  },
+  "cmd.invoice.opt.lang": {
+    "en": "Label language (a locale code such as de)",
+    "text": "Langue des libellés (un code de langue comme de)"
+  },
+  "cmd.export.opt.group-by": {
+    "en": "usage: how rows are grouped (default instance)",
+    "text": "usage : regroupement des lignes (instance par défaut)"
+  },
+  "cmd.export.opt.type": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "ledger : topup, usage, refund, adjustment, subscription_credit, promo ou reservation"
+  },
+  "cmd.export.opt.category": {
+    "en": "activity: signIn, team, keys, servers, billing or settings",
+    "text": "activity : signIn, team, keys, servers, billing ou settings"
+  },
+  "cmd.export.opt.actor": {
+    "en": "activity: a member user id or an API key id",
+    "text": "activity : l'identifiant d'un membre ou d'une clé API"
+  },
+  "cmd.export.opt.from": {
+    "en": "Start (inclusive), e.g. 2026-11-01",
+    "text": "Début (inclus), par ex. 2026-11-01"
+  },
+  "cmd.export.opt.to": {
+    "en": "End (usage and ledger: exclusive; activity: last day)",
+    "text": "Fin (usage et ledger : exclue ; activity : dernier jour)"
+  },
+  "cmd.export.opt.out": {
+    "en": "Output file (default: prints the file)",
+    "text": "Fichier de sortie (par défaut : affiche le fichier)"
+  },
+  "cmd.refund.opt.reason": {
+    "en": "Why, 10 to 2000 characters",
+    "text": "Pourquoi, de 10 à 2000 caractères"
+  },
+  "cmd.refund.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Votre propre Idempotency-Key (une nouvelle tentative avec elle ne se répète jamais)"
+  },
+  "cmd.refund.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "h.output": {
+    "en": "Lists, pages and output",
+    "text": "Listes, pages et sortie"
+  },
+  "p.output.pages": {
+    "en": "Every list command takes `--limit N` (default 50), `--all` to follow every page, and `--cursor C` to continue from a `nextCursor`. When a list is cut short the command says so on stderr.",
+    "text": "Chaque commande de liste accepte `--limit N` (50 par défaut), `--all` pour suivre chaque page et `--cursor C` pour continuer à partir d'un `nextCursor`. Quand une liste est tronquée, la commande l'indique sur stderr."
+  },
+  "p.output.formats": {
+    "en": "`--output table` is the default. `--output json` (or `--json`) prints the API's own JSON, including `nextCursor`. `--output yaml` prints the same data as YAML. Errors go to stderr, as JSON when the output is not a table. Exit code `0` is success, `1` a failure, `2` a typing mistake, `3` from `apidly plan --detailed-exitcode` when applying would change something, and `130` when Ctrl-C interrupted a wait (the server is left as it is).",
+    "text": "`--output table` est la valeur par défaut. `--output json` (ou `--json`) affiche le JSON propre à l'API, y compris `nextCursor`. `--output yaml` affiche les mêmes données en YAML. Les erreurs vont sur stderr, en JSON quand la sortie n'est pas un tableau. Le code de sortie `0` signifie succès, `1` un échec, `2` une faute de frappe, `3` vient de `apidly plan --detailed-exitcode` quand l'application changerait quelque chose, et `130` quand Ctrl-C a interrompu une attente (le serveur reste tel quel)."
+  },
+  "h.completion": {
+    "en": "Shell completion",
+    "text": "Complétion du shell"
+  },
+  "p.completion": {
+    "en": "Generated from the same command table, so new commands and flags appear without any change to the scripts.",
+    "text": "Générée à partir de la même table de commandes, de sorte que les nouvelles commandes et options apparaissent sans modifier les scripts."
+  },
+  "h.errors": {
+    "en": "Errors",
+    "text": "Erreurs"
+  },
+  "p.errors.intro": {
+    "en": "Every API error prints the API's own sentence, the error code, a `Next:` line with the command to run where there is one, a help link when the API sends one, and the request id to quote to support. `--debug` also prints the raw response (address, status, headers and body). An unknown command suggests the closest one.",
+    "text": "Chaque erreur de l'API affiche la phrase de l'API elle-même, le code d'erreur, une ligne `Next:` avec la commande à lancer quand il y en a une, un lien d'aide quand l'API en envoie un, et l'identifiant de requête à donner au support. `--debug` affiche aussi la réponse brute (adresse, statut, en-têtes et corps). Une commande inconnue propose la plus proche."
+  },
+  "li.errors.key": {
+    "en": "Key missing or rejected: run `apidly init`.",
+    "text": "Clé absente ou refusée : lancez `apidly init`."
+  },
+  "li.errors.balance": {
+    "en": "Balance too low: the message links to the billing page in the console. See [billing and balance](/docs/billing-and-balance).",
+    "text": "Solde trop bas : le message renvoie vers la page de facturation de la console. Voir [facturation et solde](/docs/billing-and-balance)."
+  },
+  "li.errors.rate": {
+    "en": "Too many requests: the message says how many seconds to wait. Limits are in the [API reference](/docs/api-reference#rate-limits).",
+    "text": "Trop de requêtes : le message indique combien de secondes attendre. Les limites sont dans la [référence de l'API](/docs/api-reference#limites-de-débit)."
+  },
+  "p.errors.delete": {
+    "en": "Deleting a server needs a key created by an owner or admin.",
+    "text": "Supprimer un serveur nécessite une clé créée par un propriétaire ou un administrateur."
+  },
+  "h.settings": {
+    "en": "Settings",
+    "text": "Paramètres"
+  },
+  "p.settings": {
+    "en": "`APIDLY_API_KEY` overrides the saved key. `--api-url`, `APIDLY_API_URL` or `apidly config set api-url URL` sets the address of the service, for example when you use your own domain.",
+    "text": "`APIDLY_API_KEY` remplace la clé enregistrée. `--api-url`, `APIDLY_API_URL` ou `apidly config set api-url URL` définit l'adresse du service, par exemple quand vous utilisez votre propre domaine."
+  },
+  "p.settings.sdks": {
+    "en": "For code instead of a shell, see the [SDKs](/docs/sdks).",
+    "text": "Pour du code plutôt qu'un shell, voir les [SDK](/docs/sdks)."
+  },
+  "cmd.ledger.opt.type.off": {
+    "en": "topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "topup, usage, refund, adjustment, subscription_credit ou promo"
+  },
+  "cmd.export.opt.type.off": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "ledger : topup, usage, refund, adjustment, subscription_credit ou promo"
+  },
+  "cmd.recreate.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "Passer la confirmation à taper (nécessaire hors d’un terminal)"
+  },
+  "cmd.recycle.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "Passer la confirmation à taper (nécessaire hors d’un terminal)"
+  },
+  "cmd.clone.summary": {
+    "en": "Launch a copy of a server: same plan, template, disk, keys, variables and tags",
+    "text": "Lancer une copie d'un serveur : même offre, modèle, disque, clés, variables et étiquettes"
+  },
+  "cmd.deployments.opt.label": {
+    "en": "again: a label for the new server (default: the same)",
+    "text": "again : un libellé pour le nouveau serveur (par défaut : le même)"
+  },
+  "cmd.deployments.opt.idempotency-key": {
+    "en": "again: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "again : votre propre Idempotency-Key (une nouvelle tentative avec elle ne se répète jamais)"
+  },
+  "cmd.automation.opt.weeks": {
+    "en": "calendar: how many weeks ahead (1 to 12, default 4)",
+    "text": "calendar : combien de semaines à l'avance (1 à 12, 4 par défaut)"
+  },
+  "cmd.automation.opt.out": {
+    "en": "calendar: write to this file (default: print it)",
+    "text": "calendar : écrire dans ce fichier (par défaut : l'afficher)"
+  },
+  "cmd.clone.opt.label": {
+    "en": "Label of the copy (default: \"<label> copy\")",
+    "text": "Libellé de la copie (par défaut : \"<label> copy\")"
+  },
+  "cmd.clone.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Votre propre Idempotency-Key (une nouvelle tentative avec elle ne se répète jamais)"
+  },
+  "cmd.usage.opt.by": {
+    "en": "Group by instance, day, gpu, member, template, tag (a server with several tags counts under each) or api-key (the key each server was launched with)",
+    "text": "Grouper par instance, day, gpu, member, template, tag (un serveur avec plusieurs étiquettes compte sous chacune) ou api-key (la clé avec laquelle chaque serveur a été lancé)"
+  },
+  "cmd.profile.summary": {
+    "en": "Show or change your display name, language and time zone",
+    "text": "Afficher ou modifier votre nom affiché, votre langue et votre fuseau horaire"
+  },
+  "cmd.org.opt.ssh-key": {
+    "en": "defaults: SSH key preselected on every launch, repeatable; none = no key, unset = not chosen",
+    "text": "defaults : clé SSH présélectionnée à chaque lancement, répétable ; none = aucune clé, unset = non choisi"
+  },
+  "cmd.org.opt.auto-stop": {
+    "en": "defaults: stop new servers after HOURS of running (1 to 720); none = no automatic stop, unset = not chosen",
+    "text": "defaults : arrêter les nouveaux serveurs après HOURS de fonctionnement (1 à 720) ; none = pas d’arrêt automatique, unset = non choisi"
+  },
+  "cmd.org.opt.region": {
+    "en": "defaults: preferred region for plan suggestions (na, eu, ap, other); any = no preference",
+    "text": "defaults : région préférée pour les suggestions d’offres (na, eu, ap, other) ; any = aucune préférence"
+  },
+  "cmd.profile.opt.name": {
+    "en": "set: display name (1 to 80 characters)",
+    "text": "set : nom affiché (1 à 80 caractères)"
+  },
+  "cmd.profile.opt.locale": {
+    "en": "set: language of mail, for example de or pt-BR",
+    "text": "set : langue des e-mails, par exemple de ou pt-BR"
+  },
+  "cmd.profile.opt.time-zone": {
+    "en": "set: IANA time zone for dates in mail (Europe/Berlin), or utc",
+    "text": "set : fuseau horaire IANA pour les dates des e-mails (Europe/Berlin), ou utc"
+  },
+  "cmd.servers.opt.clear": {
+    "en": "note: remove the note",
+    "text": "note : supprimer la note"
+  },
+  "cmd.sub-accounts.summary": {
+    "en": "List, create, limit, pause, resume and close sub-accounts of your organization",
+    "text": "Lister, créer, plafonner, suspendre, reprendre et fermer les sous-comptes de votre organisation"
+  },
+  "cmd.credit-transfers.summary": {
+    "en": "Move paid credit between your organization and its sub-accounts",
+    "text": "Déplacer du crédit payé entre votre organisation et ses sous-comptes"
+  },
+  "cmd.sign-ins.summary": {
+    "en": "Your recent sign-ins: time, method, network and device family (needs a full key)",
+    "text": "Vos connexions récentes : heure, méthode, réseau et type d'appareil (clé full requise)"
+  },
+  "cmd.networks.summary": {
+    "en": "Networks your organization was used from in the last 90 days",
+    "text": "Réseaux depuis lesquels votre organisation a été utilisée ces 90 derniers jours"
+  },
+  "cmd.sub-accounts.opt.limit": {
+    "en": "create, set: monthly spending limit in US dollars, or none",
+    "text": "create, set : plafond de dépenses mensuel en dollars américains, ou none"
+  },
+  "cmd.sub-accounts.opt.name": {
+    "en": "set: new name",
+    "text": "set : nouveau nom"
+  },
+  "cmd.credit-transfers.opt.note": {
+    "en": "to, from: note on both statements (up to 200 characters)",
+    "text": "to, from : note sur les deux relevés (200 caractères maximum)"
+  },
+  "cmd.sub-accounts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.credit-transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.credit-transfers.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Votre propre Idempotency-Key (une nouvelle tentative avec elle ne se répète jamais)"
+  },
+  "cmd.webhooks.opt.format": {
+    "en": "json (signed envelope, default), slack, discord or teams (a short message posted to that app's incoming-webhook URL, no signature)",
+    "text": "json (enveloppe signée, par défaut), slack, discord ou teams (un court message publié sur l’URL de webhook entrant de cette application, sans signature)"
+  },
+  "cmd.promo.summary": {
+    "en": "Redeem a promo code (promotional credit, never refundable)",
+    "text": "Utiliser un code promo (crédit promotionnel, jamais remboursable)"
+  },
+  "cmd.run.summary": {
+    "en": "Run an open model by name: we pick the template, the GPU and the disk, show the price, then start it",
+    "text": "Lancer un modèle ouvert par son nom : nous choisissons le modèle de serveur, le GPU et le disque, affichons le prix, puis le démarrons"
+  },
+  "cmd.run.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "Maximum à payer par heure de fonctionnement, en USD, disque compris (par exemple 0.50)"
+  },
+  "cmd.run.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Combien de temps il vous le faut : chiffré à l'avance et arrêt automatique (2 par défaut, de 0.25 à 720)"
+  },
+  "cmd.run.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Ne pas définir d'arrêt automatique (il tourne jusqu'à ce que vous l'arrêtiez)"
+  },
+  "cmd.run.opt.label": {
+    "en": "Server label",
+    "text": "Libellé du serveur"
+  },
+  "cmd.run.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Ne pas attendre que le serveur tourne"
+  },
+  "cmd.run.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Secondes d'attente du serveur (900 par défaut)"
+  },
+  "cmd.run.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Ne pas demander de confirmation"
+  },
+  "cmd.endpoints.opt.session": {
+    "en": "invoke: sticky session; calls with the same ID reach the same worker (X-Session-Id)",
+    "text": "invoke : session persistante ; les appels avec le même ID atteignent le même worker (X-Session-Id)"
+  },
+  "cmd.deploy.opt.self-stop": {
+    "en": "Give the server a key (GPU_SERVER_KEY) that can only stop or destroy this server, so a script can end it when done",
+    "text": "Donne au serveur une clé (GPU_SERVER_KEY) qui peut seulement arrêter ou supprimer ce serveur, pour qu'un script le termine une fois fini"
+  },
+  "cmd.endpoints.opt.keep-env": {
+    "en": "update: keep this stored variable as it is, repeatable (its value is never shown again); variables not kept and not in --env are removed",
+    "text": "update : garde cette variable enregistrée telle quelle, répétable (sa valeur n'est plus jamais affichée) ; les variables ni gardées ni dans --env sont supprimées"
+  },
+  "cmd.endpoints.opt.keep-other-env": {
+    "en": "update: keep every stored variable not named in --env/--env-file, so you change one value without sending the others",
+    "text": "update : garde toutes les variables enregistrées non citées dans --env/--env-file, pour changer une valeur sans renvoyer les autres"
+  },
+  "cmd.api-keys.opt.name": {
+    "en": "update: the new name",
+    "text": "update : le nouveau nom"
+  },
+  "cmd.api-keys.opt.any-ip": {
+    "en": "update: remove the IP allowlist",
+    "text": "update : supprimer la liste d'adresses IP autorisées"
+  },
+  "cmd.api-keys.opt.grace": {
+    "en": "rotate: how long the old secret keeps working: 0 (default, revoked at once), 30m, 1h ... up to 24h",
+    "text": "rotate : durée pendant laquelle l'ancien secret fonctionne encore : 0 (par défaut, révoqué tout de suite), 30m, 1h ... jusqu'à 24h"
+  },
+  "cmd.api-keys.opt.monthly-limit": {
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
+    "text": "create, limit : limite de dépenses mensuelle en USD sur les serveurs et endpoints lancés avec la clé (none la supprime). À la limite, les nouveaux lancements et démarrages avec la clé sont refusés ; les serveurs en marche ne sont pas arrêtés"
+  },
+  "cmd.endpoints.opt.model": {
+    "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",
+    "text": "create : un identifiant de modèle (id du Hub, adresse ou slug d'une page de modèle) au lieu de --plan/--template/--disk ; le serveur les choisit"
+  },
+  "cmd.endpoints.opt.hf-token-secret": {
+    "en": "create --model: name of a stored secret holding a Hub access token, for a gated model",
+    "text": "create --model : nom d'un secret enregistré contenant un jeton d'accès au Hub, pour un modèle à accès restreint"
+  },
+  "cmd.endpoints.opt.dry-run": {
+    "en": "create --model: show the GPU, disk and hourly price that would be chosen, without creating anything",
+    "text": "create --model : afficher le GPU, le disque et le prix horaire qui seraient choisis, sans rien créer"
+  },
+  "cmd.schedule.summary": {
+    "en": "Schedule one action for a set time: start, stop or delete a server, or launch a saved request again",
+    "text": "Planifier une action à une heure donnée : démarrer, arrêter ou supprimer un serveur, ou relancer une demande enregistrée"
+  },
+  "cmd.scoped-secrets.summary": {
+    "en": "List, set or delete secrets that only one template or endpoint can use (values are write-only)",
+    "text": "Lister, définir ou supprimer des secrets utilisables par un seul modèle ou endpoint (valeurs en écriture seule)"
+  },
+  "cmd.schedule.opt.at": {
+    "en": "When: an ISO 8601 time with a zone, or +30m, +3h, +2d from now",
+    "text": "Quand : une heure ISO 8601 avec fuseau, ou +30m, +3h, +2d à partir de maintenant"
+  },
+  "cmd.schedule.opt.tz": {
+    "en": "Time zone the console shows the time in (default: this computer's)",
+    "text": "Fuseau horaire dans lequel la console affiche l'heure (par défaut : celui de cet ordinateur)"
+  },
+  "cmd.schedule.opt.label": {
+    "en": "launch: name of the new server",
+    "text": "launch : nom du nouveau serveur"
+  },
+  "cmd.schedule.opt.server": {
+    "en": "ls: only this server",
+    "text": "ls : seulement ce serveur"
+  },
+  "cmd.schedule.opt.status": {
+    "en": "ls: only this status",
+    "text": "ls : seulement ce statut"
+  },
+  "cmd.scoped-secrets.opt.template": {
+    "en": "Only launches of this template can use it",
+    "text": "Seuls les lancements de ce modèle peuvent l'utiliser"
+  },
+  "cmd.scoped-secrets.opt.endpoint": {
+    "en": "Only workers of this endpoint can use it",
+    "text": "Seuls les workers de cet endpoint peuvent l'utiliser"
+  },
+  "cmd.schedule.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.scoped-secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.schedule.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Votre propre Idempotency-Key (une nouvelle tentative avec elle ne se répète jamais)"
+  },
+  "cmd.alerts.summary": {
+    "en": "Notify-only alerts: GPU idle, disk or GPU memory full, server stopped, spend today",
+    "text": "Alertes de notification seule : GPU inactif, disque ou mémoire GPU pleins, serveur arrêté, dépenses du jour"
+  },
+  "cmd.alerts.opt.server": {
+    "en": "One server (default: every server of the organization)",
+    "text": "Un seul serveur (par défaut : tous les serveurs de l'organisation)"
+  },
+  "cmd.alerts.opt.percent": {
+    "en": "gpu_idle: under this (1-50); disk_full, gpu_memory: at or above (50-99)",
+    "text": "gpu_idle : en dessous de cette valeur (1-50) ; disk_full, gpu_memory : à cette valeur ou au-dessus (50-99)"
+  },
+  "cmd.alerts.opt.minutes": {
+    "en": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 or 1440",
+    "text": "gpu_idle : 10, 15, 30, 60, 120, 240, 480, 720 ou 1440"
+  },
+  "cmd.alerts.opt.amount": {
+    "en": "spend_today: US dollars",
+    "text": "spend_today : en dollars américains"
+  },
+  "cmd.alerts.opt.enabled": {
+    "en": "on or off",
+    "text": "on ou off"
+  },
+  "cmd.alerts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.plan.summary": {
+    "en": "Show what `apidly apply` would create, change or leave for an apidly.yaml file, and the price; changes nothing",
+    "text": "Montrer ce que `apidly apply` créerait, modifierait ou laisserait pour un fichier apidly.yaml, et le prix ; ne change rien"
+  },
+  "cmd.apply.summary": {
+    "en": "Create and change what an apidly.yaml file describes, after showing the plan and asking",
+    "text": "Créer et modifier ce que décrit un fichier apidly.yaml, après avoir montré le plan et demandé confirmation"
+  },
+  "cmd.plan.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "Le fichier (par défaut apidly.yaml dans ce dossier ; - pour stdin)"
+  },
+  "cmd.apply.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "Le fichier (par défaut apidly.yaml dans ce dossier ; - pour stdin)"
+  },
+  "cmd.plan.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Refuser si ce qui serait créé coûte plus que ce nombre de dollars US par heure"
+  },
+  "cmd.apply.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Refuser si ce qui serait créé coûte plus que ce nombre de dollars US par heure"
+  },
+  "cmd.plan.opt.prune": {
+    "en": "Show the servers of this stack that are no longer in the file as deleted",
+    "text": "Montrer comme supprimés les serveurs de cette pile qui ne sont plus dans le fichier"
+  },
+  "cmd.plan.opt.detailed-exitcode": {
+    "en": "Exit with code 3 when apply would change something, 0 when it has nothing to do (1 is a failure, 2 a typing mistake)",
+    "text": "Quitter avec le code 3 quand apply changerait quelque chose, et 0 quand il n'a rien à faire (1 est un échec, 2 une faute de frappe)"
+  },
+  "cmd.apply.opt.prune": {
+    "en": "Also destroy the servers that carry this stack's tag but are no longer in the file",
+    "text": "Détruire aussi les serveurs qui portent l'étiquette de cette pile mais ne sont plus dans le fichier"
+  },
+  "cmd.apply.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.export.opt.stack": {
+    "en": "stack: the stack name to write (default main); servers of other stacks are left out",
+    "text": "stack : nom de la pile à écrire (par défaut main) ; les serveurs des autres piles sont laissés de côté"
+  },
+  "cmd.volumes.opt.url": {
+    "en": "import: a public https:// address to download",
+    "text": "import : une adresse https:// publique à télécharger"
+  },
+  "cmd.volumes.opt.file-name": {
+    "en": "import --url: file name in the volume",
+    "text": "import --url : nom du fichier dans le volume"
+  },
+  "cmd.volumes.opt.sha256": {
+    "en": "import --url: expected SHA-256 of the file",
+    "text": "import --url : SHA-256 attendu du fichier"
+  },
+  "cmd.volumes.opt.hf": {
+    "en": "import: a Hugging Face repository id (owner/name)",
+    "text": "import : identifiant d'un dépôt Hugging Face (propriétaire/nom)"
+  },
+  "cmd.volumes.opt.dataset": {
+    "en": "import --hf: the repository is a dataset",
+    "text": "import --hf : le dépôt est un jeu de données"
+  },
+  "cmd.volumes.opt.revision": {
+    "en": "import --hf: branch, tag or commit (default main)",
+    "text": "import --hf : branche, tag ou commit (main par défaut)"
+  },
+  "cmd.volumes.opt.bucket": {
+    "en": "import: id of the connection to your bucket",
+    "text": "import : id de la connexion à votre bucket"
+  },
+  "cmd.volumes.opt.path": {
+    "en": "import --bucket: folder inside the bucket",
+    "text": "import --bucket : dossier dans le bucket"
+  },
+  "cmd.volumes.opt.folder": {
+    "en": "import: folder inside the volume (default its root)",
+    "text": "import : dossier dans le volume (sa racine par défaut)"
+  },
+  "cmd.volumes.opt.expected-gb": {
+    "en": "import: expected size in GB, for the estimate",
+    "text": "import : taille attendue en Go, pour l'estimation"
+  },
+  "cmd.volumes.opt.max-minutes": {
+    "en": "import: the import machine is destroyed after this many minutes (10 to 360, default 60)",
+    "text": "import : la machine d'import est supprimée après ce nombre de minutes (10 à 360, 60 par défaut)"
+  },
+  "cmd.volumes.opt.token-secret": {
+    "en": "import --hf: name of a secret holding an access token (gated or private repositories)",
+    "text": "import --hf : nom d'un secret contenant un jeton d'accès (dépôts protégés ou privés)"
+  },
+  "cmd.credit-transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Renvoyer au plus N éléments (50 par défaut)"
+  },
+  "cmd.credit-transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Continuer à partir d'un nextCursor"
+  },
+  "cmd.deploy.opt.dry-run": {
+    "en": "Check the request and show its price per hour (and anything that would refuse it, such as a low balance); creates nothing",
+    "text": "Vérifie la demande et affiche son prix par heure (et ce qui la ferait refuser, comme un solde trop bas) ; ne crée rien"
+  },
+  "cmd.ssh-config.summary": {
+    "en": "Print SSH config entries for your running servers, or keep them in ~/.ssh/config (then `ssh ID` just works)",
+    "text": "Affiche les entrées de configuration SSH de vos serveurs en marche, ou les tient à jour dans ~/.ssh/config (ensuite `ssh ID` fonctionne directement)"
+  },
+  "cmd.ssh-config.opt.identity": {
+    "en": "Private key file to add as IdentityFile",
+    "text": "Fichier de clé privée ajouté comme IdentityFile"
+  },
+  "cmd.ssh-config.opt.write": {
+    "en": "Keep the entries in a marked block of the SSH config file; a later run replaces only that block",
+    "text": "Garde les entrées dans un bloc balisé du fichier de configuration SSH ; une exécution suivante ne remplace que ce bloc"
+  },
+  "cmd.ssh-config.opt.file": {
+    "en": "--write: config file to update (default ~/.ssh/config)",
+    "text": "--write : fichier de configuration à mettre à jour (par défaut ~/.ssh/config)"
+  },
+  "cmd.servers.opt.watch": {
+    "en": "List: redraw the list every 5 seconds until Ctrl-C",
+    "text": "Liste : redessine la liste toutes les 5 secondes jusqu'à Ctrl-C"
+  },
+  "cmd.templates.opt.search": {
+    "en": "List: only templates whose name, slug, summary, image or category contains this text",
+    "text": "Liste : uniquement les modèles dont le nom, le slug, le résumé, l'image ou la catégorie contient ce texte"
+  },
+  "cmd.templates.opt.category": {
+    "en": "List: only this category (base, llm, image, notebook, training or custom)",
+    "text": "Liste : uniquement cette catégorie (base, llm, image, notebook, training ou custom)"
+  },
+  "cmd.templates.opt.own": {
+    "en": "List: only your organization's own templates",
+    "text": "Liste : uniquement les modèles propres à votre organisation"
+  },
+  "cmd.templates.opt.builtin": {
+    "en": "List: only the public catalogue",
+    "text": "Liste : uniquement le catalogue public"
+  },
+  "cmd.templates.opt.vram": {
+    "en": "List: only templates that run on a GPU with this much memory (GB)",
+    "text": "Liste : uniquement les modèles qui tournent sur un GPU avec autant de mémoire (Go)"
+  },
+  "cmd.usage.opt.server": {
+    "en": "Only this server's compute and disk charges (with --by instance or day)",
+    "text": "Uniquement les frais de calcul et de disque de ce serveur (avec --by instance ou day)"
+  },
+  "cmd.balance.opt.below": {
+    "en": "Exit with code 3 when the balance is below this many US dollars (scripts, cron); with --watch, stop at the first reading below it",
+    "text": "Quitter avec le code 3 quand le solde est inférieur à ce montant en dollars US (scripts, cron) ; avec --watch, s'arrêter à la première lecture en dessous"
+  },
+  "cmd.balance.opt.watch": {
+    "en": "Read the balance again every 60 seconds (or --interval) until Ctrl-C",
+    "text": "Relire le solde toutes les 60 secondes (ou --interval) jusqu'à Ctrl-C"
+  },
+  "cmd.balance.opt.interval": {
+    "en": "--watch: seconds between readings, 10 to 3600",
+    "text": "--watch : secondes entre deux lectures, de 10 à 3600"
+  },
+  "cmd.billing.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.avoided-machines.summary": {
+    "en": "Never place your servers on a machine again: mark one by its server, list, remove",
+    "text": "Ne plus jamais placer vos serveurs sur une machine : la marquer par son serveur, lister, retirer"
+  },
+  "cmd.avoided-machines.opt.reason": {
+    "en": "Why you avoid it, for your own list (up to 200 characters)",
+    "text": "Pourquoi vous l'évitez, pour votre propre liste (200 caractères au plus)"
+  },
+  "cmd.ssh-keys.opt.site": {
+    "en": "Where `import` reads the public keys: github (default) or gitlab",
+    "text": "Où `import` lit les clés publiques : github (par défaut) ou gitlab"
+  },
+  "cmd.avoided-machines.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.endpoints.opt.keep-request": {
+    "en": "submit: keep the request after the job ends, so retry-job can send it again",
+    "text": "submit : conserver la requête après la fin du job, pour que retry-job puisse la renvoyer"
+  },
+  "cmd.endpoints.opt.wait": {
+    "en": "job: wait until the job has ended (each call waits up to 60 seconds on the server)",
+    "text": "job : attendre la fin du job (chaque appel attend jusqu'à 60 secondes sur le serveur)"
+  },
+  "cmd.endpoints.opt.wait-timeout": {
+    "en": "job --wait: give up after this many seconds, 1 to 86400 (default 600)",
+    "text": "job --wait : abandonner après ce nombre de secondes, de 1 à 86400 (600 par défaut)"
+  },
+  "cmd.endpoints.opt.older-than": {
+    "en": "purge: only jobs that have waited at least this many seconds, 0 to 3600",
+    "text": "purge : seulement les jobs qui attendent depuis au moins ce nombre de secondes, de 0 à 3600"
+  },
+  "cmd.endpoints.opt.idempotency-key": {
+    "en": "retry-job: repeat with the same key to get the same new job instead of a second one",
+    "text": "retry-job : répéter avec la même clé pour obtenir le même nouveau job au lieu d'un second"
+  },
+  "cmd.servers.opt.file": {
+    "en": "export: write the launch file to FILE (default: print it; - also prints)",
+    "text": "export : écrire le fichier de lancement dans FILE (par défaut : l'afficher ; - l'affiche aussi)"
+  },
+  "cmd.deploy.opt.file": {
+    "en": "Launch file (a `POST /servers` body, such as the one `apidly servers export ID` writes; - for stdin); options given as well win",
+    "text": "Fichier de lancement (un corps `POST /servers`, comme celui qu'écrit `apidly servers export ID` ; - pour stdin) ; les options données en plus l'emportent"
+  },
+  "cmd.gateway.opt.clear": {
+    "en": "With allow: remove the IP allowlist (anyone may reach the address again)",
+    "text": "Avec allow : retirer la liste d'IP autorisées (tout le monde peut de nouveau atteindre l'adresse)"
+  },
+  "cmd.team.opt.clear": {
+    "en": "limit: remove the member's spending limit",
+    "text": "limit : retirer la limite de dépenses du membre"
+  },
+  "cmd.endpoints.opt.window": {
+    "en": "metrics: time window, 1h, 24h or 7d (default 24h; same as --range)",
+    "text": "metrics : fenêtre de temps, 1h, 24h ou 7d (24h par défaut ; comme --range)"
+  },
+  "cmd.endpoints.opt.worker": {
+    "en": "logs: only this worker (its server id)",
+    "text": "logs : seulement ce worker (l'id de son serveur)"
+  },
+  "cmd.endpoints.opt.monthly-cap": {
+    "en": "Hard monthly spending cap in USD (the endpoint pauses itself at it), or none",
+    "text": "Plafond mensuel strict de dépenses en USD (l'endpoint se met en pause seul à ce niveau), ou none"
+  },
+  "cmd.update.summary": {
+    "en": "Check for a newer CLI and install it (checksum verified)",
+    "text": "Chercher une version plus récente de la CLI et l'installer (somme de contrôle vérifiée)"
+  },
+  "cmd.config.opt.yes": {
+    "en": "Do not ask before removing a profile",
+    "text": "Ne pas demander avant de supprimer un profil"
+  },
+  "cmd.update.opt.check": {
+    "en": "Only say whether a newer version is out (exit 3 if so)",
+    "text": "Indiquer seulement si une version plus récente est sortie (code de sortie 3 dans ce cas)"
+  },
+  "cmd.update.opt.print": {
+    "en": "Print the download and install commands, run nothing",
+    "text": "Afficher les commandes de téléchargement et d'installation sans rien exécuter"
+  },
+  "cmd.update.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.servers.opt.for": {
+    "en": "wait: the state to wait for, running (default), stopped or destroyed",
+    "text": "wait : l'état attendu : running (par défaut), stopped ou destroyed"
+  },
+  "cmd.servers.opt.timeout": {
+    "en": "wait: give up after this many seconds (default 600)",
+    "text": "wait : abandonner après ce nombre de secondes (600 par défaut)"
+  },
+  "cmd.plans.opt.query": {
+    "en": "All filters as one line, for example 'vram>=24 gpus>=2 price<1.5' (keys: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)",
+    "text": "Tous les filtres sur une ligne, par exemple 'vram>=24 gpus>=2 price<1.5' (clés : gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)"
+  },
+  "cmd.endpoints.opt.resume-at-new-month": {
+    "en": "on: an endpoint paused by its monthly cap resumes by itself when a new month starts below the cap; off (default): it stays paused",
+    "text": "on : un endpoint mis en pause par son plafond mensuel reprend tout seul quand un nouveau mois commence sous le plafond ; off (par défaut) : il reste en pause"
+  },
+  "cmd.endpoints.opt.release-stopped-at-cap": {
+    "en": "on: a stopped endpoint releases its stopped workers at the monthly cap, so their disks stop billing; off (default): they are kept",
+    "text": "on : un endpoint arrêté libère ses workers arrêtés au plafond mensuel, et leurs disques ne sont plus facturés ; off (par défaut) : ils sont conservés"
+  },
+  "cmd.variable-sets.summary": {
+    "en": "Save named sets of environment variables (secret values included) and attach them to a launch (values are write-only)",
+    "text": "Enregistrer des ensembles nommés de variables d'environnement (valeurs secrètes comprises) et les joindre à un lancement (valeurs en écriture seule)"
+  },
+  "cmd.__complete.summary": {
+    "en": "Words for shell completion (used by the completion scripts)",
+    "text": "Mots pour la complétion du shell (utilisés par les scripts de complétion)"
+  },
+  "cmd.deploy.opt.var-set": {
+    "en": "Attach a saved variable set (id or name, `apidly variable-sets`), repeatable up to 5; a later one wins, --env wins over all",
+    "text": "Joindre un ensemble de variables enregistré (id ou nom, `apidly variable-sets`), répétable jusqu'à 5 ; le dernier l'emporte, --env l'emporte sur tous"
+  },
+  "cmd.logs.opt.since": {
+    "en": "Only lines timed at or after TIME: 2026-11-24T10:00:00Z or 15m, 2h, 1d back (applies to lines that start with a date-time and its zone)",
+    "text": "Seulement les lignes datées à partir de TIME : 2026-11-24T10:00:00Z ou 15m, 2h, 1d en arrière (s'applique aux lignes qui commencent par une date, une heure et un fuseau)"
+  },
+  "cmd.logs.opt.until": {
+    "en": "Only lines timed before TIME (same forms as --since)",
+    "text": "Seulement les lignes datées avant TIME (mêmes formes que --since)"
+  },
+  "cmd.volumes.opt.dest": {
+    "en": "upload: folder inside the volume (default its root)",
+    "text": "upload : dossier dans le volume (par défaut sa racine)"
+  },
+  "cmd.volumes.opt.template": {
+    "en": "upload: template of the short-lived server (default ubuntu-cuda)",
+    "text": "upload : modèle du serveur temporaire (par défaut ubuntu-cuda)"
+  },
+  "cmd.volumes.opt.ssh-key": {
+    "en": "upload: SSH key id for the short-lived server (default: the organization's default keys, or your only key)",
+    "text": "upload : id de clé SSH pour le serveur temporaire (par défaut les clés par défaut de l'organisation, ou votre seule clé)"
+  },
+  "cmd.volumes.opt.identity": {
+    "en": "upload: private key file passed to scp -i",
+    "text": "upload : fichier de clé privée passé à scp -i"
+  },
+  "cmd.volumes.opt.recursive": {
+    "en": "upload: copy a directory",
+    "text": "upload : copier un dossier"
+  },
+  "cmd.volumes.opt.timeout": {
+    "en": "upload: seconds to wait for the short-lived server to start (default 600)",
+    "text": "upload : secondes d'attente du démarrage du serveur temporaire (600 par défaut)"
+  },
+  "cmd.variable-sets.opt.env-file": {
+    "en": "create, update: file of KEY=VALUE lines (- reads stdin); values are never taken from arguments",
+    "text": "create, update : fichier de lignes KEY=VALUE (- lit stdin) ; les valeurs ne sont jamais prises dans les arguments"
+  },
+  "cmd.variable-sets.opt.unset": {
+    "en": "update: remove this variable from the set",
+    "text": "update : retirer cette variable de l'ensemble"
+  },
+  "cmd.variable-sets.opt.name": {
+    "en": "update: rename the set",
+    "text": "update : renommer l'ensemble"
+  },
+  "cmd.variable-sets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne pas demander"
+  },
+  "cmd.plans.opt.max-vram": {
+    "en": "Maximum VRAM of each GPU in GB (filtered by the API)",
+    "text": "VRAM maximale de chaque GPU en Go (filtré par l'API)"
+  },
+  "cmd.plans.opt.min-gpus": {
+    "en": "At least N GPUs per server (filtered by the API)",
+    "text": "Au moins N GPU par serveur (filtré par l'API)"
+  },
+  "cmd.plans.opt.max-gpus": {
+    "en": "At most N GPUs per server (filtered by the API)",
+    "text": "Au plus N GPU par serveur (filtré par l'API)"
+  },
+  "cmd.servers.opt.budget": {
+    "en": "benchmark: seconds the tests may take, 60 to 900 (default 240)",
+    "text": "benchmark : durée maximale des tests en secondes, de 60 à 900 (240 par défaut)"
+  },
+  "cmd.servers.opt.identity": {
+    "en": "benchmark: private key file passed to ssh -i",
+    "text": "benchmark : fichier de clé privée passé à ssh -i"
+  },
+  "cmd.servers.opt.no-save": {
+    "en": "benchmark: print the result without recording it",
+    "text": "benchmark : afficher le résultat sans l'enregistrer"
+  },
+  "cmd.servers.opt.print": {
+    "en": "benchmark: print the ssh command instead of running it",
+    "text": "benchmark : afficher la commande ssh au lieu de l'exécuter"
+  },
+  "cmd.servers.opt.preview": {
+    "en": "bulk --tag: list the servers the tags select and change nothing",
+    "text": "bulk --tag : lister les serveurs sélectionnés par les tags sans rien modifier"
+  },
+  "cmd.deployments.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Valeur à renvoyer pour une variable dont la valeur enregistrée a été effacée (secret_values_cleared), KEY=VALUE, répétable"
+  },
+  "cmd.deployments.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Lire ces lignes KEY=VALUE depuis FILE (- pour stdin) ; --env l'emporte"
+  },
+  "cmd.clone.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Valeur à renvoyer pour une variable dont la valeur enregistrée a été effacée (secret_values_cleared), KEY=VALUE, répétable"
+  },
+  "cmd.clone.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Lire ces lignes KEY=VALUE depuis FILE (- pour stdin) ; --env l'emporte"
+  }
+}

@@ -1,0 +1,30 @@
+[build-system]
+# 77 is the first setuptools that reads an SPDX `license` expression (PEP 639); it still runs on Python 3.9.
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apidly"
+dynamic = ["version"]
+description = "Python client for the Apidly Cloud API: servers, templates, SSH keys, billing, webhooks and groups. Standard library only."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+keywords = ["gpu", "cloud", "sdk", "api", "apidly"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://apidly.com/docs"
+
+[tool.setuptools]
+packages = ["apidly"]
+
+[tool.setuptools.dynamic]
+version = { attr = "apidly._version.__version__" }
+
+[tool.setuptools.package-data]
+apidly = ["py.typed"]

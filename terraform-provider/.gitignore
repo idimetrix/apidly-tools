@@ -1,0 +1,15 @@
+# Build output
+/terraform-provider-apidly
+/terraform-provider-apidly.exe
+/dist/
+/bin/
+*.test
+*.out
+coverage.*
+
+# Terraform working files from local runs of the examples
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log

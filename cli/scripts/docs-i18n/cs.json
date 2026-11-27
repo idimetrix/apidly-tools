@@ -1,0 +1,2622 @@
+{
+  "page.title": {
+    "en": "Command-line tool",
+    "text": "Nástroj příkazové řádky"
+  },
+  "page.description": {
+    "en": "Install the apidly command, sign in with an API key and manage servers, endpoints, storage, keys, billing and teams from your terminal or scripts.",
+    "text": "Nainstalujte příkaz apidly, přihlaste se pomocí klíče API a spravujte servery, endpointy, úložiště, klíče, fakturaci a týmy z terminálu nebo ze skriptů."
+  },
+  "p.intro": {
+    "en": "The `apidly` command does from a terminal what the console does: list prices, deploy servers, open SSH sessions, read logs, run serverless endpoints, manage storage, keys, budget and billing. It uses the [public API](/docs/api-reference) and an [API key](/docs/api-keys), and covers every operation in the API. It needs Node 18 or newer and has no other dependencies.",
+    "text": "Příkaz `apidly` dělá v terminálu to, co konzole: vypisuje ceny, nasazuje servery, otevírá relace SSH, čte logy, provozuje serverless endpointy, spravuje úložiště, klíče, rozpočet a fakturaci. Používá [veřejné API](/docs/api-reference) a [klíč API](/docs/api-keys) a pokrývá každou operaci API. Vyžaduje Node 18 nebo novější a nemá žádné další závislosti."
+  },
+  "h.install": {
+    "en": "Install and sign in",
+    "text": "Instalace a přihlášení"
+  },
+  "p.install.download": {
+    "en": "The CLI is not on the npm registry yet. Download it from this site, check it against the checksum list and install the file. You need Node 18 or newer.",
+    "text": "CLI zatím není v registru npm. Stáhněte si ho z tohoto webu, ověřte ho podle seznamu kontrolních součtů a nainstalujte soubor. Potřebujete Node 18 nebo novější."
+  },
+  "p.install.checksum": {
+    "en": "The checksum catches a damaged or truncated download. The file and the list come from the same site, so it is not a defence against that site itself being compromised. `https://apidly.com/downloads/latest.json` lists the current version and the hash of every file; to update, repeat the commands with the new file name.",
+    "text": "Kontrolní součet odhalí poškozené nebo neúplné stažení. Soubor i seznam pocházejí ze stejného webu, takže nechrání před kompromitací samotného webu. Adresa `https://apidly.com/downloads/latest.json` uvádí aktuální verzi a hash každého souboru; pro aktualizaci zopakujte příkazy s novým názvem souboru."
+  },
+  "p.install.npm": {
+    "en": "npm 11 and older can also install straight from the address that always points at the newest release; npm 12 refuses remote addresses unless you add `--allow-remote=root`:",
+    "text": "npm 11 a starší může instalovat i přímo z adresy, která vždy ukazuje na nejnovější vydání; npm 12 vzdálené adresy odmítá, pokud nepřidáte `--allow-remote=root`:"
+  },
+  "p.install.planned": {
+    "en": "Packages on the npm registry (`@apidly/cli`) and on PyPI are planned; this page will change when they exist.",
+    "text": "Balíčky v registru npm (`@apidly/cli`) a na PyPI jsou plánovány; tato stránka se změní, až budou existovat."
+  },
+  "p.install.init": {
+    "en": "`apidly init` is the guided first run. It says where to create a key in the console (API keys), asks for it (the text is hidden), checks it, and saves it in `~/.config/apidly/config.json`, readable only by you. If you have no SSH key registered yet it offers to upload `~/.ssh/id_ed25519.pub` (or the file you name with `--ssh-key-file`), then shows your balance and the cheapest server in stock. When stdin is not a terminal it asks nothing: pass `--key KEY` (or set `APIDLY_API_KEY`) and `--upload-ssh-key` if you want the key uploaded; without a key it stops with exit code 1. `apidly login` only saves a key. For CI, set the `APIDLY_API_KEY` environment variable instead. `apidly logout` removes the saved key.",
+    "text": "`apidly init` je řízené první spuštění. Řekne, kde v konzoli vytvořit klíč (Klíče API), požádá o něj (text je skrytý), ověří ho a uloží do `~/.config/apidly/config.json`, který můžete číst jen vy. Pokud ještě nemáte registrovaný klíč SSH, nabídne nahrání `~/.ssh/id_ed25519.pub` (nebo souboru zadaného přes `--ssh-key-file`) a pak ukáže zůstatek a nejlevnější dostupný server. Když stdin není terminál, na nic se neptá: zadejte `--key KEY` (nebo nastavte `APIDLY_API_KEY`) a `--upload-ssh-key`, pokud se má klíč nahrát; bez klíče skončí s návratovým kódem 1. `apidly login` jen uloží klíč. Pro CI místo toho nastavte proměnnou prostředí `APIDLY_API_KEY`. `apidly logout` uložený klíč odstraní."
+  },
+  "p.install.scopes": {
+    "en": "What a command may do depends on the scope of the key: `read` lists and shows, `servers` also starts, stops and deploys, `full` does everything its creator may do. See [API keys](/docs/api-keys).",
+    "text": "Co smí příkaz dělat, závisí na rozsahu klíče: `read` vypisuje a zobrazuje, `servers` také spouští, zastavuje a nasazuje, `full` dělá vše, co smí jeho tvůrce. Viz [Klíče API](/docs/api-keys)."
+  },
+  "p.install.doctor": {
+    "en": "Something not working? Run `apidly doctor`. It checks the version, your saved key, the connection to the API, your balance and your SSH keys, and says how to fix what is wrong. `apidly doctor --offline` skips the checks that need the network.",
+    "text": "Něco nefunguje? Spusťte `apidly doctor`. Zkontroluje verzi, uložený klíč, spojení s API, zůstatek a klíče SSH a řekne, jak opravit, co nefunguje. `apidly doctor --offline` vynechá kontroly, které potřebují síť."
+  },
+  "h.up": {
+    "en": "From a goal to a running server",
+    "text": "Od cíle k běžícímu serveru"
+  },
+  "p.up.goal": {
+    "en": "`apidly up GOAL` chooses the app and the server the same way Quick start in the console does: the goals are `chat`, `images`, `notebook`, `train` and `api` (also `transcribe` and `server`). It prints the server, the price per hour while it runs, the cost for the hours you asked for (`--hours`, default 2) and what the disk costs while the server is stopped, and asks before it starts anything (`--yes` skips the question). `--budget` is the most you want to pay per running hour, disk included; when nothing fits within it, the cheapest server that fits is shown and marked as over the budget.",
+    "text": "`apidly up GOAL` vybere aplikaci a server stejně jako Rychlý start v konzoli: cíle jsou `chat`, `images`, `notebook`, `train` a `api` (také `transcribe` a `server`). Ukáže server, cenu za hodinu běhu, cenu za hodiny, o které jste požádali (`--hours`, výchozí 2), a co stojí disk, když je server zastavený, a než cokoli spustí, zeptá se (`--yes` otázku přeskočí). `--budget` je nejvíc, kolik chcete platit za hodinu běhu včetně disku; když se nic nevejde, ukáže se nejlevnější vhodný server označený jako nad rozpočtem."
+  },
+  "p.up.autostop": {
+    "en": "The server gets an automatic stop after `--hours` of running (`--no-auto-stop` leaves it off; the disk is kept when it stops). The command then waits with one progress line and prints the address to open and the sign-in. Ctrl-C ends the waiting only: the server keeps starting, and the command prints how to stop it. `--detach` does not wait at all.",
+    "text": "Server dostane automatické zastavení po `--hours` běhu (`--no-auto-stop` ho vypne; disk po zastavení zůstane). Příkaz pak čeká s jedním řádkem průběhu a vypíše adresu k otevření a přihlášení. Ctrl-C ukončí jen čekání: server se dál spouští a příkaz vypíše, jak ho zastavit. `--detach` nečeká vůbec."
+  },
+  "p.up.status": {
+    "en": "`apidly status` is one screen: balance and how long it lasts, every server with its cost so far and when it stops by itself, and what needs you: a low balance, a running server without an automatic stop, a launch that failed with \"Try instead\" commands for servers that are in stock.",
+    "text": "`apidly status` je jedna obrazovka: zůstatek a na jak dlouho vystačí, každý server s dosavadní cenou a časem, kdy se sám zastaví, a co potřebuje vaši pozornost: nízký zůstatek, běžící server bez automatického zastavení, nepovedené spuštění s příkazy \"Try instead\" pro dostupné servery."
+  },
+  "p.up.all": {
+    "en": "`apidly stop --all` and `apidly destroy --all` list the servers they would touch and what keeps costing money (a stopped server still pays for its disk) before they ask. `--older-than 2h` keeps only servers created at least that long ago.",
+    "text": "`apidly stop --all` a `apidly destroy --all` než se zeptají, vypíšou dotčené servery a co dál stojí peníze (zastavený server stále platí za disk). `--older-than 2h` ponechá jen servery vytvořené alespoň před takovou dobou."
+  },
+  "h.deploy": {
+    "en": "Deploy a server",
+    "text": "Nasazení serveru"
+  },
+  "p.deploy.confirm": {
+    "en": "Before it sends anything, `deploy` shows the hourly price and the storage price and asks you to confirm. Add `--yes` to skip the question in scripts. If your organization [requires approval](/docs/why-was-my-request-reviewed) for new servers, the command says the request is waiting; nothing is charged until an owner or admin approves it.",
+    "text": "Než se cokoli odešle, `deploy` ukáže cenu za hodinu a cenu úložiště a požádá o potvrzení. Přidejte `--yes`, abyste otázku ve skriptech přeskočili. Pokud vaše organizace [vyžaduje schválení](/docs/why-was-my-request-reviewed) nových serverů, příkaz oznámí, že požadavek čeká; nic se neúčtuje, dokud ho vlastník nebo správce neschválí."
+  },
+  "p.deploy.env": {
+    "en": "`--env-file FILE` reads `KEY=VALUE` lines (comments, `export` and quotes are understood); `--env K=V` overrides single values. Placement flags (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) narrow which machines may be used. `--wait` (also on `start` and `stop`) polls until the server is `running` or `stopped`; it stops with an error if the server fails or if `--timeout` seconds (default 600) pass. Progress goes to stderr, so a script can still read stdout.",
+    "text": "`--env-file FILE` čte řádky `KEY=VALUE` (komentáře, `export` a uvozovky se chápou); `--env K=V` přepíše jednotlivé hodnoty. Přepínače umístění (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) zužují, které stroje lze použít. `--wait` (i u `start` a `stop`) se dotazuje, dokud server není `running` nebo `stopped`; skončí chybou, pokud server selže nebo uplyne `--timeout` sekund (výchozí 600). Průběh jde na stderr, takže skript může stále číst stdout."
+  },
+  "p.deploy.idempotency": {
+    "en": "`deploy` and `topup` send an `Idempotency-Key` so a retry cannot create a second server or checkout. The command makes one up; pass `--idempotency-key KEY` to reuse your own.",
+    "text": "`deploy` a `topup` posílají `Idempotency-Key`, aby opakování nemohlo vytvořit druhý server ani platbu. Příkaz si jeden vymyslí; zadejte `--idempotency-key KEY`, chcete-li použít vlastní."
+  },
+  "p.deploy.filters": {
+    "en": "The plan catalogue is filtered in two places. The API applies `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` and `--availability`, and orders by `recommended`, `price`, `perf`, `perf-per-dollar` or `vram`. `plans` applies `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` and the remaining sort keys (`price-desc`, `ram`, `cpu`, `gpus`, `name`) itself on what comes back.",
+    "text": "Katalog plánů se filtruje na dvou místech. API uplatňuje `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` a `--availability` a řadí podle `recommended`, `price`, `perf`, `perf-per-dollar` nebo `vram`. `plans` sám uplatňuje `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` a ostatní klíče řazení (`price-desc`, `ram`, `cpu`, `gpus`, `name`) na to, co se vrátí."
+  },
+  "h.bulk": {
+    "en": "Several servers at once",
+    "text": "Více serverů najednou"
+  },
+  "p.bulk.ids": {
+    "en": "`start`, `stop`, `restart`, `reboot`, `recreate` and `destroy` take any number of ids. They run in order, a failure does not stop the rest, and the exit code is `1` if any id failed. `apidly servers start|stop|...` is the same command; `servers` also routes `create`, `logs`, `exec`, `ssh`, `scp` and `automation`.",
+    "text": "`start`, `stop`, `restart`, `reboot`, `recreate` a `destroy` berou libovolný počet ID. Provádějí se postupně, selhání nezastaví ostatní a návratový kód je `1`, pokud některé ID selhalo. `apidly servers start|stop|...` je stejný příkaz; `servers` směruje také `create`, `logs`, `exec`, `ssh`, `scp` a `automation`."
+  },
+  "p.bulk.reboot": {
+    "en": "`reboot` is `restart`: the API has one restart action.",
+    "text": "`reboot` je `restart`: API má jednu akci restartu."
+  },
+  "h.secrets": {
+    "en": "Secrets are never arguments",
+    "text": "Tajné údaje nejsou nikdy argumenty"
+  },
+  "p.secrets.intro": {
+    "en": "Values for secrets and registry tokens are read from a hidden prompt or from stdin, never from an argument, because arguments end up in shell history and the process list:",
+    "text": "Hodnoty tajných údajů a tokenů registrů se čtou ze skrytého dotazu nebo ze stdin, nikdy z argumentu, protože argumenty skončí v historii shellu a v seznamu procesů:"
+  },
+  "p.secrets.printed": {
+    "en": "The only secrets the CLI ever prints are the ones the API returns once, when you create them: a new API key (`api-keys create`) and a webhook signing secret (`webhooks add`). Store them then.",
+    "text": "Jediné tajné údaje, které CLI kdy vypíše, jsou ty, které API vrátí jednou při vytvoření: nový klíč API (`api-keys create`) a podpisový tajný klíč webhooku (`webhooks add`). Uložte si je tehdy."
+  },
+  "h.reference": {
+    "en": "Command reference",
+    "text": "Přehled příkazů"
+  },
+  "label.command": {
+    "en": "Command",
+    "text": "Příkaz"
+  },
+  "label.commandDoes": {
+    "en": "What it does",
+    "text": "Co dělá"
+  },
+  "cmd.login.summary": {
+    "en": "Save your API key",
+    "text": "Uloží váš klíč API"
+  },
+  "cmd.logout.summary": {
+    "en": "Remove the saved API key",
+    "text": "Odstraní uložený klíč API"
+  },
+  "cmd.whoami.summary": {
+    "en": "Show the organization, balance and runway",
+    "text": "Zobrazí organizaci, zůstatek a dobu provozu"
+  },
+  "cmd.plans.summary": {
+    "en": "List GPU plans with price and availability, or one plan's price history",
+    "text": "Vypíše plány GPU s cenou a dostupností nebo historii cen jednoho plánu"
+  },
+  "cmd.templates.summary": {
+    "en": "List, show, create, update or delete templates",
+    "text": "Vypíše, zobrazí, vytvoří, aktualizuje nebo smaže šablony"
+  },
+  "cmd.ssh-keys.summary": {
+    "en": "List, add, rename or remove SSH keys",
+    "text": "Vypíše, přidá, přejmenuje nebo odstraní klíče SSH"
+  },
+  "cmd.servers.summary": {
+    "en": "List servers, show one, rename it or read its events",
+    "text": "Vypíše servery, zobrazí jeden, přejmenuje ho nebo přečte jeho události"
+  },
+  "cmd.deploy.summary": {
+    "en": "Request a new server",
+    "text": "Požádá o nový server"
+  },
+  "cmd.start.summary": {
+    "en": "Start stopped servers",
+    "text": "Spustí zastavené servery"
+  },
+  "cmd.stop.summary": {
+    "en": "Stop running servers (the disk is kept and still billed)",
+    "text": "Zastaví běžící servery (disk se zachová a dál se účtuje)"
+  },
+  "cmd.restart.summary": {
+    "en": "Restart servers",
+    "text": "Restartuje servery"
+  },
+  "cmd.reboot.summary": {
+    "en": "Reboot servers (same as restart; --hard stops them first and starts them again)",
+    "text": "Restartuje servery (stejné jako restart; --hard je nejprve zastaví a pak znovu spustí)"
+  },
+  "cmd.recreate.summary": {
+    "en": "Erase every file on servers, /workspace included, and recreate them from a freshly pulled image (asks first)",
+    "text": "Smazat všechny soubory na serverech, včetně /workspace, a vytvořit je znovu z čerstvě staženého obrazu (nejdřív se zeptá)"
+  },
+  "cmd.recycle.summary": {
+    "en": "Deprecated name of `apidly recreate`: erase every file on servers and recreate them (asks first)",
+    "text": "Zastaralý název pro `apidly recreate`: smaže všechny soubory na serverech a znovu je vytvoří (nejdřív se zeptá)"
+  },
+  "cmd.destroy.summary": {
+    "en": "Delete servers and their disks (cannot be undone)",
+    "text": "Smaže servery a jejich disky (nelze vrátit zpět)"
+  },
+  "cmd.logs.summary": {
+    "en": "Show server logs",
+    "text": "Zobrazí logy serveru"
+  },
+  "cmd.ssh.summary": {
+    "en": "Open an SSH session to a running server",
+    "text": "Otevře relaci SSH k běžícímu serveru"
+  },
+  "cmd.usage.summary": {
+    "en": "What you were charged",
+    "text": "Co vám bylo naúčtováno"
+  },
+  "cmd.init.summary": {
+    "en": "First run: save an API key, add your SSH key, see balance and prices",
+    "text": "První spuštění: uložte klíč API, přidejte klíč SSH, podívejte se na zůstatek a ceny"
+  },
+  "cmd.up.summary": {
+    "en": "One command from a goal to a running server (chat, images, notebook, train, api)",
+    "text": "Jeden příkaz od cíle k běžícímu serveru (chat, images, notebook, train, api)"
+  },
+  "cmd.status.summary": {
+    "en": "One screen: balance and runway, running servers and their cost, anything that needs you",
+    "text": "Jedna obrazovka: zůstatek a výdrž, běžící servery a jejich cena, vše, co potřebuje vaši pozornost"
+  },
+  "cmd.deployments.summary": {
+    "en": "List server requests, show one, cancel one, or launch one again",
+    "text": "Vypíše požadavky na servery, zobrazí jeden, jeden zruší nebo jeden spustí znovu"
+  },
+  "cmd.balance.summary": {
+    "en": "Show the prepaid balance, burn rate and runway",
+    "text": "Zobrazí předplacený zůstatek, rychlost čerpání a dobu provozu"
+  },
+  "cmd.ledger.summary": {
+    "en": "List credits and charges, newest first",
+    "text": "Vypíše kredity a poplatky, nejnovější první"
+  },
+  "cmd.invoices.summary": {
+    "en": "List invoices, receipts and statements",
+    "text": "Vypíše faktury, účtenky a výpisy"
+  },
+  "cmd.statements.summary": {
+    "en": "List monthly statements, or show one month (totals, servers, volumes)",
+    "text": "Vypíše měsíční výpisy nebo zobrazí jeden měsíc (součty, servery, svazky)"
+  },
+  "cmd.topup.summary": {
+    "en": "Start a checkout to add credit (prints the payment link)",
+    "text": "Zahájí platbu pro přidání kreditu (vypíše odkaz na platbu)"
+  },
+  "cmd.team.summary": {
+    "en": "List the members and roles of your organization",
+    "text": "Vypíše členy a role vaší organizace"
+  },
+  "cmd.benchmarks.summary": {
+    "en": "Measured performance per GPU class (our own benchmark runs)",
+    "text": "Naměřený výkon podle třídy GPU (naše vlastní testy)"
+  },
+  "cmd.gpus.summary": {
+    "en": "List GPU models with the lowest price and availability",
+    "text": "Vypíše modely GPU s nejnižší cenou a dostupností"
+  },
+  "cmd.regions.summary": {
+    "en": "List the regions your servers run in",
+    "text": "Vypíše regiony, ve kterých vaše servery běží"
+  },
+  "cmd.webhooks.summary": {
+    "en": "List, add or remove webhook endpoints and read their deliveries",
+    "text": "Vypíše, přidá nebo odstraní endpointy webhooků a přečte jejich doručení"
+  },
+  "cmd.support.summary": {
+    "en": "Open, read, reply to and close support tickets",
+    "text": "Otevře, přečte, zodpoví a zavře tikety podpory"
+  },
+  "cmd.groups.summary": {
+    "en": "Manage server groups (a desired number of identical servers)",
+    "text": "Spravuje skupiny serverů (požadovaný počet shodných serverů)"
+  },
+  "cmd.exec.summary": {
+    "en": "Run a command on a server: over your own ssh when it runs, ls/du/rm through the API when it is stopped",
+    "text": "Spustí příkaz na serveru: přes váš vlastní ssh, když běží, ls/du/rm přes API, když je zastavený"
+  },
+  "cmd.terminal.summary": {
+    "en": "Address and password of a running server's browser terminal (deploy with --web-terminal)",
+    "text": "Adresa a heslo terminálu v prohlížeči běžícího serveru (nasaďte s --web-terminal)"
+  },
+  "cmd.save-image.summary": {
+    "en": "Script that saves a running server as an image in your own registry (you run it on the server)",
+    "text": "Skript, který uloží běžící server jako obraz do vašeho vlastního registru (spouštíte ho na serveru)"
+  },
+  "cmd.secrets.summary": {
+    "en": "List, set or delete organization secrets (values are write-only)",
+    "text": "Vypíše, nastaví nebo smaže tajné údaje organizace (hodnoty lze jen zapisovat)"
+  },
+  "cmd.scp.summary": {
+    "en": "Copy files to or from a running server with scp",
+    "text": "Zkopíruje soubory na běžící server nebo z něj pomocí scp"
+  },
+  "cmd.openapi.summary": {
+    "en": "Print the address of the OpenAPI document, or download it",
+    "text": "Vypíše adresu dokumentu OpenAPI nebo ho stáhne"
+  },
+  "cmd.config.summary": {
+    "en": "Read or change saved settings (api-url) and switch between saved profiles",
+    "text": "Přečte nebo změní uložená nastavení (api-url) a přepíná mezi uloženými profily"
+  },
+  "cmd.automation.summary": {
+    "en": "Read, set or clear a server's automation rules",
+    "text": "Přečte, nastaví nebo vymaže pravidla automatizace serveru"
+  },
+  "cmd.volumes.summary": {
+    "en": "List, show, create, price, rename or delete persistent volumes",
+    "text": "Vypsat, zobrazit, vytvořit, ocenit, přejmenovat nebo smazat trvalé svazky"
+  },
+  "cmd.transfers.summary": {
+    "en": "Copy data between servers",
+    "text": "Zkopíruje data mezi servery nebo zálohuje do cloudového úložiště a obnovuje z něj"
+  },
+  "cmd.registries.summary": {
+    "en": "List, add or remove private image registry logins",
+    "text": "Vypíše, přidá nebo odstraní přihlášení k soukromým registrům obrazů"
+  },
+  "cmd.api-keys.summary": {
+    "en": "List, create, edit, rotate or revoke API keys",
+    "text": "Vypsat, vytvořit, upravit, obměnit nebo zrušit klíče API"
+  },
+  "cmd.endpoints.summary": {
+    "en": "Serverless endpoints: create, scale, pause, read metrics and call them",
+    "text": "Serverless endpointy: vytvoření, škálování, pozastavení, čtení metrik a jejich volání"
+  },
+  "cmd.budget.summary": {
+    "en": "Show or change the monthly budget and alert levels",
+    "text": "Zobrazí nebo změní měsíční rozpočet a úrovně upozornění"
+  },
+  "cmd.billing.summary": {
+    "en": "Balance, ledger, invoices, usage, top-up and billing details",
+    "text": "Zůstatek, kniha, faktury, spotřeba, dobití a fakturační údaje"
+  },
+  "cmd.activity.summary": {
+    "en": "Read the organization's activity trail",
+    "text": "Přečte záznam aktivity organizace"
+  },
+  "cmd.notifications.summary": {
+    "en": "Show or change notification switches",
+    "text": "Zobrazí nebo změní přepínače oznámení"
+  },
+  "cmd.filters.summary": {
+    "en": "List, save or delete saved plan filters (the deploy wizard's saved searches)",
+    "text": "Vypsat, uložit nebo smazat uložené filtry tarifů (uložená hledání průvodce nasazením)"
+  },
+  "cmd.watch.summary": {
+    "en": "Get one email when an unavailable plan is back (14-day watch)",
+    "text": "Jeden e-mail, až bude nedostupný tarif zpět (sledování na 14 dní)"
+  },
+  "cmd.cost.summary": {
+    "en": "What one server has cost, since creation and this month",
+    "text": "Kolik stál jeden server od vytvoření a tento měsíc"
+  },
+  "cmd.ports.summary": {
+    "en": "Check whether each port of a running server answers",
+    "text": "Ověřit, zda odpovídá každý port běžícího serveru"
+  },
+  "cmd.invoice.summary": {
+    "en": "Save one invoice as its printable HTML page",
+    "text": "Uložit jednu fakturu jako tisknutelnou stránku HTML"
+  },
+  "cmd.export.summary": {
+    "en": "Write your servers, volumes and SSH keys as an apidly.yaml file, or download usage, ledger or activity as a CSV file",
+    "text": "Zapsat vaše servery, svazky a klíče SSH jako soubor apidly.yaml, nebo stáhnout využití, účetní knihu či aktivitu jako soubor CSV"
+  },
+  "cmd.refund.summary": {
+    "en": "Ask for a refund (opens a billing ticket; no money moves until a person decides)",
+    "text": "Požádat o vrácení peněz (otevře fakturační tiket; žádné peníze se nepohnou, dokud nerozhodne člověk)"
+  },
+  "cmd.org.summary": {
+    "en": "Rename the organization, change its billing email or country, or its launch defaults",
+    "text": "Přejmenovat organizaci, změnit fakturační e-mail nebo zemi, nebo výchozí nastavení spuštění"
+  },
+  "cmd.completion.summary": {
+    "en": "Print a shell completion script (bash, zsh or fish)",
+    "text": "Vypíše skript pro doplňování v shellu (bash, zsh nebo fish)"
+  },
+  "cmd.doctor.summary": {
+    "en": "Check your setup (version, config, key, API, balance, SSH, completion) and say how to fix what is wrong",
+    "text": "Zkontrolovat nastavení (verzi, konfiguraci, klíč, API, zůstatek, SSH, doplňování) a říct, jak opravit, co je špatně"
+  },
+  "cmd.doctor.opt.offline": {
+    "en": "Skip the checks that need the network (version, API, key, balance, account SSH keys, servers)",
+    "text": "Přeskočit kontroly, které potřebují síť (verze, API, klíč, zůstatek, SSH klíče účtu, servery)"
+  },
+  "cmd.gateway.summary": {
+    "en": "HTTPS addresses of a server's ports: list, add, public or private, IP allowlist, domains",
+    "text": "HTTPS adresy portů serveru: výpis, přidání, veřejná nebo soukromá, povolené IP, domény"
+  },
+  "tpl.limited": {
+    "en": "{summary} (not available on every account yet)",
+    "text": "{summary} (zatím není dostupné u všech účtů)"
+  },
+  "cmd.quote.summary": {
+    "en": "Price the reserved terms (1, 3 or 6 months) for a running server",
+    "text": "Ocení rezervační období (1, 3 nebo 6 měsíců) pro běžící server"
+  },
+  "cmd.reserve.summary": {
+    "en": "Reserve a running server for 1, 3 or 6 months at a lower hourly price",
+    "text": "Zarezervuje běžící server na 1, 3 nebo 6 měsíců za nižší cenu za hodinu"
+  },
+  "cmd.extend.summary": {
+    "en": "Add 1, 3 or 6 months to a server's active reservation (priced by `apidly quote ID`)",
+    "text": "Přidá 1, 3 nebo 6 měsíců k aktivní rezervaci serveru (cena přes `apidly quote ID`)"
+  },
+  "cmd.reservations.summary": {
+    "en": "List reserved terms, or end one early",
+    "text": "Vypíše rezervovaná období nebo jedno předčasně ukončí"
+  },
+  "cmd.cloud-connections.summary": {
+    "en": "List, add or remove cloud storage connections (S3-compatible or B2)",
+    "text": "Vypíše, přidá nebo odstraní připojení ke cloudovému úložišti (kompatibilní se S3 nebo B2)"
+  },
+  "cmd.referrals.summary": {
+    "en": "Show your referral code and statistics",
+    "text": "Zobrazí váš doporučující kód a statistiky"
+  },
+  "p.reference.confirm": {
+    "en": "Commands that delete or revoke something ask you to confirm on a terminal and need `--yes` in a script. `apidly COMMAND --help` prints the same usage and options as below.",
+    "text": "Příkazy, které něco mažou nebo odvolávají, v terminálu požádají o potvrzení a ve skriptu potřebují `--yes`. `apidly COMMAND --help` vypíše stejné použití a stejné volby jako níže."
+  },
+  "group.Account": {
+    "en": "Account",
+    "text": "Účet"
+  },
+  "tpl.summary": {
+    "en": "{summary}.",
+    "text": "{summary}."
+  },
+  "label.option": {
+    "en": "Option",
+    "text": "Volba"
+  },
+  "label.optionDoes": {
+    "en": "What it does",
+    "text": "Co dělá"
+  },
+  "cmd.login.opt.key": {
+    "en": "API key (otherwise asked, or read from piped stdin)",
+    "text": "Klíč API (jinak se zeptá, nebo se přečte z roury na stdin)"
+  },
+  "tpl.listSep": {
+    "en": ", ",
+    "text": ", "
+  },
+  "tpl.alsoAvailable": {
+    "en": "Also available as {names}.",
+    "text": "K dispozici také jako {names}."
+  },
+  "cmd.init.opt.key": {
+    "en": "API key (asked on a terminal; required when stdin is not a terminal unless APIDLY_API_KEY is set)",
+    "text": "Klíč API (dotaz v terminálu; povinný, když stdin není terminál, pokud není nastaveno APIDLY_API_KEY)"
+  },
+  "cmd.init.opt.ssh-key-file": {
+    "en": "SSH public key to offer (default ~/.ssh/id_ed25519.pub, id_ecdsa.pub or id_rsa.pub)",
+    "text": "Veřejný klíč SSH k nabídnutí (výchozí ~/.ssh/id_ed25519.pub, id_ecdsa.pub nebo id_rsa.pub)"
+  },
+  "cmd.init.opt.upload-ssh-key": {
+    "en": "Upload the SSH public key without asking when none is registered",
+    "text": "Nahrát veřejný klíč SSH bez ptaní, když žádný není registrovaný"
+  },
+  "cmd.init.opt.skip-ssh-key": {
+    "en": "Do not offer to upload an SSH key",
+    "text": "Nenabízet nahrání klíče SSH"
+  },
+  "cmd.openapi.opt.fetch": {
+    "en": "Download the document and print it as JSON",
+    "text": "Stáhne dokument a vypíše ho jako JSON"
+  },
+  "cmd.org.opt.name": {
+    "en": "New organization name",
+    "text": "Nový název organizace"
+  },
+  "cmd.org.opt.billing-email": {
+    "en": "Billing email, or none",
+    "text": "Fakturační e-mail, nebo none"
+  },
+  "cmd.org.opt.country": {
+    "en": "Two-letter country code, or none",
+    "text": "Dvoupísmenný kód země, nebo none"
+  },
+  "group.Servers": {
+    "en": "Servers",
+    "text": "Servery"
+  },
+  "tpl.shortcut": {
+    "en": "{from} runs {to}",
+    "text": "{from} spustí {to}"
+  },
+  "tpl.shortcutSep": {
+    "en": "; ",
+    "text": "; "
+  },
+  "tpl.shortcuts": {
+    "en": "Shortcuts: {list}.",
+    "text": "Zkratky: {list}."
+  },
+  "tpl.shortcutsMore": {
+    "en": "{list}.",
+    "text": "{list}."
+  },
+  "cmd.servers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.servers.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.servers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.servers.opt.from": {
+    "en": "usage: first day (YYYY-MM-DD)",
+    "text": "usage: první den (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.to": {
+    "en": "usage: last day (YYYY-MM-DD)",
+    "text": "usage: poslední den (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.include-destroyed": {
+    "en": "Include destroyed servers",
+    "text": "Zahrne zničené servery"
+  },
+  "cmd.servers.opt.status": {
+    "en": "Only these statuses, comma-separated (running, stopped, interrupted, error, ...); destroyed also lists destroyed servers",
+    "text": "Pouze tyto stavy, oddělené čárkami (running, stopped, interrupted, error, ...); destroyed vypíše i zničené servery"
+  },
+  "cmd.servers.opt.pricing": {
+    "en": "Only on_demand or interruptible servers",
+    "text": "Pouze servery on_demand nebo interruptible"
+  },
+  "cmd.servers.opt.search": {
+    "en": "Only servers whose ID, label, GPU model, note or a tag contains TEXT",
+    "text": "Jen servery, jejichž ID, název, model GPU, poznámka nebo štítek obsahuje TEXT"
+  },
+  "cmd.servers.opt.force": {
+    "en": "bulk: stop, restart or destroy even while a copy or backup on the server is unfinished",
+    "text": "bulk: zastaví, restartuje nebo smaže server, i když na něm ještě neskončilo kopírování nebo záloha"
+  },
+  "cmd.servers.opt.range": {
+    "en": "metrics: 1h (default), 6h, 24h or 48h",
+    "text": "metrics: 1h (výchozí), 6h, 24h nebo 48h"
+  },
+  "tpl.repeatable": {
+    "en": "{flag} (repeatable)",
+    "text": "{flag} (lze opakovat)"
+  },
+  "cmd.servers.opt.tag": {
+    "en": "Only servers that carry every one of these tags (repeat or comma-separate)",
+    "text": "Pouze servery, které mají všechny tyto značky (opakujte nebo oddělte čárkami)"
+  },
+  "cmd.servers.opt.add": {
+    "en": "tag: add this tag, repeatable (up to 10 tags per server)",
+    "text": "tag: přidá tuto značku, lze opakovat (až 10 značek na server)"
+  },
+  "cmd.servers.opt.remove": {
+    "en": "tag: remove this tag, repeatable",
+    "text": "tag: odebere tuto značku, lze opakovat"
+  },
+  "cmd.servers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.deploy.opt.plan": {
+    "en": "Plan slug or id (see `apidly plans`)",
+    "text": "Slug nebo ID plánu (viz `apidly plans`)"
+  },
+  "cmd.deploy.opt.template": {
+    "en": "Template slug or id (see `apidly templates`)",
+    "text": "Slug nebo ID šablony (viz `apidly templates`)"
+  },
+  "cmd.deploy.opt.disk": {
+    "en": "Disk in GB (default: the larger of plan minimum and template default)",
+    "text": "Disk v GB (výchozí: větší z minima plánu a výchozí hodnoty šablony)"
+  },
+  "cmd.deploy.opt.ssh-key": {
+    "en": "SSH key id, repeatable (see `apidly ssh-keys`)",
+    "text": "ID klíče SSH, lze opakovat (viz `apidly ssh-keys`)"
+  },
+  "cmd.deploy.opt.label": {
+    "en": "Server label, up to 60 characters",
+    "text": "Štítek serveru, až 60 znaků"
+  },
+  "cmd.deploy.opt.tag": {
+    "en": "Tag for the new server, repeatable (up to 10)",
+    "text": "Značka nového serveru, lze opakovat (až 10)"
+  },
+  "cmd.deploy.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable",
+    "text": "Proměnná prostředí KEY=VALUE, lze opakovat"
+  },
+  "cmd.deploy.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Přečte řádky KEY=VALUE ze souboru FILE (- pro stdin); --env má přednost"
+  },
+  "cmd.deploy.opt.interruptible": {
+    "en": "Cheaper price; the server can be paused when demand rises",
+    "text": "Nižší cena; server lze pozastavit, když poptávka vzroste"
+  },
+  "cmd.deploy.opt.on-demand": {
+    "en": "Fixed price, never paused (the default)",
+    "text": "Pevná cena, nikdy se nepozastaví (výchozí)"
+  },
+  "cmd.deploy.opt.web-terminal": {
+    "en": "Also run a browser terminal on the server (only where the platform offers it; read it with `apidly terminal ID`)",
+    "text": "Spustí na serveru také terminál v prohlížeči (jen tam, kde ho platforma nabízí; přečtěte ho přes `apidly terminal ID`)"
+  },
+  "cmd.deploy.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap nebo other"
+  },
+  "cmd.deploy.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter nebo independent"
+  },
+  "cmd.deploy.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Nastavte na high, chcete-li používat jen stroje s vysokou spolehlivostí"
+  },
+  "cmd.deploy.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "Minimální počet jader CPU, 1 až 512"
+  },
+  "cmd.deploy.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "Minimální RAM v GB, 1 až 4096"
+  },
+  "cmd.deploy.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Minimální stahování v Mb/s"
+  },
+  "cmd.deploy.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Minimální nahrávání v Mb/s"
+  },
+  "cmd.deploy.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "Minimální hlavní verze CUDA, 11 až 30"
+  },
+  "cmd.deploy.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Pouze stroje s přímo dosažitelnými porty"
+  },
+  "cmd.deploy.opt.fallback-plan": {
+    "en": "Plan slug or id to try when the main plan has no machine, repeatable (up to 2)",
+    "text": "Slug nebo ID plánu k vyzkoušení, když hlavní plán nemá stroj, lze opakovat (až 2)"
+  },
+  "cmd.deploy.opt.volume": {
+    "en": "Persistent volume id to mount",
+    "text": "ID trvalého svazku k připojení"
+  },
+  "cmd.deploy.opt.mount": {
+    "en": "Mount path for --volume",
+    "text": "Cesta připojení pro --volume"
+  },
+  "cmd.deploy.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Použijte znovu, aby bylo opakování bezpečné (výchozí: náhodný)"
+  },
+  "cmd.deploy.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Počká, až server dosáhne cílového stavu"
+  },
+  "cmd.deploy.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Sekundy čekání s --wait (výchozí 600)"
+  },
+  "cmd.deploy.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Neptat se na potvrzení"
+  },
+  "cmd.start.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Počká, až server dosáhne cílového stavu"
+  },
+  "cmd.start.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Sekundy čekání s --wait (výchozí 600)"
+  },
+  "cmd.stop.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Počká, až server dosáhne cílového stavu"
+  },
+  "cmd.stop.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Sekundy čekání s --wait (výchozí 600)"
+  },
+  "cmd.stop.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Každý server (stop: běžící); vypíše je a nejdřív se zeptá"
+  },
+  "cmd.stop.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "S --all: jen servery vytvořené alespoň před takovou dobou (30m, 2h, 1d)"
+  },
+  "cmd.stop.opt.yes": {
+    "en": "With --all: do not ask first",
+    "text": "S --all: neptat se předem"
+  },
+  "cmd.reboot.opt.hard": {
+    "en": "Stop the server and start it again (the next minute job starts it), a cleaner restart; files, /workspace included, are kept",
+    "text": "Zastavit server a znovu ho spustit (spustí ho úloha další minuty), čistší restart; soubory, včetně /workspace, zůstanou"
+  },
+  "cmd.destroy.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Každý server (stop: běžící); vypíše je a nejdřív se zeptá"
+  },
+  "cmd.destroy.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "S --all: jen servery vytvořené alespoň před takovou dobou (30m, 2h, 1d)"
+  },
+  "cmd.destroy.opt.yes": {
+    "en": "Skip the typed confirmation",
+    "text": "Přeskočí zadané potvrzení"
+  },
+  "cmd.logs.opt.download": {
+    "en": "Save the last 1000 lines to a text file instead of printing",
+    "text": "Uloží posledních 1000 řádků do textového souboru místo vypsání"
+  },
+  "cmd.logs.opt.out": {
+    "en": "--download: file name (default ID-logs.txt)",
+    "text": "--download: název souboru (výchozí ID-logs.txt)"
+  },
+  "cmd.logs.opt.tail": {
+    "en": "Number of lines, 1 to 1000 (default 200)",
+    "text": "Počet řádků, 1 až 1000 (výchozí 200)"
+  },
+  "cmd.logs.opt.follow": {
+    "en": "Keep printing new lines until Ctrl-C (with --since, older lines stay hidden)",
+    "text": "Vypisovat nové řádky až do Ctrl-C (s --since zůstávají starší řádky skryté)"
+  },
+  "cmd.up.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "Nejvyšší cena za hodinu běhu v USD včetně disku (například 0.50)"
+  },
+  "cmd.up.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Jak dlouho ho potřebujete: cena předem a automatické zastavení (výchozí 2, od 0.25 do 720)"
+  },
+  "cmd.up.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Nenastavovat automatické zastavení (běží, dokud ho nezastavíte)"
+  },
+  "cmd.up.opt.ssh-key": {
+    "en": "SSH key id for templates used over SSH (default: your only key)",
+    "text": "ID klíče SSH pro šablony používané přes SSH (výchozí: váš jediný klíč)"
+  },
+  "cmd.up.opt.label": {
+    "en": "Server label",
+    "text": "Popisek serveru"
+  },
+  "cmd.up.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Nečekat, až server poběží"
+  },
+  "cmd.up.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Sekundy čekání na server (výchozí 900)"
+  },
+  "cmd.up.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Neptat se na potvrzení"
+  },
+  "cmd.deployments.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.deployments.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.deployments.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.deployments.opt.status": {
+    "en": "pending_approval, approved, provisioning, active, rejected, failed or cancelled",
+    "text": "pending_approval, approved, provisioning, active, rejected, failed nebo cancelled"
+  },
+  "cmd.exec.opt.identity": {
+    "en": "Private key file passed to ssh -i (running server)",
+    "text": "Soubor soukromého klíče předaný do ssh -i (běžící server)"
+  },
+  "cmd.exec.opt.print": {
+    "en": "Print the ssh command instead of running it (running server)",
+    "text": "Vypíše příkaz ssh místo jeho spuštění (běžící server)"
+  },
+  "cmd.terminal.opt.show-password": {
+    "en": "Print the password in the table output (JSON output always includes it)",
+    "text": "Vypíše heslo v tabulkovém výstupu (výstup JSON ho vždy obsahuje)"
+  },
+  "cmd.save-image.opt.registry": {
+    "en": "Registry login to push to (`apidly registries` lists them)",
+    "text": "Přihlášení k registru, kam se má odeslat (`apidly registries` je vypíše)"
+  },
+  "cmd.save-image.opt.name": {
+    "en": "Image name on that registry, without the host (for example myteam/my-model)",
+    "text": "Název obrazu v tom registru, bez hostitele (například myteam/my-model)"
+  },
+  "cmd.save-image.opt.tag": {
+    "en": "Image tag (default latest)",
+    "text": "Tag obrazu (výchozí latest)"
+  },
+  "cmd.save-image.opt.include-workspace": {
+    "en": "Also save the /workspace folder (usually large data; anyone who can pull the image can read it)",
+    "text": "Uložit i složku /workspace (obvykle velká data; kdokoli, kdo může obraz stáhnout, je může číst)"
+  },
+  "cmd.save-image.opt.script": {
+    "en": "Print only the script (to read it or keep it)",
+    "text": "Vypsat jen skript (abyste si ho přečetli nebo uložili)"
+  },
+  "cmd.automation.opt.max-runtime-hours": {
+    "en": "Stop after this many hours (0.25 to 2160)",
+    "text": "Zastaví po tolika hodinách (0.25 až 2160)"
+  },
+  "cmd.automation.opt.idle-threshold": {
+    "en": "GPU use below this percent (1 to 50) counts as idle",
+    "text": "Využití GPU pod tímto procentem (1 až 50) se počítá jako nečinnost"
+  },
+  "cmd.automation.opt.idle-minutes": {
+    "en": "Minutes idle before stopping (10 to 1440)",
+    "text": "Minuty nečinnosti před zastavením (10 až 1440)"
+  },
+  "cmd.automation.opt.destroy-at": {
+    "en": "Destroy at this time (ISO timestamp ending in Z)",
+    "text": "Zničí v tento čas (časové razítko ISO končící na Z)"
+  },
+  "cmd.automation.opt.stop-at": {
+    "en": "Stop the server at this time (ISO timestamp ending in Z; it must be at least a minute ahead)",
+    "text": "Zastaví server v tento čas (časové razítko ISO končící na Z; musí být alespoň minutu v budoucnu)"
+  },
+  "cmd.automation.opt.stop-after-hours": {
+    "en": "Stop the server this many hours from now (same rule as --stop-at)",
+    "text": "Zastaví server za tolik hodin od teď (stejné pravidlo jako --stop-at)"
+  },
+  "cmd.automation.opt.spend-cap": {
+    "en": "Stop after this much spend in USD (0.10 and up)",
+    "text": "Zastaví po utracení tolika USD (od 0.10)"
+  },
+  "cmd.automation.opt.schedule-file": {
+    "en": "JSON {timezone, windows:[{days,start,stop,count?}]} (- for stdin)",
+    "text": "JSON {timezone, windows:[{days,start,stop,count?}]} (- pro stdin)"
+  },
+  "cmd.automation.opt.clear": {
+    "en": "Remove a rule: max-runtime, idle, destroy-at, stop-at, spend-cap or schedule",
+    "text": "Odebere pravidlo: max-runtime, idle, destroy-at, stop-at, spend-cap nebo schedule"
+  },
+  "cmd.automation.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "group.SSH": {
+    "en": "SSH",
+    "text": "SSH"
+  },
+  "cmd.ssh-keys.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.ssh-keys.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.ssh-keys.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.ssh-keys.opt.name": {
+    "en": "Name for the new key (default: the key comment or file name)",
+    "text": "Název nového klíče (výchozí: komentář klíče nebo název souboru)"
+  },
+  "cmd.ssh-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.ssh.opt.print": {
+    "en": "Print the ssh command instead of running it",
+    "text": "Vypíše příkaz ssh místo jeho spuštění"
+  },
+  "cmd.ssh.opt.identity": {
+    "en": "Private key file passed to ssh -i",
+    "text": "Soubor soukromého klíče předaný do ssh -i"
+  },
+  "cmd.scp.opt.print": {
+    "en": "Print the scp command instead of running it",
+    "text": "Vypíše příkaz scp místo jeho spuštění"
+  },
+  "cmd.scp.opt.identity": {
+    "en": "Private key file passed to scp -i",
+    "text": "Soubor soukromého klíče předaný do scp -i"
+  },
+  "cmd.scp.opt.recursive": {
+    "en": "Copy directories",
+    "text": "Kopíruje adresáře"
+  },
+  "group.HTTPS addresses": {
+    "en": "HTTPS addresses",
+    "text": "Adresy HTTPS"
+  },
+  "cmd.gateway.opt.public": {
+    "en": "With add: make the new address public (default: private)",
+    "text": "S add: nová adresa bude veřejná (výchozí: soukromá)"
+  },
+  "cmd.gateway.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "group.Plans and templates": {
+    "en": "Plans and templates",
+    "text": "Plány a šablony"
+  },
+  "cmd.plans.opt.gpu": {
+    "en": "GPU model contains NAME (case-insensitive)",
+    "text": "Model GPU obsahuje NAME (bez rozlišení velikosti písmen)"
+  },
+  "cmd.plans.opt.gpus": {
+    "en": "Exactly N GPUs per server",
+    "text": "Přesně N GPU na server"
+  },
+  "cmd.plans.opt.tier": {
+    "en": "standard, performance or enterprise",
+    "text": "standard, performance nebo enterprise"
+  },
+  "cmd.plans.opt.min-vram": {
+    "en": "Minimum VRAM of each GPU in GB (filtered by the API)",
+    "text": "Minimální VRAM každé GPU v GB (filtruje API)"
+  },
+  "cmd.plans.opt.min-ram": {
+    "en": "Minimum system RAM in GB (filtered by the API)",
+    "text": "Minimální systémová RAM v GB (filtruje API)"
+  },
+  "cmd.plans.opt.min-cpu": {
+    "en": "Minimum vCPUs (filtered by the API)",
+    "text": "Minimální počet vCPU (filtruje API)"
+  },
+  "cmd.plans.opt.min-disk": {
+    "en": "Minimum disk in GB",
+    "text": "Minimální disk v GB"
+  },
+  "cmd.plans.opt.max-price": {
+    "en": "Maximum price per hour in USD (filtered by the API)",
+    "text": "Maximální cena za hodinu v USD (filtruje API)"
+  },
+  "cmd.plans.opt.region": {
+    "en": "na, eu, ap or other (filtered by the API)",
+    "text": "na, eu, ap nebo other (filtruje API)"
+  },
+  "cmd.plans.opt.hosting": {
+    "en": "datacenter, independent or any (filtered by the API)",
+    "text": "datacenter, independent nebo any (filtruje API)"
+  },
+  "cmd.plans.opt.min-perf": {
+    "en": "Minimum Apidly performance index, reference GPU = 100 (filtered by the API)",
+    "text": "Minimální výkonnostní index Apidly, referenční GPU = 100 (filtruje API)"
+  },
+  "cmd.plans.opt.availability": {
+    "en": "available, limited or unavailable (filtered by the API)",
+    "text": "available, limited nebo unavailable (filtruje API)"
+  },
+  "cmd.plans.opt.available": {
+    "en": "Only plans that can be requested now",
+    "text": "Pouze plány, o které lze nyní požádat"
+  },
+  "cmd.plans.opt.sort": {
+    "en": "recommended (default), price (cheapest first), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus or name",
+    "text": "recommended (výchozí), price (nejlevnější první), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus nebo name"
+  },
+  "cmd.plans.opt.limit": {
+    "en": "Show at most N plans",
+    "text": "Zobrazí nejvýše N plánů"
+  },
+  "cmd.templates.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.templates.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.templates.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.templates.opt.reason": {
+    "en": "report: malware, illegal, secrets or other",
+    "text": "report: malware, illegal, secrets nebo other"
+  },
+  "cmd.templates.opt.details": {
+    "en": "report: what you saw",
+    "text": "report: co jste viděli"
+  },
+  "cmd.templates.opt.file": {
+    "en": "JSON body for create/update (- for stdin)",
+    "text": "Tělo JSON pro create/update (- pro stdin)"
+  },
+  "cmd.templates.opt.name": {
+    "en": "Display name on a share link; save: the new template's name (default: the server's label)",
+    "text": "Zobrazovaný název na odkazu ke sdílení; save: název nové šablony (výchozí: popisek serveru)"
+  },
+  "cmd.templates.opt.summary": {
+    "en": "save: a short summary of the new template",
+    "text": "save: krátké shrnutí nové šablony"
+  },
+  "cmd.templates.opt.idempotency-key": {
+    "en": "save: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "save: Vlastní Idempotency-Key (opakování s ním se nikdy nezopakuje)"
+  },
+  "cmd.templates.opt.include-start-script": {
+    "en": "Let people who open the share link see the start script",
+    "text": "Nechá lidi, kteří otevřou odkaz ke sdílení, vidět spouštěcí skript"
+  },
+  "cmd.templates.opt.expires-days": {
+    "en": "Share link lifetime in days, 1 to 365 (default: no expiry)",
+    "text": "Platnost odkazu ke sdílení ve dnech, 1 až 365 (výchozí: bez vypršení)"
+  },
+  "cmd.templates.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.benchmarks.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.benchmarks.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.benchmarks.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.benchmarks.opt.gpu": {
+    "en": "Only this GPU model (exact name)",
+    "text": "Jen tento model GPU (přesný název)"
+  },
+  "cmd.gpus.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.gpus.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.gpus.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.regions.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.regions.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.regions.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.filters.opt.file": {
+    "en": "Filter set as JSON (- for stdin)",
+    "text": "Sada filtrů jako JSON (- pro stdin)"
+  },
+  "cmd.filters.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Váš vlastní Idempotency-Key (opakování s ním se nikdy neprovede dvakrát)"
+  },
+  "cmd.filters.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.watch.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "group.Reservations": {
+    "en": "Reservations",
+    "text": "Rezervace"
+  },
+  "cmd.reserve.opt.months": {
+    "en": "Term length: 1, 3 or 6",
+    "text": "Délka období: 1, 3 nebo 6"
+  },
+  "cmd.reserve.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Potvrdí, že jste si v konzoli přečetli podmínky rezervace"
+  },
+  "cmd.reserve.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Přijme období, které končí po dostupnosti stroje"
+  },
+  "cmd.reserve.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Odmítne, pokud se celková částka liší od této částky v USD (výchozí: nabídnutá celková částka)"
+  },
+  "cmd.reserve.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Použijte znovu, aby bylo opakování bezpečné (výchozí: náhodný)"
+  },
+  "cmd.reserve.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Neptat se na potvrzení"
+  },
+  "cmd.extend.opt.months": {
+    "en": "Term to add: 1, 3 or 6",
+    "text": "Období k přidání: 1, 3 nebo 6"
+  },
+  "cmd.extend.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Potvrdí, že jste si v konzoli přečetli podmínky rezervace"
+  },
+  "cmd.extend.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Přijme období, které končí po dostupnosti stroje"
+  },
+  "cmd.extend.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Odmítne, pokud se celková částka liší od této částky v USD (výchozí: nabídnutá celková částka)"
+  },
+  "cmd.extend.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Použijte znovu, aby bylo opakování bezpečné (výchozí: náhodný)"
+  },
+  "cmd.extend.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Neptat se na potvrzení"
+  },
+  "cmd.reservations.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.reservations.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.reservations.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.reservations.opt.idempotency-key": {
+    "en": "cancel: reuse a key to make a retry safe",
+    "text": "cancel: použije klíč znovu, aby bylo opakování bezpečné"
+  },
+  "cmd.reservations.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.reservations.opt.status": {
+    "en": "pending, active, expired, ended_early, machine_failed or failed",
+    "text": "pending, active, expired, ended_early, machine_failed nebo failed"
+  },
+  "group.Server groups": {
+    "en": "Server groups",
+    "text": "Skupiny serverů"
+  },
+  "cmd.groups.opt.file": {
+    "en": "JSON body for create (- for stdin)",
+    "text": "Tělo JSON pro create (- pro stdin)"
+  },
+  "cmd.groups.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "group.Serverless endpoints": {
+    "en": "Serverless endpoints",
+    "text": "Serverless endpointy"
+  },
+  "cmd.endpoints.opt.file": {
+    "en": "JSON body for create/update; flags override it (- for stdin)",
+    "text": "Tělo JSON pro create/update; přepínače ho přepíší (- pro stdin)"
+  },
+  "cmd.endpoints.opt.name": {
+    "en": "Endpoint name, up to 40 characters",
+    "text": "Název endpointu, až 40 znaků"
+  },
+  "cmd.endpoints.opt.plan": {
+    "en": "Plan slug or id (create)",
+    "text": "Slug nebo ID plánu (create)"
+  },
+  "cmd.endpoints.opt.template": {
+    "en": "Template slug or id (create; update starts a rolling update)",
+    "text": "Slug nebo ID šablony (create)"
+  },
+  "cmd.endpoints.opt.disk": {
+    "en": "Disk in GB (create; default: the larger of plan minimum and template default; update starts a rolling update)",
+    "text": "Disk v GB (create; výchozí: větší z minima plánu a výchozí hodnoty šablony)"
+  },
+  "cmd.endpoints.opt.clear": {
+    "en": "set-groups: remove all groups (one implicit group again)",
+    "text": "set-groups: odebrat všechny skupiny (opět jedna implicitní skupina)"
+  },
+  "cmd.endpoints.opt.tail": {
+    "en": "Log lines per worker for `logs` (1-500, default 100)",
+    "text": "Řádky logu na workera pro `logs` (1-500, výchozí 100)"
+  },
+  "cmd.endpoints.opt.health-path": {
+    "en": "Health check path",
+    "text": "Cesta kontroly stavu"
+  },
+  "cmd.endpoints.opt.cold-start-note": {
+    "en": "Note shown while a worker starts",
+    "text": "Poznámka zobrazená při startu workera"
+  },
+  "cmd.endpoints.opt.max-spend": {
+    "en": "Hourly spend cap in USD, or none",
+    "text": "Hodinový limit výdajů v USD nebo none"
+  },
+  "cmd.endpoints.opt.rate-limit": {
+    "en": "Proxy requests per minute for the endpoint, all keys together (1 to 1200), or none for the platform limit of 1200",
+    "text": "Proxy požadavky za minutu pro endpoint, za všechny klíče dohromady (1 až 1200), nebo none pro limit platformy 1200"
+  },
+  "cmd.endpoints.opt.auto-rollback": {
+    "en": "on: roll back by itself when a new worker fails its health check during a rolling update; off (default): the update pauses",
+    "text": "on: automaticky vrátit, když nový worker během postupné aktualizace neprojde kontrolou stavu; off (výchozí): aktualizace se pozastaví"
+  },
+  "cmd.endpoints.opt.fallback-plan": {
+    "en": "Alternative plan slug or id, repeatable (up to 2)",
+    "text": "Slug nebo ID alternativního plánu, lze opakovat (až 2)"
+  },
+  "cmd.endpoints.opt.job-mode": {
+    "en": "sync or kit",
+    "text": "sync nebo kit"
+  },
+  "cmd.endpoints.opt.model-cache": {
+    "en": "Model cache: GB (10 to 1000) added to each worker's disk, billed as disk, with HF_HOME and MODEL_CACHE_DIR pointing there; off removes it (update starts a rolling update)",
+    "text": "Mezipaměť modelů: GB (10 až 1000) přidané k disku každého workeru, účtované jako disk, s HF_HOME a MODEL_CACHE_DIR nasměrovanými tam; off ji odebere (update spustí postupnou aktualizaci)"
+  },
+  "cmd.endpoints.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable (create; on update it replaces all variables and starts a rolling update)",
+    "text": "Proměnná prostředí KEY=VALUE, lze opakovat (create)"
+  },
+  "cmd.endpoints.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (create, update)",
+    "text": "Přečte řádky KEY=VALUE ze souboru FILE (create)"
+  },
+  "cmd.endpoints.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap nebo other"
+  },
+  "cmd.endpoints.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter nebo independent"
+  },
+  "cmd.endpoints.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Nastavte na high, chcete-li používat jen stroje s vysokou spolehlivostí"
+  },
+  "cmd.endpoints.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "Minimální počet jader CPU, 1 až 512"
+  },
+  "cmd.endpoints.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "Minimální RAM v GB, 1 až 4096"
+  },
+  "cmd.endpoints.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Minimální stahování v Mb/s"
+  },
+  "cmd.endpoints.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Minimální nahrávání v Mb/s"
+  },
+  "cmd.endpoints.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "Minimální hlavní verze CUDA, 11 až 30"
+  },
+  "cmd.endpoints.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Pouze stroje s přímo dosažitelnými porty"
+  },
+  "cmd.endpoints.opt.http-port": {
+    "en": "Port the worker listens on (1 to 65535)",
+    "text": "Port, na kterém worker naslouchá (1 až 65535)"
+  },
+  "cmd.endpoints.opt.min-workers": {
+    "en": "Workers kept running (0 to 10)",
+    "text": "Workery udržované v chodu (0 až 10)"
+  },
+  "cmd.endpoints.opt.max-workers": {
+    "en": "Most workers at once (1 to 20)",
+    "text": "Nejvíce workerů najednou (1 až 20)"
+  },
+  "cmd.endpoints.opt.idle-seconds": {
+    "en": "Idle seconds before a worker is released (60 to 86400)",
+    "text": "Sekundy nečinnosti před uvolněním workera (60 až 86400)"
+  },
+  "cmd.endpoints.opt.target-concurrency": {
+    "en": "Requests one worker handles at once (1 to 256)",
+    "text": "Požadavky, které worker zpracovává najednou (1 až 256)"
+  },
+  "cmd.endpoints.opt.startup-seconds": {
+    "en": "Seconds a worker may take to become ready (120 to 7200)",
+    "text": "Sekundy, které worker může potřebovat, aby byl připraven (120 až 7200)"
+  },
+  "cmd.endpoints.opt.min-warm-workers": {
+    "en": "Workers kept warm (0 to 10)",
+    "text": "Workery udržované v pohotovosti (0 až 10)"
+  },
+  "cmd.endpoints.opt.warm-percent": {
+    "en": "Extra warm capacity in percent (0 to 500)",
+    "text": "Další pohotovostní kapacita v procentech (0 až 500)"
+  },
+  "cmd.endpoints.opt.max-queue-seconds": {
+    "en": "Longest a request may queue (0 to 120)",
+    "text": "Nejdelší doba, po kterou může požadavek čekat ve frontě (0 až 120)"
+  },
+  "cmd.endpoints.opt.target-queue-seconds": {
+    "en": "Queue time the scaler aims for (1 to 120)",
+    "text": "Doba ve frontě, o kterou škálovač usiluje (1 až 120)"
+  },
+  "cmd.endpoints.opt.job-timeout-seconds": {
+    "en": "Job timeout (10 to 3600)",
+    "text": "Časový limit úlohy (10 až 3600)"
+  },
+  "cmd.endpoints.opt.max-surge": {
+    "en": "New workers started above the wanted count during a rolling update (1 to 5)",
+    "text": "Noví workeři spuštění nad požadovaný počet při průběžné aktualizaci (1 až 5)"
+  },
+  "cmd.endpoints.opt.range": {
+    "en": "Metrics window: 1h, 24h or 7d (default 24h)",
+    "text": "Okno metrik: 1h, 24h nebo 7d (výchozí 24h)"
+  },
+  "cmd.endpoints.opt.method": {
+    "en": "HTTP method for invoke (GET or POST)",
+    "text": "Metoda HTTP pro invoke (GET nebo POST)"
+  },
+  "cmd.endpoints.opt.data": {
+    "en": "Request body for invoke: text, @FILE or - for stdin",
+    "text": "Tělo požadavku pro invoke: text, @FILE nebo - pro stdin"
+  },
+  "cmd.endpoints.opt.content-type": {
+    "en": "Content type of the body (default application/json)",
+    "text": "Typ obsahu těla (výchozí application/json)"
+  },
+  "cmd.endpoints.opt.openai": {
+    "en": "Send through the OpenAI-style base URL: PATH is relative to the worker's /v1",
+    "text": "Odešle přes základní URL ve stylu OpenAI: PATH je relativní k /v1 workera"
+  },
+  "cmd.endpoints.opt.query": {
+    "en": "Query string for submit (without ?)",
+    "text": "Řetězec dotazu pro submit (bez ?)"
+  },
+  "cmd.endpoints.opt.webhook": {
+    "en": "Send an endpoint.job.completed webhook when the job ends",
+    "text": "Odešle webhook endpoint.job.completed, když úloha skončí"
+  },
+  "cmd.endpoints.opt.cost": {
+    "en": "Load units of a job, 1 to 100",
+    "text": "Jednotky zátěže úlohy, 1 až 100"
+  },
+  "cmd.endpoints.opt.priority": {
+    "en": "submit: priority -10 to 10 (default 0); waiting jobs with a higher priority go to a worker first. Write a negative value as --priority=-5",
+    "text": "submit: priorita -10 až 10 (výchozí 0); čekající joby s vyšší prioritou jdou na workera jako první. Zápornou hodnotu zapište jako --priority=-5"
+  },
+  "cmd.endpoints.opt.queue-ttl": {
+    "en": "submit: seconds the job may wait for a worker before it expires, 60 to 3600 (default 3600)",
+    "text": "submit: sekundy, po které může job čekat na workera, než vyprší, 60 až 3600 (výchozí 3600)"
+  },
+  "cmd.endpoints.opt.result-ttl": {
+    "en": "submit: seconds the answer is kept, 60 to 86400 (default 86400)",
+    "text": "submit: sekundy, po které se uchovává odpověď, 60 až 86400 (výchozí 86400)"
+  },
+  "cmd.endpoints.opt.status": {
+    "en": "Request log filter: all, 2xx, 4xx, 5xx or queued_out",
+    "text": "Filtr protokolu požadavků: all, 2xx, 4xx, 5xx nebo queued_out"
+  },
+  "cmd.endpoints.opt.kind": {
+    "en": "Request log filter: all, proxy or job",
+    "text": "Filtr protokolu požadavků: all, proxy nebo job"
+  },
+  "cmd.endpoints.opt.limit": {
+    "en": "Rows to return (jobs, requests)",
+    "text": "Řádky k vrácení (jobs, requests)"
+  },
+  "cmd.endpoints.opt.before": {
+    "en": "Request log: rows older than this cursor",
+    "text": "Protokol požadavků: řádky starší než tento kurzor"
+  },
+  "cmd.endpoints.opt.csv": {
+    "en": "Request log as CSV text",
+    "text": "Protokol požadavků jako text CSV"
+  },
+  "cmd.endpoints.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "group.Storage": {
+    "en": "Storage",
+    "text": "Úložiště"
+  },
+  "cmd.secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.volumes.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.volumes.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.volumes.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.volumes.opt.size": {
+    "en": "Size in GB, 10 to 2000",
+    "text": "Velikost v GB, 10 až 2000"
+  },
+  "cmd.volumes.opt.plan": {
+    "en": "GPU plan (id or slug) the volume is for: it is created on a machine that offers this plan, and servers with it run there",
+    "text": "Tarif GPU (id nebo slug), pro který je svazek: vytvoří se na stroji, který tento tarif nabízí, a servery s ním běží tam"
+  },
+  "cmd.volumes.opt.region": {
+    "en": "No longer used for create (a volume is placed by --plan)",
+    "text": "Při vytváření se už nepoužívá (svazek umístí --plan)"
+  },
+  "cmd.volumes.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.transfers.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.transfers.opt.frequency": {
+    "en": "schedule: hourly, daily (default) or weekly",
+    "text": "schedule: hourly, daily (výchozí) nebo weekly"
+  },
+  "cmd.transfers.opt.weekday": {
+    "en": "schedule, weekly: sunday to saturday (or 0 to 6, 0 = Sunday), UTC",
+    "text": "schedule, weekly: sunday až saturday (nebo 0 až 6, 0 = neděle), UTC"
+  },
+  "cmd.transfers.opt.hour": {
+    "en": "schedule, daily and weekly: hour of the day 0-23, UTC (daily without it: 24 hours after the last backup)",
+    "text": "schedule, daily a weekly: hodina dne 0-23, UTC (daily bez ní: 24 hodin po poslední záloze)"
+  },
+  "cmd.transfers.opt.ends": {
+    "en": "schedule: no backup starts after this date and time (such as 2026-12-31T23:59:59Z)",
+    "text": "schedule: po tomto datu a čase žádná záloha nezačne (například 2026-12-31T23:59:59Z)"
+  },
+  "cmd.transfers.opt.target": {
+    "en": "restore-backup: restore onto this server instead of the backup's own",
+    "text": "restore-backup: obnovit na tento server místo na vlastní server zálohy"
+  },
+  "cmd.transfers.opt.acknowledge-insecure-host": {
+    "en": "backup, restore: confirm that your cloud credentials may reach a server that is not on a data-centre host (needed only when the platform requires it)",
+    "text": "backup, restore: potvrdí, že vaše cloudové přihlašovací údaje smějí dosáhnout na server, který není na hostiteli datového centra (potřeba jen tehdy, když to platforma vyžaduje)"
+  },
+  "cmd.cloud-connections.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.cloud-connections.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.cloud-connections.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.cloud-connections.opt.kind": {
+    "en": "s3 or b2",
+    "text": "s3 nebo b2"
+  },
+  "cmd.cloud-connections.opt.bucket": {
+    "en": "Bucket name",
+    "text": "Název bucketu"
+  },
+  "cmd.cloud-connections.opt.access-key-id": {
+    "en": "Access key id",
+    "text": "ID přístupového klíče"
+  },
+  "cmd.cloud-connections.opt.endpoint": {
+    "en": "S3 endpoint URL (s3 only, required)",
+    "text": "URL endpointu S3 (pouze s3, povinné)"
+  },
+  "cmd.cloud-connections.opt.region": {
+    "en": "S3 region (s3 only)",
+    "text": "Region S3 (pouze s3)"
+  },
+  "cmd.cloud-connections.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.registries.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.registries.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.registries.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.registries.opt.username": {
+    "en": "Registry user name",
+    "text": "Uživatelské jméno registru"
+  },
+  "cmd.registries.opt.rotate-token": {
+    "en": "update: read a new token from stdin",
+    "text": "update: přečte nový token ze stdin"
+  },
+  "cmd.registries.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "group.Access": {
+    "en": "Access",
+    "text": "Přístup"
+  },
+  "cmd.team.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.team.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.team.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.team.opt.permissions": {
+    "en": "role-create, role-update: comma-separated permission names (see `team roles`)",
+    "text": "role-create, role-update: názvy oprávnění oddělené čárkami (viz `team roles`)"
+  },
+  "cmd.team.opt.description": {
+    "en": "role-create, role-update: short note, up to 200 characters",
+    "text": "role-create, role-update: krátká poznámka, až 200 znaků"
+  },
+  "cmd.team.opt.role": {
+    "en": "invite: admin, member (default) or a custom role id",
+    "text": "invite: admin, member (výchozí) nebo ID vlastní role"
+  },
+  "cmd.team.opt.idempotency-key": {
+    "en": "invite: reuse a key to make a retry safe",
+    "text": "invite: použije klíč znovu, aby bylo opakování bezpečné"
+  },
+  "cmd.team.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.webhooks.opt.url": {
+    "en": "update: the new HTTPS address",
+    "text": "update: nová adresa HTTPS"
+  },
+  "cmd.webhooks.opt.active": {
+    "en": "update: on or off (off pauses deliveries)",
+    "text": "update: on nebo off (off pozastaví doručování)"
+  },
+  "cmd.webhooks.opt.events": {
+    "en": "Comma-separated event types (see `webhooks list`)",
+    "text": "Typy událostí oddělené čárkami (viz `webhooks list`)"
+  },
+  "cmd.webhooks.opt.description": {
+    "en": "Short note, up to 120 characters",
+    "text": "Krátká poznámka, až 120 znaků"
+  },
+  "cmd.webhooks.opt.limit": {
+    "en": "Deliveries to show, 1 to 100",
+    "text": "Doručení k zobrazení, 1 až 100"
+  },
+  "cmd.webhooks.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.support.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.support.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.support.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.support.opt.status": {
+    "en": "Only open, pending or closed tickets",
+    "text": "Pouze otevřené, čekající nebo uzavřené tikety"
+  },
+  "cmd.support.opt.message": {
+    "en": "open: the text of the ticket (- reads stdin)",
+    "text": "open: text tiketu (- čte stdin)"
+  },
+  "cmd.support.opt.category": {
+    "en": "open: ticket category",
+    "text": "open: kategorie tiketu"
+  },
+  "cmd.support.opt.priority": {
+    "en": "open: low, normal or high",
+    "text": "open: low, normal nebo high"
+  },
+  "cmd.support.opt.server": {
+    "en": "open: a related server ID",
+    "text": "open: ID souvisejícího serveru"
+  },
+  "cmd.support.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.api-keys.opt.scope": {
+    "en": "read, servers or full (default full)",
+    "text": "read, servers nebo full (výchozí full)"
+  },
+  "cmd.api-keys.opt.expires": {
+    "en": "Expiry: 30d, 12h, a date (2027-01-31) or an ISO timestamp",
+    "text": "Vypršení: 30d, 12h, datum (2027-01-31) nebo časové razítko ISO"
+  },
+  "cmd.api-keys.opt.allowed-ip": {
+    "en": "Only accept the key from this IP or CIDR, repeatable (up to 20)",
+    "text": "Přijímá klíč jen z této IP nebo CIDR, lze opakovat (až 20)"
+  },
+  "cmd.api-keys.opt.permission": {
+    "en": "Limit the key to this permission (for example servers.view), repeatable",
+    "text": "Omezí klíč na toto oprávnění (například servers.view), lze opakovat"
+  },
+  "cmd.api-keys.opt.endpoint": {
+    "en": "Bind the key to one serverless endpoint (ID): it can then only call that endpoint",
+    "text": "Svázat klíč s jedním serverless endpointem (ID): pak může volat jen ten"
+  },
+  "cmd.api-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.activity.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.activity.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.activity.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.activity.opt.category": {
+    "en": "signIn, team, keys, servers, billing or settings",
+    "text": "signIn, team, keys, servers, billing nebo settings"
+  },
+  "cmd.activity.opt.actor": {
+    "en": "Only this actor (a member user id or an API key id)",
+    "text": "Pouze tento aktér (ID uživatele člena nebo ID klíče API)"
+  },
+  "cmd.activity.opt.from": {
+    "en": "Start (inclusive)",
+    "text": "Začátek (včetně)"
+  },
+  "cmd.activity.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Konec (bez)"
+  },
+  "cmd.notifications.opt.limit": {
+    "en": "inbox: 1 to 100 (default 20)",
+    "text": "inbox: 1 až 100 (výchozí 20)"
+  },
+  "cmd.notifications.opt.email": {
+    "en": "Email for this category: on or off",
+    "text": "E-mail pro tuto kategorii: on nebo off"
+  },
+  "cmd.notifications.opt.in-app": {
+    "en": "In-app for this category: on or off",
+    "text": "V aplikaci pro tuto kategorii: on nebo off"
+  },
+  "cmd.notifications.opt.webhook": {
+    "en": "Organization webhook for this category: on or off",
+    "text": "Webhook organizace pro tuto kategorii: on nebo off"
+  },
+  "group.Billing": {
+    "en": "Billing",
+    "text": "Fakturace"
+  },
+  "cmd.usage.opt.from": {
+    "en": "Start (inclusive), 2026-11-01 or a timestamp",
+    "text": "Začátek (včetně), 2026-11-01 nebo časové razítko"
+  },
+  "cmd.usage.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Konec (bez)"
+  },
+  "cmd.usage.opt.by-day": {
+    "en": "Group by day instead of by server",
+    "text": "Seskupí podle dne místo podle serveru"
+  },
+  "cmd.usage.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.usage.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.usage.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.ledger.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.ledger.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.ledger.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.ledger.opt.type": {
+    "en": "topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "topup, usage, refund, adjustment, subscription_credit, promo nebo reservation"
+  },
+  "cmd.ledger.opt.server": {
+    "en": "Only the charges and credits of this server",
+    "text": "Pouze poplatky a kredity tohoto serveru"
+  },
+  "cmd.ledger.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "Od tohoto data nebo data a času (včetně), např. 2026-11-01"
+  },
+  "cmd.ledger.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Před tímto datem nebo datem a časem (bez)"
+  },
+  "cmd.ledger.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "Výstupní soubor PDF (výchozí: apidly-statement-YYYY-MM.pdf nebo apidly-receipt-ID.pdf)"
+  },
+  "cmd.ledger.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "Jazyk popisků PDF (kód jazyka, např. de; angličtina, když je písmo PDF nedokáže vykreslit)"
+  },
+  "cmd.invoices.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.invoices.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.invoices.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.invoices.opt.kind": {
+    "en": "topup, subscription or statement",
+    "text": "topup, subscription nebo statement"
+  },
+  "cmd.invoices.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "Od tohoto data nebo data a času (včetně), např. 2026-11-01"
+  },
+  "cmd.invoices.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Před tímto datem nebo datem a časem (bez)"
+  },
+  "cmd.statements.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.statements.opt.all": {
+    "en": "Follow every page",
+    "text": "Projde každou stránku"
+  },
+  "cmd.statements.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.statements.opt.csv": {
+    "en": "show: print the CSV download",
+    "text": "show: vypíše stažení CSV"
+  },
+  "cmd.statements.opt.pdf": {
+    "en": "show: save the statement as a PDF file",
+    "text": "show: uloží výpis jako soubor PDF"
+  },
+  "cmd.statements.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "Výstupní soubor PDF (výchozí: apidly-statement-YYYY-MM.pdf nebo apidly-receipt-ID.pdf)"
+  },
+  "cmd.statements.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "Jazyk popisků PDF (kód jazyka, např. de; angličtina, když je písmo PDF nedokáže vykreslit)"
+  },
+  "cmd.topup.opt.accept-terms": {
+    "en": "Confirm the express request and acknowledgement the console asks for",
+    "text": "Potvrdí výslovný požadavek a vzetí na vědomí, které konzole žádá"
+  },
+  "cmd.topup.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Použijte znovu, aby bylo opakování bezpečné (výchozí: náhodný)"
+  },
+  "cmd.budget.opt.monthly": {
+    "en": "Monthly budget in USD, or none",
+    "text": "Měsíční rozpočet v USD nebo none"
+  },
+  "cmd.budget.opt.alert": {
+    "en": "Comma-separated percent levels from 50, 80, 100",
+    "text": "Procentní úrovně oddělené čárkami z 50, 80, 100"
+  },
+  "cmd.budget.opt.hard-stop": {
+    "en": "Stop servers when the budget is reached",
+    "text": "Zastaví servery při dosažení rozpočtu"
+  },
+  "cmd.budget.opt.no-hard-stop": {
+    "en": "Only alert at the budget",
+    "text": "Upozorní pouze při rozpočtu"
+  },
+  "cmd.budget.opt.confirm-hard-stop": {
+    "en": "Acknowledge that a hard stop stops running servers",
+    "text": "Potvrdí, že tvrdé zastavení zastaví běžící servery"
+  },
+  "cmd.budget.opt.low-balance": {
+    "en": "Warn when the balance falls below this many USD, or none",
+    "text": "Upozorní, když zůstatek klesne pod tolik USD, nebo none"
+  },
+  "cmd.billing-details.summary": {
+    "en": "Show or change the billing name, address and tax ID",
+    "text": "Zobrazí nebo změní fakturační jméno, adresu a daňové ID"
+  },
+  "cmd.billing-details.opt.name": {
+    "en": "Billing name",
+    "text": "Fakturační jméno"
+  },
+  "cmd.billing-details.opt.line1": {
+    "en": "Address line 1",
+    "text": "Adresa, řádek 1"
+  },
+  "cmd.billing-details.opt.line2": {
+    "en": "Address line 2",
+    "text": "Adresa, řádek 2"
+  },
+  "cmd.billing-details.opt.city": {
+    "en": "City",
+    "text": "Město"
+  },
+  "cmd.billing-details.opt.state": {
+    "en": "State or region",
+    "text": "Stát nebo region"
+  },
+  "cmd.billing-details.opt.postal-code": {
+    "en": "Postal code",
+    "text": "PSČ"
+  },
+  "cmd.billing-details.opt.country": {
+    "en": "Country code",
+    "text": "Kód země"
+  },
+  "cmd.billing-details.opt.tax-id": {
+    "en": "Tax or VAT id",
+    "text": "Daňové ID nebo DIČ"
+  },
+  "cmd.billing-details.opt.file": {
+    "en": "JSON with the fields to change (- for stdin)",
+    "text": "JSON s poli ke změně (- pro stdin)"
+  },
+  "cmd.invoice.opt.out": {
+    "en": "Output file (default: apidly-invoice-ID.html; - prints it)",
+    "text": "Výstupní soubor (výchozí: apidly-invoice-ID.html; - ho vypíše)"
+  },
+  "cmd.invoice.opt.lang": {
+    "en": "Label language (a locale code such as de)",
+    "text": "Jazyk popisků (kód jazyka, například de)"
+  },
+  "cmd.export.opt.group-by": {
+    "en": "usage: how rows are grouped (default instance)",
+    "text": "usage: jak se řádky seskupí (výchozí instance)"
+  },
+  "cmd.export.opt.type": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "ledger: topup, usage, refund, adjustment, subscription_credit, promo nebo reservation"
+  },
+  "cmd.export.opt.category": {
+    "en": "activity: signIn, team, keys, servers, billing or settings",
+    "text": "activity: signIn, team, keys, servers, billing nebo settings"
+  },
+  "cmd.export.opt.actor": {
+    "en": "activity: a member user id or an API key id",
+    "text": "activity: ID uživatele člena nebo ID klíče API"
+  },
+  "cmd.export.opt.from": {
+    "en": "Start (inclusive), e.g. 2026-11-01",
+    "text": "Začátek (včetně), např. 2026-11-01"
+  },
+  "cmd.export.opt.to": {
+    "en": "End (usage and ledger: exclusive; activity: last day)",
+    "text": "Konec (usage a ledger: bez něj; activity: poslední den)"
+  },
+  "cmd.export.opt.out": {
+    "en": "Output file (default: prints the file)",
+    "text": "Výstupní soubor (výchozí: vypíše soubor)"
+  },
+  "cmd.refund.opt.reason": {
+    "en": "Why, 10 to 2000 characters",
+    "text": "Proč, 10 až 2000 znaků"
+  },
+  "cmd.refund.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Váš vlastní Idempotency-Key (opakování s ním se nikdy neprovede dvakrát)"
+  },
+  "cmd.refund.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "h.output": {
+    "en": "Lists, pages and output",
+    "text": "Seznamy, stránky a výstup"
+  },
+  "p.output.pages": {
+    "en": "Every list command takes `--limit N` (default 50), `--all` to follow every page, and `--cursor C` to continue from a `nextCursor`. When a list is cut short the command says so on stderr.",
+    "text": "Každý příkaz pro výpis bere `--limit N` (výchozí 50), `--all` pro projití každé stránky a `--cursor C` pro pokračování od `nextCursor`. Když je seznam zkrácen, příkaz to oznámí na stderr."
+  },
+  "p.output.formats": {
+    "en": "`--output table` is the default. `--output json` (or `--json`) prints the API's own JSON, including `nextCursor`. `--output yaml` prints the same data as YAML. Errors go to stderr, as JSON when the output is not a table. Exit code `0` is success, `1` a failure, `2` a typing mistake, `3` from `apidly plan --detailed-exitcode` when applying would change something, and `130` when Ctrl-C interrupted a wait (the server is left as it is).",
+    "text": "`--output table` je výchozí. `--output json` (nebo `--json`) vypíše vlastní JSON API, včetně `nextCursor`. `--output yaml` vypíše stejná data jako YAML. Chyby jdou na stderr, jako JSON, když výstup není tabulka. Návratový kód `0` je úspěch, `1` selhání, `2` překlep, `3` z `apidly plan --detailed-exitcode`, když by použití něco změnilo, a `130`, když Ctrl-C přerušil čekání (server zůstane, jak je)."
+  },
+  "h.completion": {
+    "en": "Shell completion",
+    "text": "Doplňování v shellu"
+  },
+  "p.completion": {
+    "en": "Generated from the same command table, so new commands and flags appear without any change to the scripts.",
+    "text": "Generuje se ze stejné tabulky příkazů, takže se nové příkazy a přepínače objeví bez jakékoli změny skriptů."
+  },
+  "h.errors": {
+    "en": "Errors",
+    "text": "Chyby"
+  },
+  "p.errors.intro": {
+    "en": "Every API error prints the API's own sentence, the error code, a `Next:` line with the command to run where there is one, a help link when the API sends one, and the request id to quote to support. `--debug` also prints the raw response (address, status, headers and body). An unknown command suggests the closest one.",
+    "text": "Každá chyba API vypíše vlastní větu API, kód chyby, řádek `Next:` s příkazem ke spuštění, pokud nějaký je, odkaz na nápovědu, když ho API pošle, a ID požadavku, které uvedete podpoře. `--debug` vypíše i surovou odpověď (adresa, stav, hlavičky a tělo). Neznámý příkaz navrhne nejbližší."
+  },
+  "li.errors.key": {
+    "en": "Key missing or rejected: run `apidly init`.",
+    "text": "Klíč chybí nebo je odmítnut: spusťte `apidly init`."
+  },
+  "li.errors.balance": {
+    "en": "Balance too low: the message links to the billing page in the console. See [billing and balance](/docs/billing-and-balance).",
+    "text": "Zůstatek je příliš nízký: zpráva odkazuje na stránku fakturace v konzoli. Viz [fakturace a zůstatek](/docs/billing-and-balance)."
+  },
+  "li.errors.rate": {
+    "en": "Too many requests: the message says how many seconds to wait. Limits are in the [API reference](/docs/api-reference#rate-limits).",
+    "text": "Příliš mnoho požadavků: zpráva říká, kolik sekund počkat. Limity jsou v [referenci API](/docs/api-reference#limity-četnosti)."
+  },
+  "p.errors.delete": {
+    "en": "Deleting a server needs a key created by an owner or admin.",
+    "text": "Smazání serveru vyžaduje klíč vytvořený vlastníkem nebo správcem."
+  },
+  "h.settings": {
+    "en": "Settings",
+    "text": "Nastavení"
+  },
+  "p.settings": {
+    "en": "`APIDLY_API_KEY` overrides the saved key. `--api-url`, `APIDLY_API_URL` or `apidly config set api-url URL` sets the address of the service, for example when you use your own domain.",
+    "text": "`APIDLY_API_KEY` přepíše uložený klíč. `--api-url`, `APIDLY_API_URL` nebo `apidly config set api-url URL` nastaví adresu služby, například když používáte vlastní doménu."
+  },
+  "p.settings.sdks": {
+    "en": "For code instead of a shell, see the [SDKs](/docs/sdks).",
+    "text": "Pro kód místo shellu viz [SDK](/docs/sdks)."
+  },
+  "cmd.ledger.opt.type.off": {
+    "en": "topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "topup, usage, refund, adjustment, subscription_credit nebo promo"
+  },
+  "cmd.export.opt.type.off": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "ledger: topup, usage, refund, adjustment, subscription_credit nebo promo"
+  },
+  "cmd.recreate.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "Přeskočit psané potvrzení (nutné mimo terminál)"
+  },
+  "cmd.recycle.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "Přeskočit psané potvrzení (nutné mimo terminál)"
+  },
+  "cmd.clone.summary": {
+    "en": "Launch a copy of a server: same plan, template, disk, keys, variables and tags",
+    "text": "Spustí kopii serveru: stejný tarif, šablona, disk, klíče, proměnné a štítky"
+  },
+  "cmd.deployments.opt.label": {
+    "en": "again: a label for the new server (default: the same)",
+    "text": "again: název nového serveru (výchozí: stejný)"
+  },
+  "cmd.deployments.opt.idempotency-key": {
+    "en": "again: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "again: vlastní Idempotency-Key (opakování s ním se nikdy nezopakuje)"
+  },
+  "cmd.automation.opt.weeks": {
+    "en": "calendar: how many weeks ahead (1 to 12, default 4)",
+    "text": "calendar: kolik týdnů dopředu (1 až 12, výchozí 4)"
+  },
+  "cmd.automation.opt.out": {
+    "en": "calendar: write to this file (default: print it)",
+    "text": "calendar: zapsat do tohoto souboru (výchozí: vypsat)"
+  },
+  "cmd.clone.opt.label": {
+    "en": "Label of the copy (default: \"<label> copy\")",
+    "text": "Název kopie (výchozí: \"<label> copy\")"
+  },
+  "cmd.clone.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Vlastní Idempotency-Key (opakování s ním se nikdy nezopakuje)"
+  },
+  "cmd.usage.opt.by": {
+    "en": "Group by instance, day, gpu, member, template, tag (a server with several tags counts under each) or api-key (the key each server was launched with)",
+    "text": "Seskupit podle instance, day, gpu, member, template, tag (server s více štítky se počítá pod každým) nebo api-key (klíč, kterým byl každý server spuštěn)"
+  },
+  "cmd.profile.summary": {
+    "en": "Show or change your display name, language and time zone",
+    "text": "Zobrazit nebo změnit zobrazované jméno, jazyk a časové pásmo"
+  },
+  "cmd.org.opt.ssh-key": {
+    "en": "defaults: SSH key preselected on every launch, repeatable; none = no key, unset = not chosen",
+    "text": "defaults: SSH klíč předvybraný při každém spuštění, lze opakovat; none = žádný klíč, unset = nezvoleno"
+  },
+  "cmd.org.opt.auto-stop": {
+    "en": "defaults: stop new servers after HOURS of running (1 to 720); none = no automatic stop, unset = not chosen",
+    "text": "defaults: zastavit nové servery po HOURS hodinách běhu (1 až 720); none = bez automatického zastavení, unset = nezvoleno"
+  },
+  "cmd.org.opt.region": {
+    "en": "defaults: preferred region for plan suggestions (na, eu, ap, other); any = no preference",
+    "text": "defaults: preferovaná oblast pro návrhy tarifů (na, eu, ap, other); any = bez preference"
+  },
+  "cmd.profile.opt.name": {
+    "en": "set: display name (1 to 80 characters)",
+    "text": "set: zobrazované jméno (1 až 80 znaků)"
+  },
+  "cmd.profile.opt.locale": {
+    "en": "set: language of mail, for example de or pt-BR",
+    "text": "set: jazyk e-mailů, například de nebo pt-BR"
+  },
+  "cmd.profile.opt.time-zone": {
+    "en": "set: IANA time zone for dates in mail (Europe/Berlin), or utc",
+    "text": "set: časové pásmo IANA pro data v e-mailech (Europe/Berlin), nebo utc"
+  },
+  "cmd.servers.opt.clear": {
+    "en": "note: remove the note",
+    "text": "note: odebrat poznámku"
+  },
+  "cmd.sub-accounts.summary": {
+    "en": "List, create, limit, pause, resume and close sub-accounts of your organization",
+    "text": "Výpis, vytvoření, limit, pozastavení, obnovení a uzavření podúčtů vaší organizace"
+  },
+  "cmd.credit-transfers.summary": {
+    "en": "Move paid credit between your organization and its sub-accounts",
+    "text": "Přesun zaplaceného kreditu mezi vaší organizací a jejími podúčty"
+  },
+  "cmd.sign-ins.summary": {
+    "en": "Your recent sign-ins: time, method, network and device family (needs a full key)",
+    "text": "Vaše nedávná přihlášení: čas, způsob, síť a typ zařízení (vyžaduje klíč full)"
+  },
+  "cmd.networks.summary": {
+    "en": "Networks your organization was used from in the last 90 days",
+    "text": "Sítě, ze kterých byla vaše organizace používána za posledních 90 dní"
+  },
+  "cmd.sub-accounts.opt.limit": {
+    "en": "create, set: monthly spending limit in US dollars, or none",
+    "text": "create, set: měsíční limit útraty v amerických dolarech, nebo none"
+  },
+  "cmd.sub-accounts.opt.name": {
+    "en": "set: new name",
+    "text": "set: nový název"
+  },
+  "cmd.credit-transfers.opt.note": {
+    "en": "to, from: note on both statements (up to 200 characters)",
+    "text": "to, from: poznámka na obou výpisech (až 200 znaků)"
+  },
+  "cmd.sub-accounts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.credit-transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.credit-transfers.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Váš vlastní Idempotency-Key (opakování s ním se nikdy neprovede dvakrát)"
+  },
+  "cmd.webhooks.opt.format": {
+    "en": "json (signed envelope, default), slack, discord or teams (a short message posted to that app's incoming-webhook URL, no signature)",
+    "text": "json (podepsaná obálka, výchozí), slack, discord nebo teams (krátká zpráva odeslaná na URL příchozího webhooku dané aplikace, bez podpisu)"
+  },
+  "cmd.promo.summary": {
+    "en": "Redeem a promo code (promotional credit, never refundable)",
+    "text": "Uplatnit promo kód (propagační kredit, nikdy nevratný)"
+  },
+  "cmd.run.summary": {
+    "en": "Run an open model by name: we pick the template, the GPU and the disk, show the price, then start it",
+    "text": "Spusťte otevřený model podle názvu: vybereme šablonu, GPU a disk, ukážeme cenu a pak ho spustíme"
+  },
+  "cmd.run.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "Nejvyšší cena za hodinu běhu v USD včetně disku (například 0.50)"
+  },
+  "cmd.run.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Jak dlouho ho potřebujete: cena předem a automatické zastavení (výchozí 2, od 0.25 do 720)"
+  },
+  "cmd.run.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Nenastavovat automatické zastavení (běží, dokud ho nezastavíte)"
+  },
+  "cmd.run.opt.label": {
+    "en": "Server label",
+    "text": "Popisek serveru"
+  },
+  "cmd.run.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Nečekat, až server poběží"
+  },
+  "cmd.run.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Sekundy čekání na server (výchozí 900)"
+  },
+  "cmd.run.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Neptat se na potvrzení"
+  },
+  "cmd.endpoints.opt.session": {
+    "en": "invoke: sticky session; calls with the same ID reach the same worker (X-Session-Id)",
+    "text": "invoke: pevná relace; volání se stejným ID dorazí ke stejnému workeru (X-Session-Id)"
+  },
+  "cmd.deploy.opt.self-stop": {
+    "en": "Give the server a key (GPU_SERVER_KEY) that can only stop or destroy this server, so a script can end it when done",
+    "text": "Dá serveru klíč (GPU_SERVER_KEY), který umí jen zastavit nebo zrušit tento server, aby ho skript mohl po dokončení ukončit"
+  },
+  "cmd.endpoints.opt.keep-env": {
+    "en": "update: keep this stored variable as it is, repeatable (its value is never shown again); variables not kept and not in --env are removed",
+    "text": "update: ponechá tuto uloženou proměnnou beze změny, lze opakovat (její hodnota se už nikdy nezobrazí); proměnné, které nejsou ponechány ani v --env, se odstraní"
+  },
+  "cmd.endpoints.opt.keep-other-env": {
+    "en": "update: keep every stored variable not named in --env/--env-file, so you change one value without sending the others",
+    "text": "update: ponechá všechny uložené proměnné, které nejsou uvedeny v --env/--env-file, takže změníte jednu hodnotu bez posílání ostatních"
+  },
+  "cmd.api-keys.opt.name": {
+    "en": "update: the new name",
+    "text": "update: nový název"
+  },
+  "cmd.api-keys.opt.any-ip": {
+    "en": "update: remove the IP allowlist",
+    "text": "update: odebrat seznam povolených IP adres"
+  },
+  "cmd.api-keys.opt.grace": {
+    "en": "rotate: how long the old secret keeps working: 0 (default, revoked at once), 30m, 1h ... up to 24h",
+    "text": "rotate: jak dlouho starý tajný klíč ještě funguje: 0 (výchozí, zrušen ihned), 30m, 1h ... až 24h"
+  },
+  "cmd.api-keys.opt.monthly-limit": {
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
+    "text": "create, limit: měsíční limit útraty v USD za servery a endpointy spuštěné klíčem (none ho odebere). Po dosažení limitu jsou nová spuštění klíčem odmítnuta; běžící servery se nezastaví"
+  },
+  "cmd.endpoints.opt.model": {
+    "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",
+    "text": "create: ID modelu (ID z Hubu, adresa nebo slug stránky modelu) místo --plan/--template/--disk; server je vybere"
+  },
+  "cmd.endpoints.opt.hf-token-secret": {
+    "en": "create --model: name of a stored secret holding a Hub access token, for a gated model",
+    "text": "create --model: název uloženého tajemství s přístupovým tokenem k Hubu, pro model s omezeným přístupem"
+  },
+  "cmd.endpoints.opt.dry-run": {
+    "en": "create --model: show the GPU, disk and hourly price that would be chosen, without creating anything",
+    "text": "create --model: ukáže GPU, disk a hodinovou cenu, které by se zvolily, aniž by cokoli vytvořil"
+  },
+  "cmd.schedule.summary": {
+    "en": "Schedule one action for a set time: start, stop or delete a server, or launch a saved request again",
+    "text": "Naplánujte jednu akci na určený čas: spusťte, zastavte nebo smažte server, nebo znovu spusťte uložený požadavek"
+  },
+  "cmd.scoped-secrets.summary": {
+    "en": "List, set or delete secrets that only one template or endpoint can use (values are write-only)",
+    "text": "Vypsat, nastavit nebo smazat tajné hodnoty, které může použít jen jedna šablona nebo endpoint (hodnoty jsou jen pro zápis)"
+  },
+  "cmd.schedule.opt.at": {
+    "en": "When: an ISO 8601 time with a zone, or +30m, +3h, +2d from now",
+    "text": "Kdy: čas ve formátu ISO 8601 s pásmem, nebo +30m, +3h, +2d od teď"
+  },
+  "cmd.schedule.opt.tz": {
+    "en": "Time zone the console shows the time in (default: this computer's)",
+    "text": "Časové pásmo, ve kterém konzole ukazuje čas (výchozí: pásmo tohoto počítače)"
+  },
+  "cmd.schedule.opt.label": {
+    "en": "launch: name of the new server",
+    "text": "launch: název nového serveru"
+  },
+  "cmd.schedule.opt.server": {
+    "en": "ls: only this server",
+    "text": "ls: jen tento server"
+  },
+  "cmd.schedule.opt.status": {
+    "en": "ls: only this status",
+    "text": "ls: jen tento stav"
+  },
+  "cmd.scoped-secrets.opt.template": {
+    "en": "Only launches of this template can use it",
+    "text": "Mohou ji použít jen spuštění této šablony"
+  },
+  "cmd.scoped-secrets.opt.endpoint": {
+    "en": "Only workers of this endpoint can use it",
+    "text": "Mohou ji použít jen workery tohoto endpointu"
+  },
+  "cmd.schedule.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.scoped-secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.schedule.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Váš vlastní Idempotency-Key (opakování s ním se nikdy neprovede dvakrát)"
+  },
+  "cmd.alerts.summary": {
+    "en": "Notify-only alerts: GPU idle, disk or GPU memory full, server stopped, spend today",
+    "text": "Upozornění jen s oznámením: nečinné GPU, plný disk nebo paměť GPU, zastavený server, dnešní útrata"
+  },
+  "cmd.alerts.opt.server": {
+    "en": "One server (default: every server of the organization)",
+    "text": "Jeden server (výchozí: všechny servery organizace)"
+  },
+  "cmd.alerts.opt.percent": {
+    "en": "gpu_idle: under this (1-50); disk_full, gpu_memory: at or above (50-99)",
+    "text": "gpu_idle: pod touto hodnotou (1-50); disk_full, gpu_memory: na ní nebo nad ní (50-99)"
+  },
+  "cmd.alerts.opt.minutes": {
+    "en": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 or 1440",
+    "text": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 nebo 1440"
+  },
+  "cmd.alerts.opt.amount": {
+    "en": "spend_today: US dollars",
+    "text": "spend_today: americké dolary"
+  },
+  "cmd.alerts.opt.enabled": {
+    "en": "on or off",
+    "text": "on nebo off"
+  },
+  "cmd.alerts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.plan.summary": {
+    "en": "Show what `apidly apply` would create, change or leave for an apidly.yaml file, and the price; changes nothing",
+    "text": "Ukázat, co by `apidly apply` pro soubor apidly.yaml vytvořil, změnil nebo nechal, a cenu; nic nemění"
+  },
+  "cmd.apply.summary": {
+    "en": "Create and change what an apidly.yaml file describes, after showing the plan and asking",
+    "text": "Vytvořit a změnit to, co popisuje soubor apidly.yaml, po zobrazení plánu a dotazu"
+  },
+  "cmd.plan.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "Soubor (výchozí apidly.yaml v této složce; - pro stdin)"
+  },
+  "cmd.apply.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "Soubor (výchozí apidly.yaml v této složce; - pro stdin)"
+  },
+  "cmd.plan.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Odmítnout, když by nově vytvořené stálo víc než tolik amerických dolarů za hodinu"
+  },
+  "cmd.apply.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Odmítnout, když by nově vytvořené stálo víc než tolik amerických dolarů za hodinu"
+  },
+  "cmd.plan.opt.prune": {
+    "en": "Show the servers of this stack that are no longer in the file as deleted",
+    "text": "Ukázat jako smazané servery tohoto stacku, které už v souboru nejsou"
+  },
+  "cmd.plan.opt.detailed-exitcode": {
+    "en": "Exit with code 3 when apply would change something, 0 when it has nothing to do (1 is a failure, 2 a typing mistake)",
+    "text": "Skončit s kódem 3, když by apply něco změnil, a s 0, když nemá co dělat (1 je selhání, 2 překlep)"
+  },
+  "cmd.apply.opt.prune": {
+    "en": "Also destroy the servers that carry this stack's tag but are no longer in the file",
+    "text": "Zničit také servery, které nesou štítek tohoto stacku, ale už nejsou v souboru"
+  },
+  "cmd.apply.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.export.opt.stack": {
+    "en": "stack: the stack name to write (default main); servers of other stacks are left out",
+    "text": "stack: název stacku, který se zapíše (výchozí main); servery jiných stacků se vynechají"
+  },
+  "cmd.volumes.opt.url": {
+    "en": "import: a public https:// address to download",
+    "text": "import: veřejná adresa https:// ke stažení"
+  },
+  "cmd.volumes.opt.file-name": {
+    "en": "import --url: file name in the volume",
+    "text": "import --url: název souboru ve svazku"
+  },
+  "cmd.volumes.opt.sha256": {
+    "en": "import --url: expected SHA-256 of the file",
+    "text": "import --url: očekávaný SHA-256 souboru"
+  },
+  "cmd.volumes.opt.hf": {
+    "en": "import: a Hugging Face repository id (owner/name)",
+    "text": "import: id repozitáře Hugging Face (vlastník/název)"
+  },
+  "cmd.volumes.opt.dataset": {
+    "en": "import --hf: the repository is a dataset",
+    "text": "import --hf: repozitář je datová sada"
+  },
+  "cmd.volumes.opt.revision": {
+    "en": "import --hf: branch, tag or commit (default main)",
+    "text": "import --hf: větev, tag nebo commit (výchozí main)"
+  },
+  "cmd.volumes.opt.bucket": {
+    "en": "import: id of the connection to your bucket",
+    "text": "import: id připojení k vašemu bucketu"
+  },
+  "cmd.volumes.opt.path": {
+    "en": "import --bucket: folder inside the bucket",
+    "text": "import --bucket: složka v bucketu"
+  },
+  "cmd.volumes.opt.folder": {
+    "en": "import: folder inside the volume (default its root)",
+    "text": "import: složka ve svazku (výchozí kořen)"
+  },
+  "cmd.volumes.opt.expected-gb": {
+    "en": "import: expected size in GB, for the estimate",
+    "text": "import: očekávaná velikost v GB pro odhad"
+  },
+  "cmd.volumes.opt.max-minutes": {
+    "en": "import: the import machine is destroyed after this many minutes (10 to 360, default 60)",
+    "text": "import: importní stroj se odstraní po tolika minutách (10 až 360, výchozí 60)"
+  },
+  "cmd.volumes.opt.token-secret": {
+    "en": "import --hf: name of a secret holding an access token (gated or private repositories)",
+    "text": "import --hf: název tajemství s přístupovým tokenem (chráněné nebo soukromé repozitáře)"
+  },
+  "cmd.credit-transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Vrátí nejvýše N položek (výchozí 50)"
+  },
+  "cmd.credit-transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Pokračuje od nextCursor"
+  },
+  "cmd.deploy.opt.dry-run": {
+    "en": "Check the request and show its price per hour (and anything that would refuse it, such as a low balance); creates nothing",
+    "text": "Zkontroluje požadavek a ukáže jeho cenu za hodinu (a vše, co by ho odmítlo, například nízký zůstatek); nic nevytvoří"
+  },
+  "cmd.ssh-config.summary": {
+    "en": "Print SSH config entries for your running servers, or keep them in ~/.ssh/config (then `ssh ID` just works)",
+    "text": "Vypíše položky konfigurace SSH pro běžící servery, nebo je uloží do ~/.ssh/config (pak stačí `ssh ID`)"
+  },
+  "cmd.ssh-config.opt.identity": {
+    "en": "Private key file to add as IdentityFile",
+    "text": "Soubor soukromého klíče přidaný jako IdentityFile"
+  },
+  "cmd.ssh-config.opt.write": {
+    "en": "Keep the entries in a marked block of the SSH config file; a later run replaces only that block",
+    "text": "Uloží položky do označeného bloku konfiguračního souboru SSH; další spuštění nahradí jen tento blok"
+  },
+  "cmd.ssh-config.opt.file": {
+    "en": "--write: config file to update (default ~/.ssh/config)",
+    "text": "--write: konfigurační soubor k úpravě (výchozí ~/.ssh/config)"
+  },
+  "cmd.servers.opt.watch": {
+    "en": "List: redraw the list every 5 seconds until Ctrl-C",
+    "text": "Seznam: překreslí seznam každých 5 sekund až do Ctrl-C"
+  },
+  "cmd.templates.opt.search": {
+    "en": "List: only templates whose name, slug, summary, image or category contains this text",
+    "text": "Seznam: jen šablony, jejichž název, slug, shrnutí, image nebo kategorie obsahuje tento text"
+  },
+  "cmd.templates.opt.category": {
+    "en": "List: only this category (base, llm, image, notebook, training or custom)",
+    "text": "Seznam: jen tato kategorie (base, llm, image, notebook, training nebo custom)"
+  },
+  "cmd.templates.opt.own": {
+    "en": "List: only your organization's own templates",
+    "text": "Seznam: jen vlastní šablony vaší organizace"
+  },
+  "cmd.templates.opt.builtin": {
+    "en": "List: only the public catalogue",
+    "text": "Seznam: jen veřejný katalog"
+  },
+  "cmd.templates.opt.vram": {
+    "en": "List: only templates that run on a GPU with this much memory (GB)",
+    "text": "Seznam: jen šablony, které běží na GPU s touto pamětí (GB)"
+  },
+  "cmd.usage.opt.server": {
+    "en": "Only this server's compute and disk charges (with --by instance or day)",
+    "text": "Jen poplatky za výpočet a disk tohoto serveru (s --by instance nebo day)"
+  },
+  "cmd.balance.opt.below": {
+    "en": "Exit with code 3 when the balance is below this many US dollars (scripts, cron); with --watch, stop at the first reading below it",
+    "text": "Skončit s kódem 3, když je zůstatek nižší než tolik amerických dolarů (skripty, cron); s --watch zastavit při prvním nižším odečtu"
+  },
+  "cmd.balance.opt.watch": {
+    "en": "Read the balance again every 60 seconds (or --interval) until Ctrl-C",
+    "text": "Číst zůstatek znovu každých 60 sekund (nebo --interval) až do Ctrl-C"
+  },
+  "cmd.balance.opt.interval": {
+    "en": "--watch: seconds between readings, 10 to 3600",
+    "text": "--watch: sekundy mezi odečty, 10 až 3600"
+  },
+  "cmd.billing.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.avoided-machines.summary": {
+    "en": "Never place your servers on a machine again: mark one by its server, list, remove",
+    "text": "Už nikdy neumisťovat vaše servery na daný stroj: označte ho podle jeho serveru, vypište, odeberte"
+  },
+  "cmd.avoided-machines.opt.reason": {
+    "en": "Why you avoid it, for your own list (up to 200 characters)",
+    "text": "Proč se mu vyhýbáte, pro váš vlastní seznam (až 200 znaků)"
+  },
+  "cmd.ssh-keys.opt.site": {
+    "en": "Where `import` reads the public keys: github (default) or gitlab",
+    "text": "Odkud `import` čte veřejné klíče: github (výchozí) nebo gitlab"
+  },
+  "cmd.avoided-machines.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.endpoints.opt.keep-request": {
+    "en": "submit: keep the request after the job ends, so retry-job can send it again",
+    "text": "submit: ponechat požadavek po skončení úlohy, aby ho retry-job mohl poslat znovu"
+  },
+  "cmd.endpoints.opt.wait": {
+    "en": "job: wait until the job has ended (each call waits up to 60 seconds on the server)",
+    "text": "job: počkat, až úloha skončí (každé volání čeká na serveru až 60 sekund)"
+  },
+  "cmd.endpoints.opt.wait-timeout": {
+    "en": "job --wait: give up after this many seconds, 1 to 86400 (default 600)",
+    "text": "job --wait: vzdát to po tolika sekundách, 1 až 86400 (výchozí 600)"
+  },
+  "cmd.endpoints.opt.older-than": {
+    "en": "purge: only jobs that have waited at least this many seconds, 0 to 3600",
+    "text": "purge: jen úlohy, které čekají aspoň tolik sekund, 0 až 3600"
+  },
+  "cmd.endpoints.opt.idempotency-key": {
+    "en": "retry-job: repeat with the same key to get the same new job instead of a second one",
+    "text": "retry-job: zopakujte se stejným klíčem a dostanete stejnou novou úlohu místo druhé"
+  },
+  "cmd.servers.opt.file": {
+    "en": "export: write the launch file to FILE (default: print it; - also prints)",
+    "text": "export: zapsat spouštěcí soubor do FILE (výchozí: vypsat; - také vypíše)"
+  },
+  "cmd.deploy.opt.file": {
+    "en": "Launch file (a `POST /servers` body, such as the one `apidly servers export ID` writes; - for stdin); options given as well win",
+    "text": "Spouštěcí soubor (tělo `POST /servers`, například ten, který zapíše `apidly servers export ID`; - pro stdin); zadané volby mají přednost"
+  },
+  "cmd.gateway.opt.clear": {
+    "en": "With allow: remove the IP allowlist (anyone may reach the address again)",
+    "text": "S allow: odebrat seznam povolených IP (adresu může znovu otevřít kdokoli)"
+  },
+  "cmd.team.opt.clear": {
+    "en": "limit: remove the member's spending limit",
+    "text": "limit: odebrat limit útraty člena"
+  },
+  "cmd.endpoints.opt.window": {
+    "en": "metrics: time window, 1h, 24h or 7d (default 24h; same as --range)",
+    "text": "metrics: časové okno, 1h, 24h nebo 7d (výchozí 24h; totéž co --range)"
+  },
+  "cmd.endpoints.opt.worker": {
+    "en": "logs: only this worker (its server id)",
+    "text": "logs: jen tento worker (ID jeho serveru)"
+  },
+  "cmd.endpoints.opt.monthly-cap": {
+    "en": "Hard monthly spending cap in USD (the endpoint pauses itself at it), or none",
+    "text": "Pevný měsíční limit výdajů v USD (endpoint se při něm sám pozastaví), nebo none"
+  },
+  "cmd.update.summary": {
+    "en": "Check for a newer CLI and install it (checksum verified)",
+    "text": "Zjistí, zda je k dispozici novější CLI, a nainstaluje ji (s kontrolou kontrolního součtu)"
+  },
+  "cmd.config.opt.yes": {
+    "en": "Do not ask before removing a profile",
+    "text": "Neptat se před odebráním profilu"
+  },
+  "cmd.update.opt.check": {
+    "en": "Only say whether a newer version is out (exit 3 if so)",
+    "text": "Jen řekne, zda vyšla novější verze (pokud ano, ukončí se kódem 3)"
+  },
+  "cmd.update.opt.print": {
+    "en": "Print the download and install commands, run nothing",
+    "text": "Vypíše příkazy ke stažení a instalaci, nic nespustí"
+  },
+  "cmd.update.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.servers.opt.for": {
+    "en": "wait: the state to wait for, running (default), stopped or destroyed",
+    "text": "wait: stav, na který se čeká: running (výchozí), stopped nebo destroyed"
+  },
+  "cmd.servers.opt.timeout": {
+    "en": "wait: give up after this many seconds (default 600)",
+    "text": "wait: vzdát čekání po tolika sekundách (výchozí 600)"
+  },
+  "cmd.plans.opt.query": {
+    "en": "All filters as one line, for example 'vram>=24 gpus>=2 price<1.5' (keys: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)",
+    "text": "Všechny filtry na jednom řádku, například 'vram>=24 gpus>=2 price<1.5' (klíče: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)"
+  },
+  "cmd.endpoints.opt.resume-at-new-month": {
+    "en": "on: an endpoint paused by its monthly cap resumes by itself when a new month starts below the cap; off (default): it stays paused",
+    "text": "on: endpoint pozastavený měsíčním limitem se sám obnoví, když nový měsíc začne pod limitem; off (výchozí): zůstane pozastavený"
+  },
+  "cmd.endpoints.opt.release-stopped-at-cap": {
+    "en": "on: a stopped endpoint releases its stopped workers at the monthly cap, so their disks stop billing; off (default): they are kept",
+    "text": "on: zastavený endpoint při měsíčním limitu uvolní své zastavené workery, takže se jejich disky přestanou účtovat; off (výchozí): zůstanou zachovány"
+  },
+  "cmd.variable-sets.summary": {
+    "en": "Save named sets of environment variables (secret values included) and attach them to a launch (values are write-only)",
+    "text": "Uložte pojmenované sady proměnných prostředí (včetně tajných hodnot) a připojte je ke spuštění (hodnoty jsou jen pro zápis)"
+  },
+  "cmd.__complete.summary": {
+    "en": "Words for shell completion (used by the completion scripts)",
+    "text": "Slova pro doplňování v shellu (používají je doplňovací skripty)"
+  },
+  "cmd.deploy.opt.var-set": {
+    "en": "Attach a saved variable set (id or name, `apidly variable-sets`), repeatable up to 5; a later one wins, --env wins over all",
+    "text": "Připojit uloženou sadu proměnných (id nebo název, `apidly variable-sets`), opakovatelné až 5krát; pozdější vyhrává, --env vyhrává nad všemi"
+  },
+  "cmd.logs.opt.since": {
+    "en": "Only lines timed at or after TIME: 2026-11-24T10:00:00Z or 15m, 2h, 1d back (applies to lines that start with a date-time and its zone)",
+    "text": "Jen řádky s časem od TIME: 2026-11-24T10:00:00Z nebo 15m, 2h, 1d zpět (platí pro řádky, které začínají datem, časem a pásmem)"
+  },
+  "cmd.logs.opt.until": {
+    "en": "Only lines timed before TIME (same forms as --since)",
+    "text": "Jen řádky s časem před TIME (stejné tvary jako --since)"
+  },
+  "cmd.volumes.opt.dest": {
+    "en": "upload: folder inside the volume (default its root)",
+    "text": "upload: složka ve svazku (výchozí je jeho kořen)"
+  },
+  "cmd.volumes.opt.template": {
+    "en": "upload: template of the short-lived server (default ubuntu-cuda)",
+    "text": "upload: šablona krátkodobého serveru (výchozí ubuntu-cuda)"
+  },
+  "cmd.volumes.opt.ssh-key": {
+    "en": "upload: SSH key id for the short-lived server (default: the organization's default keys, or your only key)",
+    "text": "upload: id klíče SSH pro krátkodobý server (výchozí jsou výchozí klíče organizace, nebo váš jediný klíč)"
+  },
+  "cmd.volumes.opt.identity": {
+    "en": "upload: private key file passed to scp -i",
+    "text": "upload: soubor soukromého klíče předaný scp -i"
+  },
+  "cmd.volumes.opt.recursive": {
+    "en": "upload: copy a directory",
+    "text": "upload: zkopírovat složku"
+  },
+  "cmd.volumes.opt.timeout": {
+    "en": "upload: seconds to wait for the short-lived server to start (default 600)",
+    "text": "upload: kolik sekund čekat na spuštění krátkodobého serveru (výchozí 600)"
+  },
+  "cmd.variable-sets.opt.env-file": {
+    "en": "create, update: file of KEY=VALUE lines (- reads stdin); values are never taken from arguments",
+    "text": "create, update: soubor řádků KEY=VALUE (- čte stdin); hodnoty se nikdy neberou z argumentů"
+  },
+  "cmd.variable-sets.opt.unset": {
+    "en": "update: remove this variable from the set",
+    "text": "update: odebrat tuto proměnnou ze sady"
+  },
+  "cmd.variable-sets.opt.name": {
+    "en": "update: rename the set",
+    "text": "update: přejmenovat sadu"
+  },
+  "cmd.variable-sets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Neptat se"
+  },
+  "cmd.plans.opt.max-vram": {
+    "en": "Maximum VRAM of each GPU in GB (filtered by the API)",
+    "text": "Maximální VRAM každé GPU v GB (filtruje API)"
+  },
+  "cmd.plans.opt.min-gpus": {
+    "en": "At least N GPUs per server (filtered by the API)",
+    "text": "Alespoň N GPU na server (filtruje API)"
+  },
+  "cmd.plans.opt.max-gpus": {
+    "en": "At most N GPUs per server (filtered by the API)",
+    "text": "Nejvýše N GPU na server (filtruje API)"
+  },
+  "cmd.servers.opt.budget": {
+    "en": "benchmark: seconds the tests may take, 60 to 900 (default 240)",
+    "text": "benchmark: kolik sekund mohou testy trvat, 60 až 900 (výchozí 240)"
+  },
+  "cmd.servers.opt.identity": {
+    "en": "benchmark: private key file passed to ssh -i",
+    "text": "benchmark: soubor soukromého klíče předaný ssh -i"
+  },
+  "cmd.servers.opt.no-save": {
+    "en": "benchmark: print the result without recording it",
+    "text": "benchmark: vypsat výsledek bez uložení"
+  },
+  "cmd.servers.opt.print": {
+    "en": "benchmark: print the ssh command instead of running it",
+    "text": "benchmark: vypsat příkaz ssh místo jeho spuštění"
+  },
+  "cmd.servers.opt.preview": {
+    "en": "bulk --tag: list the servers the tags select and change nothing",
+    "text": "bulk --tag: vypsat servery vybrané štítky a nic neměnit"
+  },
+  "cmd.deployments.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Znovu zadaná hodnota proměnné, jejíž uložená hodnota byla smazána (secret_values_cleared), KEY=VALUE, lze opakovat"
+  },
+  "cmd.deployments.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Načíst tyto řádky KEY=VALUE ze souboru FILE (- pro stdin); --env má přednost"
+  },
+  "cmd.clone.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Znovu zadaná hodnota proměnné, jejíž uložená hodnota byla smazána (secret_values_cleared), KEY=VALUE, lze opakovat"
+  },
+  "cmd.clone.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Načíst tyto řádky KEY=VALUE ze souboru FILE (- pro stdin); --env má přednost"
+  }
+}

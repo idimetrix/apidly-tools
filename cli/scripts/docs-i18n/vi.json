@@ -1,0 +1,2622 @@
+{
+  "page.title": {
+    "en": "Command-line tool",
+    "text": "Công cụ dòng lệnh"
+  },
+  "page.description": {
+    "en": "Install the apidly command, sign in with an API key and manage servers, endpoints, storage, keys, billing and teams from your terminal or scripts.",
+    "text": "Cài đặt lệnh apidly, đăng nhập bằng khóa API và quản lý máy chủ, endpoint, lưu trữ, khóa, thanh toán và nhóm từ terminal hoặc từ các tập lệnh của bạn."
+  },
+  "p.intro": {
+    "en": "The `apidly` command does from a terminal what the console does: list prices, deploy servers, open SSH sessions, read logs, run serverless endpoints, manage storage, keys, budget and billing. It uses the [public API](/docs/api-reference) and an [API key](/docs/api-keys), and covers every operation in the API. It needs Node 18 or newer and has no other dependencies.",
+    "text": "Lệnh `apidly` làm trong terminal những gì bảng điều khiển làm: liệt kê giá, triển khai máy chủ, mở phiên SSH, đọc nhật ký, chạy endpoint serverless, và quản lý lưu trữ, khóa, ngân sách và thanh toán. Lệnh này dùng [API công khai](/docs/api-reference) và một [khóa API](/docs/api-keys) và bao phủ mọi thao tác của API. Cần Node 18 trở lên và không có phụ thuộc nào khác."
+  },
+  "h.install": {
+    "en": "Install and sign in",
+    "text": "Cài đặt và đăng nhập"
+  },
+  "p.install.download": {
+    "en": "The CLI is not on the npm registry yet. Download it from this site, check it against the checksum list and install the file. You need Node 18 or newer.",
+    "text": "CLI chưa có trong sổ đăng ký npm. Hãy tải về từ trang web này, xác minh bằng danh sách checksum rồi cài tệp. Bạn cần Node 18 trở lên."
+  },
+  "p.install.checksum": {
+    "en": "The checksum catches a damaged or truncated download. The file and the list come from the same site, so it is not a defence against that site itself being compromised. `https://apidly.com/downloads/latest.json` lists the current version and the hash of every file; to update, repeat the commands with the new file name.",
+    "text": "Checksum phát hiện bản tải xuống bị hỏng hoặc bị cắt cụt. Tệp và danh sách đến từ cùng một trang web, nên nó không bảo vệ khỏi việc chính trang web bị xâm phạm. `https://apidly.com/downloads/latest.json` liệt kê phiên bản hiện tại và mã băm của từng tệp; để cập nhật, hãy lặp lại các lệnh với tên tệp mới."
+  },
+  "p.install.npm": {
+    "en": "npm 11 and older can also install straight from the address that always points at the newest release; npm 12 refuses remote addresses unless you add `--allow-remote=root`:",
+    "text": "npm 11 trở xuống cũng có thể cài trực tiếp từ một địa chỉ luôn trỏ tới bản phát hành mới nhất; npm 12 từ chối địa chỉ từ xa trừ khi bạn thêm `--allow-remote=root`:"
+  },
+  "p.install.planned": {
+    "en": "Packages on the npm registry (`@apidly/cli`) and on PyPI are planned; this page will change when they exist.",
+    "text": "Các gói trên sổ đăng ký npm (`@apidly/cli`) và trên PyPI đang được lên kế hoạch; trang này sẽ thay đổi khi chúng có mặt."
+  },
+  "p.install.init": {
+    "en": "`apidly init` is the guided first run. It says where to create a key in the console (API keys), asks for it (the text is hidden), checks it, and saves it in `~/.config/apidly/config.json`, readable only by you. If you have no SSH key registered yet it offers to upload `~/.ssh/id_ed25519.pub` (or the file you name with `--ssh-key-file`), then shows your balance and the cheapest server in stock. When stdin is not a terminal it asks nothing: pass `--key KEY` (or set `APIDLY_API_KEY`) and `--upload-ssh-key` if you want the key uploaded; without a key it stops with exit code 1. `apidly login` only saves a key. For CI, set the `APIDLY_API_KEY` environment variable instead. `apidly logout` removes the saved key.",
+    "text": "`apidly init` là lần chạy đầu có hướng dẫn. Lệnh cho biết nơi tạo khóa trong bảng điều khiển (Khóa API), hỏi khóa (văn bản được ẩn), kiểm tra và lưu vào `~/.config/apidly/config.json`, chỉ bạn đọc được. Nếu bạn chưa đăng ký khóa SSH nào, lệnh đề nghị tải lên `~/.ssh/id_ed25519.pub` (hoặc tệp bạn chỉ định bằng `--ssh-key-file`), rồi hiển thị số dư và máy chủ rẻ nhất còn hàng. Khi stdin không phải terminal, lệnh không hỏi gì: truyền `--key KEY` (hoặc đặt `APIDLY_API_KEY`) và `--upload-ssh-key` nếu muốn tải khóa lên; không có khóa thì lệnh dừng với mã thoát 1. `apidly login` chỉ lưu khóa. Với CI, hãy đặt biến môi trường `APIDLY_API_KEY` thay vào đó. `apidly logout` xóa khóa đã lưu."
+  },
+  "p.install.scopes": {
+    "en": "What a command may do depends on the scope of the key: `read` lists and shows, `servers` also starts, stops and deploys, `full` does everything its creator may do. See [API keys](/docs/api-keys).",
+    "text": "Một lệnh được phép làm gì phụ thuộc vào phạm vi của khóa: `read` liệt kê và hiển thị, `servers` còn khởi động, dừng và triển khai, `full` làm mọi việc mà người tạo ra nó có thể làm. Xem [Khóa API](/docs/api-keys)."
+  },
+  "p.install.doctor": {
+    "en": "Something not working? Run `apidly doctor`. It checks the version, your saved key, the connection to the API, your balance and your SSH keys, and says how to fix what is wrong. `apidly doctor --offline` skips the checks that need the network.",
+    "text": "Có gì đó không chạy? Hãy chạy `apidly doctor`. Lệnh này kiểm tra phiên bản, khóa đã lưu, kết nối tới API, số dư và khóa SSH của bạn, rồi cho biết cách sửa chỗ sai. `apidly doctor --offline` bỏ qua các bước kiểm tra cần mạng."
+  },
+  "h.up": {
+    "en": "From a goal to a running server",
+    "text": "Từ mục tiêu đến máy chủ đang chạy"
+  },
+  "p.up.goal": {
+    "en": "`apidly up GOAL` chooses the app and the server the same way Quick start in the console does: the goals are `chat`, `images`, `notebook`, `train` and `api` (also `transcribe` and `server`). It prints the server, the price per hour while it runs, the cost for the hours you asked for (`--hours`, default 2) and what the disk costs while the server is stopped, and asks before it starts anything (`--yes` skips the question). `--budget` is the most you want to pay per running hour, disk included; when nothing fits within it, the cheapest server that fits is shown and marked as over the budget.",
+    "text": "`apidly up GOAL` chọn ứng dụng và máy chủ giống như Khởi động nhanh trong bảng điều khiển: các mục tiêu là `chat`, `images`, `notebook`, `train` và `api` (cùng `transcribe` và `server`). Lệnh hiển thị máy chủ, giá theo giờ khi chạy, chi phí cho số giờ bạn yêu cầu (`--hours`, mặc định 2) và giá ổ đĩa khi máy chủ dừng, rồi hỏi trước khi khởi động bất cứ thứ gì (`--yes` bỏ qua câu hỏi). `--budget` là mức tối đa bạn muốn trả cho mỗi giờ chạy, đã gồm ổ đĩa; nếu không có gì vừa, máy chủ phù hợp rẻ nhất sẽ được hiển thị và đánh dấu vượt ngân sách."
+  },
+  "p.up.autostop": {
+    "en": "The server gets an automatic stop after `--hours` of running (`--no-auto-stop` leaves it off; the disk is kept when it stops). The command then waits with one progress line and prints the address to open and the sign-in. Ctrl-C ends the waiting only: the server keeps starting, and the command prints how to stop it. `--detach` does not wait at all.",
+    "text": "Máy chủ được đặt dừng tự động sau `--hours` chạy (`--no-auto-stop` tắt việc này; ổ đĩa được giữ khi dừng). Sau đó lệnh chờ với một dòng tiến độ và in địa chỉ để mở cùng thông tin đăng nhập. Ctrl-C chỉ kết thúc việc chờ: máy chủ vẫn tiếp tục khởi động, và lệnh cho biết cách dừng nó. `--detach` không chờ chút nào."
+  },
+  "p.up.status": {
+    "en": "`apidly status` is one screen: balance and how long it lasts, every server with its cost so far and when it stops by itself, and what needs you: a low balance, a running server without an automatic stop, a launch that failed with \"Try instead\" commands for servers that are in stock.",
+    "text": "`apidly status` là một màn hình: số dư và còn dùng được bao lâu, từng máy chủ với chi phí đến giờ và lúc nó tự dừng, và những gì cần bạn xử lý: số dư thấp, máy chủ đang chạy mà không có dừng tự động, lần khởi chạy thất bại kèm lệnh \"Try instead\" cho các máy chủ còn hàng."
+  },
+  "p.up.all": {
+    "en": "`apidly stop --all` and `apidly destroy --all` list the servers they would touch and what keeps costing money (a stopped server still pays for its disk) before they ask. `--older-than 2h` keeps only servers created at least that long ago.",
+    "text": "`apidly stop --all` và `apidly destroy --all` liệt kê các máy chủ sẽ bị ảnh hưởng và những gì vẫn tốn tiền (máy chủ đã dừng vẫn trả tiền ổ đĩa) trước khi hỏi. `--older-than 2h` chỉ giữ các máy chủ được tạo cách đây ít nhất ngần ấy thời gian."
+  },
+  "h.deploy": {
+    "en": "Deploy a server",
+    "text": "Triển khai máy chủ"
+  },
+  "p.deploy.confirm": {
+    "en": "Before it sends anything, `deploy` shows the hourly price and the storage price and asks you to confirm. Add `--yes` to skip the question in scripts. If your organization [requires approval](/docs/why-was-my-request-reviewed) for new servers, the command says the request is waiting; nothing is charged until an owner or admin approves it.",
+    "text": "Trước khi gửi bất cứ điều gì, `deploy` hiển thị giá theo giờ và giá lưu trữ rồi yêu cầu xác nhận. Thêm `--yes` để bỏ qua câu hỏi trong tập lệnh. Nếu tổ chức của bạn [yêu cầu phê duyệt](/docs/why-was-my-request-reviewed) cho máy chủ mới, lệnh sẽ cho biết yêu cầu đang chờ; không có khoản nào bị tính cho đến khi chủ sở hữu hoặc quản trị viên phê duyệt."
+  },
+  "p.deploy.env": {
+    "en": "`--env-file FILE` reads `KEY=VALUE` lines (comments, `export` and quotes are understood); `--env K=V` overrides single values. Placement flags (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) narrow which machines may be used. `--wait` (also on `start` and `stop`) polls until the server is `running` or `stopped`; it stops with an error if the server fails or if `--timeout` seconds (default 600) pass. Progress goes to stderr, so a script can still read stdout.",
+    "text": "`--env-file FILE` đọc các dòng `KEY=VALUE` (hiểu được chú thích, `export` và dấu ngoặc kép); `--env K=V` ghi đè từng giá trị riêng lẻ. Các cờ vị trí (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) thu hẹp các máy có thể dùng. `--wait` (cũng có ở `start` và `stop`) thăm dò cho đến khi máy chủ là `running` hoặc `stopped`; dừng với lỗi nếu máy chủ thất bại hoặc hết `--timeout` giây (mặc định 600). Tiến trình đi vào stderr, nên tập lệnh vẫn đọc được stdout."
+  },
+  "p.deploy.idempotency": {
+    "en": "`deploy` and `topup` send an `Idempotency-Key` so a retry cannot create a second server or checkout. The command makes one up; pass `--idempotency-key KEY` to reuse your own.",
+    "text": "`deploy` và `topup` gửi một `Idempotency-Key` để việc thử lại không thể tạo máy chủ hoặc khoản thanh toán thứ hai. Lệnh tự tạo một khóa; truyền `--idempotency-key KEY` để dùng lại khóa của bạn."
+  },
+  "p.deploy.filters": {
+    "en": "The plan catalogue is filtered in two places. The API applies `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` and `--availability`, and orders by `recommended`, `price`, `perf`, `perf-per-dollar` or `vram`. `plans` applies `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` and the remaining sort keys (`price-desc`, `ram`, `cpu`, `gpus`, `name`) itself on what comes back.",
+    "text": "Danh mục gói được lọc ở hai nơi. API áp dụng `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` và `--availability` và sắp xếp theo `recommended`, `price`, `perf`, `perf-per-dollar` hoặc `vram`. Bản thân `plans` áp dụng `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` và các khóa sắp xếp còn lại (`price-desc`, `ram`, `cpu`, `gpus`, `name`) cho kết quả nhận về."
+  },
+  "h.bulk": {
+    "en": "Several servers at once",
+    "text": "Nhiều máy chủ cùng lúc"
+  },
+  "p.bulk.ids": {
+    "en": "`start`, `stop`, `restart`, `reboot`, `recreate` and `destroy` take any number of ids. They run in order, a failure does not stop the rest, and the exit code is `1` if any id failed. `apidly servers start|stop|...` is the same command; `servers` also routes `create`, `logs`, `exec`, `ssh`, `scp` and `automation`.",
+    "text": "`start`, `stop`, `restart`, `reboot`, `recreate` và `destroy` nhận bất kỳ số lượng id nào. Chúng chạy lần lượt, một lỗi không dừng các lệnh còn lại, và mã thoát là `1` nếu có id nào thất bại. `apidly servers start|stop|...` là cùng một lệnh; `servers` cũng chuyển tiếp `create`, `logs`, `exec`, `ssh`, `scp` và `automation`."
+  },
+  "p.bulk.reboot": {
+    "en": "`reboot` is `restart`: the API has one restart action.",
+    "text": "`reboot` là `restart`: API chỉ có một hành động khởi động lại."
+  },
+  "h.secrets": {
+    "en": "Secrets are never arguments",
+    "text": "Bí mật không bao giờ là đối số"
+  },
+  "p.secrets.intro": {
+    "en": "Values for secrets and registry tokens are read from a hidden prompt or from stdin, never from an argument, because arguments end up in shell history and the process list:",
+    "text": "Giá trị của bí mật và token sổ đăng ký được đọc từ một dấu nhắc ẩn hoặc từ stdin, không bao giờ từ đối số, vì đối số sẽ nằm trong lịch sử shell và danh sách tiến trình:"
+  },
+  "p.secrets.printed": {
+    "en": "The only secrets the CLI ever prints are the ones the API returns once, when you create them: a new API key (`api-keys create`) and a webhook signing secret (`webhooks add`). Store them then.",
+    "text": "Những bí mật duy nhất mà CLI từng in ra là những gì API trả về một lần khi tạo: một khóa API mới (`api-keys create`) và một bí mật ký webhook (`webhooks add`). Hãy lưu chúng vào lúc đó."
+  },
+  "h.reference": {
+    "en": "Command reference",
+    "text": "Tham chiếu lệnh"
+  },
+  "label.command": {
+    "en": "Command",
+    "text": "Lệnh"
+  },
+  "label.commandDoes": {
+    "en": "What it does",
+    "text": "Chức năng"
+  },
+  "cmd.login.summary": {
+    "en": "Save your API key",
+    "text": "Lưu khóa API của bạn"
+  },
+  "cmd.logout.summary": {
+    "en": "Remove the saved API key",
+    "text": "Xóa khóa API đã lưu"
+  },
+  "cmd.whoami.summary": {
+    "en": "Show the organization, balance and runway",
+    "text": "Hiển thị tổ chức, số dư và thời gian hoạt động còn lại"
+  },
+  "cmd.plans.summary": {
+    "en": "List GPU plans with price and availability, or one plan's price history",
+    "text": "Liệt kê các gói GPU kèm giá và tình trạng sẵn có, hoặc lịch sử giá của một gói"
+  },
+  "cmd.templates.summary": {
+    "en": "List, show, create, update or delete templates",
+    "text": "Liệt kê, hiển thị, tạo, cập nhật hoặc xóa mẫu"
+  },
+  "cmd.ssh-keys.summary": {
+    "en": "List, add, rename or remove SSH keys",
+    "text": "Liệt kê, thêm, đổi tên hoặc xóa khóa SSH"
+  },
+  "cmd.servers.summary": {
+    "en": "List servers, show one, rename it or read its events",
+    "text": "Liệt kê máy chủ, hiển thị một máy, đổi tên hoặc đọc sự kiện của máy"
+  },
+  "cmd.deploy.summary": {
+    "en": "Request a new server",
+    "text": "Yêu cầu một máy chủ mới"
+  },
+  "cmd.start.summary": {
+    "en": "Start stopped servers",
+    "text": "Khởi động các máy chủ đã dừng"
+  },
+  "cmd.stop.summary": {
+    "en": "Stop running servers (the disk is kept and still billed)",
+    "text": "Dừng các máy chủ đang chạy (đĩa vẫn được giữ và vẫn bị tính phí)"
+  },
+  "cmd.restart.summary": {
+    "en": "Restart servers",
+    "text": "Khởi động lại máy chủ"
+  },
+  "cmd.reboot.summary": {
+    "en": "Reboot servers (same as restart; --hard stops them first and starts them again)",
+    "text": "Khởi động lại máy chủ (như restart; --hard dừng chúng trước rồi khởi động lại)"
+  },
+  "cmd.recreate.summary": {
+    "en": "Erase every file on servers, /workspace included, and recreate them from a freshly pulled image (asks first)",
+    "text": "Xóa mọi tệp trên máy chủ, kể cả /workspace, và tạo lại từ image mới tải về (hỏi trước)"
+  },
+  "cmd.recycle.summary": {
+    "en": "Deprecated name of `apidly recreate`: erase every file on servers and recreate them (asks first)",
+    "text": "Tên cũ đã ngừng dùng của `apidly recreate`: xóa mọi tệp trên máy chủ và tạo lại chúng (hỏi trước)"
+  },
+  "cmd.destroy.summary": {
+    "en": "Delete servers and their disks (cannot be undone)",
+    "text": "Xóa máy chủ và đĩa của chúng (không thể hoàn tác)"
+  },
+  "cmd.logs.summary": {
+    "en": "Show server logs",
+    "text": "Hiển thị nhật ký của một máy chủ"
+  },
+  "cmd.ssh.summary": {
+    "en": "Open an SSH session to a running server",
+    "text": "Mở phiên SSH tới một máy chủ đang chạy"
+  },
+  "cmd.usage.summary": {
+    "en": "What you were charged",
+    "text": "Những gì đã được tính cho bạn"
+  },
+  "cmd.init.summary": {
+    "en": "First run: save an API key, add your SSH key, see balance and prices",
+    "text": "Lần chạy đầu: lưu khóa API, thêm khóa SSH, xem số dư và giá"
+  },
+  "cmd.up.summary": {
+    "en": "One command from a goal to a running server (chat, images, notebook, train, api)",
+    "text": "Một lệnh từ mục tiêu đến máy chủ đang chạy (chat, images, notebook, train, api)"
+  },
+  "cmd.status.summary": {
+    "en": "One screen: balance and runway, running servers and their cost, anything that needs you",
+    "text": "Một màn hình: số dư và thời gian dùng được, máy chủ đang chạy và chi phí, mọi thứ cần bạn xử lý"
+  },
+  "cmd.deployments.summary": {
+    "en": "List server requests, show one, cancel one, or launch one again",
+    "text": "Liệt kê yêu cầu máy chủ, hiển thị một yêu cầu, hủy hoặc khởi chạy lại"
+  },
+  "cmd.balance.summary": {
+    "en": "Show the prepaid balance, burn rate and runway",
+    "text": "Hiển thị số dư trả trước, tốc độ chi tiêu và thời gian hoạt động còn lại"
+  },
+  "cmd.ledger.summary": {
+    "en": "List credits and charges, newest first",
+    "text": "Liệt kê các khoản tín dụng và phí, mới nhất trước"
+  },
+  "cmd.invoices.summary": {
+    "en": "List invoices, receipts and statements",
+    "text": "Liệt kê hóa đơn, biên nhận và bảng sao kê"
+  },
+  "cmd.statements.summary": {
+    "en": "List monthly statements, or show one month (totals, servers, volumes)",
+    "text": "Liệt kê sao kê hằng tháng hoặc hiển thị một tháng (tổng, máy chủ, ổ đĩa)"
+  },
+  "cmd.topup.summary": {
+    "en": "Start a checkout to add credit (prints the payment link)",
+    "text": "Bắt đầu một khoản thanh toán để thêm tín dụng (in ra liên kết thanh toán)"
+  },
+  "cmd.team.summary": {
+    "en": "List the members and roles of your organization",
+    "text": "Liệt kê thành viên và vai trò trong tổ chức của bạn"
+  },
+  "cmd.benchmarks.summary": {
+    "en": "Measured performance per GPU class (our own benchmark runs)",
+    "text": "Hiệu năng đo được theo lớp GPU (các lần đo của chính chúng tôi)"
+  },
+  "cmd.gpus.summary": {
+    "en": "List GPU models with the lowest price and availability",
+    "text": "Liệt kê các mẫu GPU với giá thấp nhất và tình trạng sẵn có"
+  },
+  "cmd.regions.summary": {
+    "en": "List the regions your servers run in",
+    "text": "Liệt kê các khu vực nơi máy chủ của bạn chạy"
+  },
+  "cmd.webhooks.summary": {
+    "en": "List, add or remove webhook endpoints and read their deliveries",
+    "text": "Liệt kê, thêm hoặc xóa endpoint webhook và đọc các lần gửi của chúng"
+  },
+  "cmd.support.summary": {
+    "en": "Open, read, reply to and close support tickets",
+    "text": "Mở, đọc, trả lời và đóng phiếu hỗ trợ"
+  },
+  "cmd.groups.summary": {
+    "en": "Manage server groups (a desired number of identical servers)",
+    "text": "Quản lý nhóm máy chủ (số lượng máy chủ giống hệt nhau mong muốn)"
+  },
+  "cmd.exec.summary": {
+    "en": "Run a command on a server: over your own ssh when it runs, ls/du/rm through the API when it is stopped",
+    "text": "Chạy một lệnh trên máy chủ: qua ssh của chính bạn khi đang chạy, ls/du/rm qua API khi đã dừng"
+  },
+  "cmd.terminal.summary": {
+    "en": "Address and password of a running server's browser terminal (deploy with --web-terminal)",
+    "text": "Địa chỉ và mật khẩu của terminal trình duyệt của máy chủ đang chạy (triển khai với --web-terminal)"
+  },
+  "cmd.save-image.summary": {
+    "en": "Script that saves a running server as an image in your own registry (you run it on the server)",
+    "text": "Script lưu một máy chủ đang chạy thành image trong registry của riêng bạn (bạn chạy nó trên máy chủ)"
+  },
+  "cmd.secrets.summary": {
+    "en": "List, set or delete organization secrets (values are write-only)",
+    "text": "Liệt kê, đặt hoặc xóa bí mật của tổ chức (giá trị chỉ ghi được)"
+  },
+  "cmd.scp.summary": {
+    "en": "Copy files to or from a running server with scp",
+    "text": "Sao chép tệp tới hoặc từ máy chủ đang chạy bằng scp"
+  },
+  "cmd.openapi.summary": {
+    "en": "Print the address of the OpenAPI document, or download it",
+    "text": "In địa chỉ của tài liệu OpenAPI hoặc tải xuống"
+  },
+  "cmd.config.summary": {
+    "en": "Read or change saved settings (api-url) and switch between saved profiles",
+    "text": "Đọc hoặc thay đổi cài đặt đã lưu (api-url) và chuyển giữa các hồ sơ đã lưu"
+  },
+  "cmd.automation.summary": {
+    "en": "Read, set or clear a server's automation rules",
+    "text": "Đọc, đặt hoặc xóa các quy tắc tự động hóa của một máy chủ"
+  },
+  "cmd.volumes.summary": {
+    "en": "List, show, create, price, rename or delete persistent volumes",
+    "text": "Liệt kê, hiển thị, tạo, báo giá, đổi tên hoặc xóa ổ đĩa lưu trữ lâu dài"
+  },
+  "cmd.transfers.summary": {
+    "en": "Copy data between servers",
+    "text": "Sao chép dữ liệu giữa các máy chủ hoặc sao lưu lên lưu trữ đám mây và khôi phục"
+  },
+  "cmd.registries.summary": {
+    "en": "List, add or remove private image registry logins",
+    "text": "Liệt kê, thêm hoặc xóa thông tin đăng nhập sổ đăng ký image riêng"
+  },
+  "cmd.api-keys.summary": {
+    "en": "List, create, edit, rotate or revoke API keys",
+    "text": "Liệt kê, tạo, sửa, xoay vòng hoặc thu hồi khóa API"
+  },
+  "cmd.endpoints.summary": {
+    "en": "Serverless endpoints: create, scale, pause, read metrics and call them",
+    "text": "Endpoint serverless: tạo, mở rộng, tạm dừng, đọc số liệu và gọi chúng"
+  },
+  "cmd.budget.summary": {
+    "en": "Show or change the monthly budget and alert levels",
+    "text": "Hiển thị hoặc thay đổi ngân sách hằng tháng và các ngưỡng cảnh báo"
+  },
+  "cmd.billing.summary": {
+    "en": "Balance, ledger, invoices, usage, top-up and billing details",
+    "text": "Số dư, sổ cái, hóa đơn, mức sử dụng, nạp tiền và chi tiết thanh toán"
+  },
+  "cmd.activity.summary": {
+    "en": "Read the organization's activity trail",
+    "text": "Đọc nhật ký hoạt động của tổ chức"
+  },
+  "cmd.notifications.summary": {
+    "en": "Show or change notification switches",
+    "text": "Hiển thị hoặc thay đổi các công tắc thông báo"
+  },
+  "cmd.filters.summary": {
+    "en": "List, save or delete saved plan filters (the deploy wizard's saved searches)",
+    "text": "Liệt kê, lưu hoặc xóa bộ lọc gói đã lưu (các tìm kiếm đã lưu của trình hướng dẫn triển khai)"
+  },
+  "cmd.watch.summary": {
+    "en": "Get one email when an unavailable plan is back (14-day watch)",
+    "text": "Nhận một email khi gói đang hết quay lại (theo dõi 14 ngày)"
+  },
+  "cmd.cost.summary": {
+    "en": "What one server has cost, since creation and this month",
+    "text": "Chi phí của một máy chủ, từ khi tạo và trong tháng này"
+  },
+  "cmd.ports.summary": {
+    "en": "Check whether each port of a running server answers",
+    "text": "Kiểm tra từng cổng của máy chủ đang chạy có phản hồi không"
+  },
+  "cmd.invoice.summary": {
+    "en": "Save one invoice as its printable HTML page",
+    "text": "Lưu một hóa đơn thành trang HTML có thể in"
+  },
+  "cmd.export.summary": {
+    "en": "Write your servers, volumes and SSH keys as an apidly.yaml file, or download usage, ledger or activity as a CSV file",
+    "text": "Ghi máy chủ, ổ đĩa và khóa SSH của bạn thành tệp apidly.yaml, hoặc tải mức sử dụng, sổ cái hay hoạt động dưới dạng tệp CSV"
+  },
+  "cmd.refund.summary": {
+    "en": "Ask for a refund (opens a billing ticket; no money moves until a person decides)",
+    "text": "Yêu cầu hoàn tiền (mở một phiếu thanh toán; không có tiền nào được chuyển cho đến khi một người quyết định)"
+  },
+  "cmd.org.summary": {
+    "en": "Rename the organization, change its billing email or country, or its launch defaults",
+    "text": "Đổi tên tổ chức, đổi e-mail thanh toán hoặc quốc gia, hoặc mặc định khi khởi chạy"
+  },
+  "cmd.completion.summary": {
+    "en": "Print a shell completion script (bash, zsh or fish)",
+    "text": "In tập lệnh tự động hoàn thành của shell (bash, zsh hoặc fish)"
+  },
+  "cmd.doctor.summary": {
+    "en": "Check your setup (version, config, key, API, balance, SSH, completion) and say how to fix what is wrong",
+    "text": "Kiểm tra thiết lập của bạn (phiên bản, cấu hình, khóa, API, số dư, SSH, tự hoàn thành) và cho biết cách sửa chỗ sai"
+  },
+  "cmd.doctor.opt.offline": {
+    "en": "Skip the checks that need the network (version, API, key, balance, account SSH keys, servers)",
+    "text": "Bỏ qua các bước kiểm tra cần mạng (phiên bản, API, khóa, số dư, khóa SSH của tài khoản, máy chủ)"
+  },
+  "cmd.gateway.summary": {
+    "en": "HTTPS addresses of a server's ports: list, add, public or private, IP allowlist, domains",
+    "text": "Địa chỉ HTTPS cho các cổng của máy chủ: liệt kê, thêm, công khai hoặc riêng tư, danh sách IP được phép, tên miền"
+  },
+  "tpl.limited": {
+    "en": "{summary} (not available on every account yet)",
+    "text": "{summary} (chưa có trên mọi tài khoản)"
+  },
+  "cmd.quote.summary": {
+    "en": "Price the reserved terms (1, 3 or 6 months) for a running server",
+    "text": "Định giá các kỳ đặt trước (1, 3 hoặc 6 tháng) cho máy chủ đang chạy"
+  },
+  "cmd.reserve.summary": {
+    "en": "Reserve a running server for 1, 3 or 6 months at a lower hourly price",
+    "text": "Đặt trước máy chủ đang chạy trong 1, 3 hoặc 6 tháng với giá theo giờ thấp hơn"
+  },
+  "cmd.extend.summary": {
+    "en": "Add 1, 3 or 6 months to a server's active reservation (priced by `apidly quote ID`)",
+    "text": "Thêm 1, 3 hoặc 6 tháng vào lượt đặt trước đang hoạt động của máy chủ (giá bằng `apidly quote ID`)"
+  },
+  "cmd.reservations.summary": {
+    "en": "List reserved terms, or end one early",
+    "text": "Liệt kê các kỳ đã đặt trước hoặc kết thúc sớm một kỳ"
+  },
+  "cmd.cloud-connections.summary": {
+    "en": "List, add or remove cloud storage connections (S3-compatible or B2)",
+    "text": "Liệt kê, thêm hoặc xóa kết nối lưu trữ đám mây (tương thích S3 hoặc B2)"
+  },
+  "cmd.referrals.summary": {
+    "en": "Show your referral code and statistics",
+    "text": "Hiển thị mã giới thiệu và thống kê của bạn"
+  },
+  "p.reference.confirm": {
+    "en": "Commands that delete or revoke something ask you to confirm on a terminal and need `--yes` in a script. `apidly COMMAND --help` prints the same usage and options as below.",
+    "text": "Các lệnh xóa hoặc thu hồi thứ gì đó sẽ yêu cầu xác nhận trong terminal và cần `--yes` trong tập lệnh. `apidly COMMAND --help` in ra cách dùng và các tùy chọn giống như bên dưới."
+  },
+  "group.Account": {
+    "en": "Account",
+    "text": "Tài khoản"
+  },
+  "tpl.summary": {
+    "en": "{summary}.",
+    "text": "{summary}."
+  },
+  "label.option": {
+    "en": "Option",
+    "text": "Tùy chọn"
+  },
+  "label.optionDoes": {
+    "en": "What it does",
+    "text": "Chức năng"
+  },
+  "cmd.login.opt.key": {
+    "en": "API key (otherwise asked, or read from piped stdin)",
+    "text": "Khóa API (nếu không sẽ được hỏi hoặc đọc từ stdin qua đường ống)"
+  },
+  "tpl.listSep": {
+    "en": ", ",
+    "text": ", "
+  },
+  "tpl.alsoAvailable": {
+    "en": "Also available as {names}.",
+    "text": "Cũng có sẵn dưới dạng {names}."
+  },
+  "cmd.init.opt.key": {
+    "en": "API key (asked on a terminal; required when stdin is not a terminal unless APIDLY_API_KEY is set)",
+    "text": "Khóa API (hỏi trong terminal; bắt buộc khi stdin không phải terminal, trừ khi đã đặt APIDLY_API_KEY)"
+  },
+  "cmd.init.opt.ssh-key-file": {
+    "en": "SSH public key to offer (default ~/.ssh/id_ed25519.pub, id_ecdsa.pub or id_rsa.pub)",
+    "text": "Khóa SSH công khai để đề nghị tải lên (mặc định ~/.ssh/id_ed25519.pub, id_ecdsa.pub hoặc id_rsa.pub)"
+  },
+  "cmd.init.opt.upload-ssh-key": {
+    "en": "Upload the SSH public key without asking when none is registered",
+    "text": "Tải khóa SSH công khai lên mà không hỏi khi chưa đăng ký khóa nào"
+  },
+  "cmd.init.opt.skip-ssh-key": {
+    "en": "Do not offer to upload an SSH key",
+    "text": "Không đề nghị tải khóa SSH lên"
+  },
+  "cmd.openapi.opt.fetch": {
+    "en": "Download the document and print it as JSON",
+    "text": "Tải tài liệu về và in dưới dạng JSON"
+  },
+  "cmd.org.opt.name": {
+    "en": "New organization name",
+    "text": "Tên mới của tổ chức"
+  },
+  "cmd.org.opt.billing-email": {
+    "en": "Billing email, or none",
+    "text": "Email thanh toán, hoặc none"
+  },
+  "cmd.org.opt.country": {
+    "en": "Two-letter country code, or none",
+    "text": "Mã quốc gia hai chữ cái, hoặc none"
+  },
+  "group.Servers": {
+    "en": "Servers",
+    "text": "Máy chủ"
+  },
+  "tpl.shortcut": {
+    "en": "{from} runs {to}",
+    "text": "{from} chạy {to}"
+  },
+  "tpl.shortcutSep": {
+    "en": "; ",
+    "text": "; "
+  },
+  "tpl.shortcuts": {
+    "en": "Shortcuts: {list}.",
+    "text": "Lối tắt: {list}."
+  },
+  "tpl.shortcutsMore": {
+    "en": "{list}.",
+    "text": "{list}."
+  },
+  "cmd.servers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.servers.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.servers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.servers.opt.from": {
+    "en": "usage: first day (YYYY-MM-DD)",
+    "text": "usage: ngày đầu tiên (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.to": {
+    "en": "usage: last day (YYYY-MM-DD)",
+    "text": "usage: ngày cuối cùng (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.include-destroyed": {
+    "en": "Include destroyed servers",
+    "text": "Bao gồm cả máy chủ đã bị hủy"
+  },
+  "cmd.servers.opt.status": {
+    "en": "Only these statuses, comma-separated (running, stopped, interrupted, error, ...); destroyed also lists destroyed servers",
+    "text": "Chỉ các trạng thái này, phân tách bằng dấu phẩy (running, stopped, interrupted, error, ...); destroyed cũng liệt kê máy chủ đã bị hủy"
+  },
+  "cmd.servers.opt.pricing": {
+    "en": "Only on_demand or interruptible servers",
+    "text": "Chỉ máy chủ on_demand hoặc interruptible"
+  },
+  "cmd.servers.opt.search": {
+    "en": "Only servers whose ID, label, GPU model, note or a tag contains TEXT",
+    "text": "Chỉ các máy chủ có ID, tên, mẫu GPU, ghi chú hoặc một thẻ chứa TEXT"
+  },
+  "cmd.servers.opt.force": {
+    "en": "bulk: stop, restart or destroy even while a copy or backup on the server is unfinished",
+    "text": "bulk: dừng, khởi động lại hoặc xóa ngay cả khi việc sao chép hay sao lưu trên máy chủ chưa xong"
+  },
+  "cmd.servers.opt.range": {
+    "en": "metrics: 1h (default), 6h, 24h or 48h",
+    "text": "metrics: 1h (mặc định), 6h, 24h hoặc 48h"
+  },
+  "tpl.repeatable": {
+    "en": "{flag} (repeatable)",
+    "text": "{flag} (có thể lặp lại)"
+  },
+  "cmd.servers.opt.tag": {
+    "en": "Only servers that carry every one of these tags (repeat or comma-separate)",
+    "text": "Chỉ máy chủ có tất cả các thẻ này (lặp lại hoặc phân tách bằng dấu phẩy)"
+  },
+  "cmd.servers.opt.add": {
+    "en": "tag: add this tag, repeatable (up to 10 tags per server)",
+    "text": "tag: thêm thẻ này, có thể lặp lại (tối đa 10 thẻ mỗi máy chủ)"
+  },
+  "cmd.servers.opt.remove": {
+    "en": "tag: remove this tag, repeatable",
+    "text": "tag: xóa thẻ này, có thể lặp lại"
+  },
+  "cmd.servers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.deploy.opt.plan": {
+    "en": "Plan slug or id (see `apidly plans`)",
+    "text": "Slug hoặc id của gói (xem `apidly plans`)"
+  },
+  "cmd.deploy.opt.template": {
+    "en": "Template slug or id (see `apidly templates`)",
+    "text": "Slug hoặc id của mẫu (xem `apidly templates`)"
+  },
+  "cmd.deploy.opt.disk": {
+    "en": "Disk in GB (default: the larger of plan minimum and template default)",
+    "text": "Đĩa tính bằng GB (mặc định: giá trị lớn hơn giữa mức tối thiểu của gói và mặc định của mẫu)"
+  },
+  "cmd.deploy.opt.ssh-key": {
+    "en": "SSH key id, repeatable (see `apidly ssh-keys`)",
+    "text": "Id khóa SSH, có thể lặp lại (xem `apidly ssh-keys`)"
+  },
+  "cmd.deploy.opt.label": {
+    "en": "Server label, up to 60 characters",
+    "text": "Nhãn máy chủ, tối đa 60 ký tự"
+  },
+  "cmd.deploy.opt.tag": {
+    "en": "Tag for the new server, repeatable (up to 10)",
+    "text": "Thẻ cho máy chủ mới, có thể lặp lại (tối đa 10)"
+  },
+  "cmd.deploy.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable",
+    "text": "Biến môi trường KEY=VALUE, có thể lặp lại"
+  },
+  "cmd.deploy.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Đọc các dòng KEY=VALUE từ FILE (- cho stdin); --env được ưu tiên"
+  },
+  "cmd.deploy.opt.interruptible": {
+    "en": "Cheaper price; the server can be paused when demand rises",
+    "text": "Giá thấp hơn; máy chủ có thể bị tạm dừng khi nhu cầu tăng"
+  },
+  "cmd.deploy.opt.on-demand": {
+    "en": "Fixed price, never paused (the default)",
+    "text": "Giá cố định, không bao giờ bị tạm dừng (mặc định)"
+  },
+  "cmd.deploy.opt.web-terminal": {
+    "en": "Also run a browser terminal on the server (only where the platform offers it; read it with `apidly terminal ID`)",
+    "text": "Cũng chạy một terminal trình duyệt trên máy chủ (chỉ ở nơi nền tảng cung cấp; đọc bằng `apidly terminal ID`)"
+  },
+  "cmd.deploy.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap hoặc other"
+  },
+  "cmd.deploy.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter hoặc independent"
+  },
+  "cmd.deploy.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Đặt là high để chỉ dùng các máy có độ tin cậy cao"
+  },
+  "cmd.deploy.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "Số nhân CPU tối thiểu, từ 1 đến 512"
+  },
+  "cmd.deploy.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "RAM tối thiểu tính bằng GB, từ 1 đến 4096"
+  },
+  "cmd.deploy.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Tốc độ tải xuống tối thiểu tính bằng Mbps"
+  },
+  "cmd.deploy.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Tốc độ tải lên tối thiểu tính bằng Mbps"
+  },
+  "cmd.deploy.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "Phiên bản chính CUDA tối thiểu, từ 11 đến 30"
+  },
+  "cmd.deploy.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Chỉ các máy có cổng truy cập trực tiếp được"
+  },
+  "cmd.deploy.opt.fallback-plan": {
+    "en": "Plan slug or id to try when the main plan has no machine, repeatable (up to 2)",
+    "text": "Slug hoặc id của gói để thử khi gói chính không có máy, có thể lặp lại (tối đa 2)"
+  },
+  "cmd.deploy.opt.volume": {
+    "en": "Persistent volume id to mount",
+    "text": "Id của ổ đĩa bền vững cần gắn"
+  },
+  "cmd.deploy.opt.mount": {
+    "en": "Mount path for --volume",
+    "text": "Đường dẫn gắn cho --volume"
+  },
+  "cmd.deploy.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Dùng lại để việc thử lại an toàn (mặc định: ngẫu nhiên)"
+  },
+  "cmd.deploy.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Chờ cho đến khi máy chủ đạt trạng thái đích"
+  },
+  "cmd.deploy.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Số giây chờ với --wait (mặc định 600)"
+  },
+  "cmd.deploy.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Không yêu cầu xác nhận"
+  },
+  "cmd.start.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Chờ cho đến khi máy chủ đạt trạng thái đích"
+  },
+  "cmd.start.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Số giây chờ với --wait (mặc định 600)"
+  },
+  "cmd.stop.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Chờ cho đến khi máy chủ đạt trạng thái đích"
+  },
+  "cmd.stop.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Số giây chờ với --wait (mặc định 600)"
+  },
+  "cmd.stop.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Mọi máy chủ (stop: các máy đang chạy); liệt kê rồi hỏi trước"
+  },
+  "cmd.stop.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "Với --all: chỉ máy chủ được tạo cách đây ít nhất ngần này (30m, 2h, 1d)"
+  },
+  "cmd.stop.opt.yes": {
+    "en": "With --all: do not ask first",
+    "text": "Với --all: không hỏi trước"
+  },
+  "cmd.reboot.opt.hard": {
+    "en": "Stop the server and start it again (the next minute job starts it), a cleaner restart; files, /workspace included, are kept",
+    "text": "Dừng máy chủ và khởi động lại (tác vụ của phút tiếp theo khởi động nó), khởi động lại sạch hơn; tệp, kể cả /workspace, được giữ nguyên"
+  },
+  "cmd.destroy.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Mọi máy chủ (stop: các máy đang chạy); liệt kê rồi hỏi trước"
+  },
+  "cmd.destroy.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "Với --all: chỉ máy chủ được tạo cách đây ít nhất ngần này (30m, 2h, 1d)"
+  },
+  "cmd.destroy.opt.yes": {
+    "en": "Skip the typed confirmation",
+    "text": "Bỏ qua bước xác nhận bằng cách gõ"
+  },
+  "cmd.logs.opt.download": {
+    "en": "Save the last 1000 lines to a text file instead of printing",
+    "text": "Lưu 1000 dòng cuối vào một tệp văn bản thay vì in ra"
+  },
+  "cmd.logs.opt.out": {
+    "en": "--download: file name (default ID-logs.txt)",
+    "text": "--download: tên tệp (mặc định ID-logs.txt)"
+  },
+  "cmd.logs.opt.tail": {
+    "en": "Number of lines, 1 to 1000 (default 200)",
+    "text": "Số dòng, từ 1 đến 1000 (mặc định 200)"
+  },
+  "cmd.logs.opt.follow": {
+    "en": "Keep printing new lines until Ctrl-C (with --since, older lines stay hidden)",
+    "text": "Tiếp tục in dòng mới đến khi nhấn Ctrl-C (với --since, các dòng cũ hơn vẫn bị ẩn)"
+  },
+  "cmd.up.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "Mức tối đa cho mỗi giờ chạy, USD, đã gồm ổ đĩa (ví dụ 0.50)"
+  },
+  "cmd.up.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Bạn cần trong bao lâu: báo giá trước và đặt dừng tự động (mặc định 2, từ 0.25 đến 720)"
+  },
+  "cmd.up.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Không đặt dừng tự động (chạy đến khi bạn dừng)"
+  },
+  "cmd.up.opt.ssh-key": {
+    "en": "SSH key id for templates used over SSH (default: your only key)",
+    "text": "ID khóa SSH cho các mẫu dùng qua SSH (mặc định: khóa duy nhất của bạn)"
+  },
+  "cmd.up.opt.label": {
+    "en": "Server label",
+    "text": "Nhãn máy chủ"
+  },
+  "cmd.up.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Không chờ máy chủ chạy"
+  },
+  "cmd.up.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Số giây chờ máy chủ (mặc định 900)"
+  },
+  "cmd.up.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Không yêu cầu xác nhận"
+  },
+  "cmd.deployments.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.deployments.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.deployments.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.deployments.opt.status": {
+    "en": "pending_approval, approved, provisioning, active, rejected, failed or cancelled",
+    "text": "pending_approval, approved, provisioning, active, rejected, failed hoặc cancelled"
+  },
+  "cmd.exec.opt.identity": {
+    "en": "Private key file passed to ssh -i (running server)",
+    "text": "Tệp khóa riêng truyền cho ssh -i (máy chủ đang chạy)"
+  },
+  "cmd.exec.opt.print": {
+    "en": "Print the ssh command instead of running it (running server)",
+    "text": "In lệnh ssh thay vì chạy nó (máy chủ đang chạy)"
+  },
+  "cmd.terminal.opt.show-password": {
+    "en": "Print the password in the table output (JSON output always includes it)",
+    "text": "In mật khẩu trong đầu ra dạng bảng (đầu ra JSON luôn có mật khẩu)"
+  },
+  "cmd.save-image.opt.registry": {
+    "en": "Registry login to push to (`apidly registries` lists them)",
+    "text": "Thông tin đăng nhập registry để đẩy lên (`apidly registries` liệt kê chúng)"
+  },
+  "cmd.save-image.opt.name": {
+    "en": "Image name on that registry, without the host (for example myteam/my-model)",
+    "text": "Tên image trên registry đó, không kèm máy chủ (ví dụ myteam/my-model)"
+  },
+  "cmd.save-image.opt.tag": {
+    "en": "Image tag (default latest)",
+    "text": "Tag của image (mặc định latest)"
+  },
+  "cmd.save-image.opt.include-workspace": {
+    "en": "Also save the /workspace folder (usually large data; anyone who can pull the image can read it)",
+    "text": "Lưu cả thư mục /workspace (thường là dữ liệu lớn; ai kéo được image đều đọc được)"
+  },
+  "cmd.save-image.opt.script": {
+    "en": "Print only the script (to read it or keep it)",
+    "text": "Chỉ in script (để đọc hoặc lưu lại)"
+  },
+  "cmd.automation.opt.max-runtime-hours": {
+    "en": "Stop after this many hours (0.25 to 2160)",
+    "text": "Dừng sau bấy nhiêu giờ (0.25 đến 2160)"
+  },
+  "cmd.automation.opt.idle-threshold": {
+    "en": "GPU use below this percent (1 to 50) counts as idle",
+    "text": "Mức dùng GPU dưới phần trăm này (1 đến 50) được tính là rảnh"
+  },
+  "cmd.automation.opt.idle-minutes": {
+    "en": "Minutes idle before stopping (10 to 1440)",
+    "text": "Số phút rảnh trước khi dừng (10 đến 1440)"
+  },
+  "cmd.automation.opt.destroy-at": {
+    "en": "Destroy at this time (ISO timestamp ending in Z)",
+    "text": "Hủy vào thời điểm này (dấu thời gian ISO kết thúc bằng Z)"
+  },
+  "cmd.automation.opt.stop-at": {
+    "en": "Stop the server at this time (ISO timestamp ending in Z; it must be at least a minute ahead)",
+    "text": "Dừng máy chủ vào thời điểm này (dấu thời gian ISO kết thúc bằng Z; phải ở tương lai ít nhất một phút)"
+  },
+  "cmd.automation.opt.stop-after-hours": {
+    "en": "Stop the server this many hours from now (same rule as --stop-at)",
+    "text": "Dừng máy chủ sau bấy nhiêu giờ kể từ bây giờ (cùng quy tắc với --stop-at)"
+  },
+  "cmd.automation.opt.spend-cap": {
+    "en": "Stop after this much spend in USD (0.10 and up)",
+    "text": "Dừng khi đã chi bấy nhiêu USD (từ 0.10)"
+  },
+  "cmd.automation.opt.schedule-file": {
+    "en": "JSON {timezone, windows:[{days,start,stop,count?}]} (- for stdin)",
+    "text": "JSON {timezone, windows:[{days,start,stop,count?}]} (- cho stdin)"
+  },
+  "cmd.automation.opt.clear": {
+    "en": "Remove a rule: max-runtime, idle, destroy-at, stop-at, spend-cap or schedule",
+    "text": "Xóa một quy tắc: max-runtime, idle, destroy-at, stop-at, spend-cap hoặc schedule"
+  },
+  "cmd.automation.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "group.SSH": {
+    "en": "SSH",
+    "text": "SSH"
+  },
+  "cmd.ssh-keys.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.ssh-keys.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.ssh-keys.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.ssh-keys.opt.name": {
+    "en": "Name for the new key (default: the key comment or file name)",
+    "text": "Tên của khóa mới (mặc định: chú thích của khóa hoặc tên tệp)"
+  },
+  "cmd.ssh-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.ssh.opt.print": {
+    "en": "Print the ssh command instead of running it",
+    "text": "In lệnh ssh thay vì chạy nó"
+  },
+  "cmd.ssh.opt.identity": {
+    "en": "Private key file passed to ssh -i",
+    "text": "Tệp khóa riêng truyền cho ssh -i"
+  },
+  "cmd.scp.opt.print": {
+    "en": "Print the scp command instead of running it",
+    "text": "In lệnh scp thay vì chạy nó"
+  },
+  "cmd.scp.opt.identity": {
+    "en": "Private key file passed to scp -i",
+    "text": "Tệp khóa riêng truyền cho scp -i"
+  },
+  "cmd.scp.opt.recursive": {
+    "en": "Copy directories",
+    "text": "Sao chép thư mục"
+  },
+  "group.HTTPS addresses": {
+    "en": "HTTPS addresses",
+    "text": "Địa chỉ HTTPS"
+  },
+  "cmd.gateway.opt.public": {
+    "en": "With add: make the new address public (default: private)",
+    "text": "Với add: đặt địa chỉ mới ở chế độ công khai (mặc định: riêng tư)"
+  },
+  "cmd.gateway.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "group.Plans and templates": {
+    "en": "Plans and templates",
+    "text": "Gói và mẫu"
+  },
+  "cmd.plans.opt.gpu": {
+    "en": "GPU model contains NAME (case-insensitive)",
+    "text": "Mẫu GPU chứa NAME (không phân biệt hoa thường)"
+  },
+  "cmd.plans.opt.gpus": {
+    "en": "Exactly N GPUs per server",
+    "text": "Chính xác N GPU mỗi máy chủ"
+  },
+  "cmd.plans.opt.tier": {
+    "en": "standard, performance or enterprise",
+    "text": "standard, performance hoặc enterprise"
+  },
+  "cmd.plans.opt.min-vram": {
+    "en": "Minimum VRAM of each GPU in GB (filtered by the API)",
+    "text": "VRAM tối thiểu của mỗi GPU tính bằng GB (API lọc)"
+  },
+  "cmd.plans.opt.min-ram": {
+    "en": "Minimum system RAM in GB (filtered by the API)",
+    "text": "RAM hệ thống tối thiểu tính bằng GB (API lọc)"
+  },
+  "cmd.plans.opt.min-cpu": {
+    "en": "Minimum vCPUs (filtered by the API)",
+    "text": "vCPU tối thiểu (API lọc)"
+  },
+  "cmd.plans.opt.min-disk": {
+    "en": "Minimum disk in GB",
+    "text": "Đĩa tối thiểu tính bằng GB"
+  },
+  "cmd.plans.opt.max-price": {
+    "en": "Maximum price per hour in USD (filtered by the API)",
+    "text": "Giá tối đa mỗi giờ tính bằng USD (API lọc)"
+  },
+  "cmd.plans.opt.region": {
+    "en": "na, eu, ap or other (filtered by the API)",
+    "text": "na, eu, ap hoặc other (API lọc)"
+  },
+  "cmd.plans.opt.hosting": {
+    "en": "datacenter, independent or any (filtered by the API)",
+    "text": "datacenter, independent hoặc any (API lọc)"
+  },
+  "cmd.plans.opt.min-perf": {
+    "en": "Minimum Apidly performance index, reference GPU = 100 (filtered by the API)",
+    "text": "Chỉ số hiệu năng Apidly tối thiểu, GPU tham chiếu = 100 (API lọc)"
+  },
+  "cmd.plans.opt.availability": {
+    "en": "available, limited or unavailable (filtered by the API)",
+    "text": "available, limited hoặc unavailable (API lọc)"
+  },
+  "cmd.plans.opt.available": {
+    "en": "Only plans that can be requested now",
+    "text": "Chỉ các gói có thể yêu cầu ngay bây giờ"
+  },
+  "cmd.plans.opt.sort": {
+    "en": "recommended (default), price (cheapest first), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus or name",
+    "text": "recommended (mặc định), price (rẻ nhất trước), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus hoặc name"
+  },
+  "cmd.plans.opt.limit": {
+    "en": "Show at most N plans",
+    "text": "Hiển thị tối đa N gói"
+  },
+  "cmd.templates.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.templates.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.templates.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.templates.opt.reason": {
+    "en": "report: malware, illegal, secrets or other",
+    "text": "report: malware, illegal, secrets hoặc other"
+  },
+  "cmd.templates.opt.details": {
+    "en": "report: what you saw",
+    "text": "report: những gì bạn thấy"
+  },
+  "cmd.templates.opt.file": {
+    "en": "JSON body for create/update (- for stdin)",
+    "text": "Nội dung JSON cho create/update (- cho stdin)"
+  },
+  "cmd.templates.opt.name": {
+    "en": "Display name on a share link; save: the new template's name (default: the server's label)",
+    "text": "Tên hiển thị trên liên kết chia sẻ; save: tên của mẫu mới (mặc định: nhãn của máy chủ)"
+  },
+  "cmd.templates.opt.summary": {
+    "en": "save: a short summary of the new template",
+    "text": "save: bản tóm tắt ngắn của mẫu mới"
+  },
+  "cmd.templates.opt.idempotency-key": {
+    "en": "save: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "save: Idempotency-Key của riêng bạn (lần thử lại với nó không bao giờ chạy hai lần)"
+  },
+  "cmd.templates.opt.include-start-script": {
+    "en": "Let people who open the share link see the start script",
+    "text": "Cho phép người mở liên kết chia sẻ xem tập lệnh khởi động"
+  },
+  "cmd.templates.opt.expires-days": {
+    "en": "Share link lifetime in days, 1 to 365 (default: no expiry)",
+    "text": "Thời hạn của liên kết chia sẻ tính bằng ngày, từ 1 đến 365 (mặc định: không hết hạn)"
+  },
+  "cmd.templates.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.benchmarks.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.benchmarks.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.benchmarks.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.benchmarks.opt.gpu": {
+    "en": "Only this GPU model (exact name)",
+    "text": "Chỉ mẫu GPU này (tên chính xác)"
+  },
+  "cmd.gpus.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.gpus.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.gpus.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.regions.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.regions.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.regions.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.filters.opt.file": {
+    "en": "Filter set as JSON (- for stdin)",
+    "text": "Bộ lọc dạng JSON (- cho stdin)"
+  },
+  "cmd.filters.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Idempotency-Key của riêng bạn (lần thử lại với nó không bao giờ bị lặp)"
+  },
+  "cmd.filters.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.watch.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "group.Reservations": {
+    "en": "Reservations",
+    "text": "Đặt trước"
+  },
+  "cmd.reserve.opt.months": {
+    "en": "Term length: 1, 3 or 6",
+    "text": "Độ dài kỳ: 1, 3 hoặc 6"
+  },
+  "cmd.reserve.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Xác nhận rằng bạn đã đọc điều khoản đặt trước trong bảng điều khiển"
+  },
+  "cmd.reserve.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Chấp nhận một kỳ kết thúc sau thời gian máy còn sẵn có"
+  },
+  "cmd.reserve.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Từ chối nếu tổng khác số USD này (mặc định: tổng đã báo giá)"
+  },
+  "cmd.reserve.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Dùng lại để việc thử lại an toàn (mặc định: ngẫu nhiên)"
+  },
+  "cmd.reserve.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Không yêu cầu xác nhận"
+  },
+  "cmd.extend.opt.months": {
+    "en": "Term to add: 1, 3 or 6",
+    "text": "Kỳ cần thêm: 1, 3 hoặc 6"
+  },
+  "cmd.extend.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Xác nhận rằng bạn đã đọc điều khoản đặt trước trong bảng điều khiển"
+  },
+  "cmd.extend.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Chấp nhận một kỳ kết thúc sau thời gian máy còn sẵn có"
+  },
+  "cmd.extend.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Từ chối nếu tổng khác số USD này (mặc định: tổng đã báo giá)"
+  },
+  "cmd.extend.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Dùng lại để việc thử lại an toàn (mặc định: ngẫu nhiên)"
+  },
+  "cmd.extend.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Không yêu cầu xác nhận"
+  },
+  "cmd.reservations.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.reservations.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.reservations.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.reservations.opt.idempotency-key": {
+    "en": "cancel: reuse a key to make a retry safe",
+    "text": "cancel: dùng lại một khóa để việc thử lại an toàn"
+  },
+  "cmd.reservations.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.reservations.opt.status": {
+    "en": "pending, active, expired, ended_early, machine_failed or failed",
+    "text": "pending, active, expired, ended_early, machine_failed hoặc failed"
+  },
+  "group.Server groups": {
+    "en": "Server groups",
+    "text": "Nhóm máy chủ"
+  },
+  "cmd.groups.opt.file": {
+    "en": "JSON body for create (- for stdin)",
+    "text": "Nội dung JSON cho create (- cho stdin)"
+  },
+  "cmd.groups.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "group.Serverless endpoints": {
+    "en": "Serverless endpoints",
+    "text": "Endpoint serverless"
+  },
+  "cmd.endpoints.opt.file": {
+    "en": "JSON body for create/update; flags override it (- for stdin)",
+    "text": "Nội dung JSON cho create/update; các cờ ghi đè nó (- cho stdin)"
+  },
+  "cmd.endpoints.opt.name": {
+    "en": "Endpoint name, up to 40 characters",
+    "text": "Tên endpoint, tối đa 40 ký tự"
+  },
+  "cmd.endpoints.opt.plan": {
+    "en": "Plan slug or id (create)",
+    "text": "Slug hoặc id của gói (create)"
+  },
+  "cmd.endpoints.opt.template": {
+    "en": "Template slug or id (create; update starts a rolling update)",
+    "text": "Slug hoặc id của mẫu (create)"
+  },
+  "cmd.endpoints.opt.disk": {
+    "en": "Disk in GB (create; default: the larger of plan minimum and template default; update starts a rolling update)",
+    "text": "Đĩa tính bằng GB (create; mặc định: giá trị lớn hơn giữa mức tối thiểu của gói và mặc định của mẫu)"
+  },
+  "cmd.endpoints.opt.clear": {
+    "en": "set-groups: remove all groups (one implicit group again)",
+    "text": "set-groups: xóa mọi nhóm (trở lại một nhóm ngầm định)"
+  },
+  "cmd.endpoints.opt.tail": {
+    "en": "Log lines per worker for `logs` (1-500, default 100)",
+    "text": "Số dòng nhật ký mỗi worker cho `logs` (1-500, mặc định 100)"
+  },
+  "cmd.endpoints.opt.health-path": {
+    "en": "Health check path",
+    "text": "Đường dẫn kiểm tra tình trạng"
+  },
+  "cmd.endpoints.opt.cold-start-note": {
+    "en": "Note shown while a worker starts",
+    "text": "Ghi chú hiển thị khi worker khởi động"
+  },
+  "cmd.endpoints.opt.max-spend": {
+    "en": "Hourly spend cap in USD, or none",
+    "text": "Trần chi tiêu theo giờ tính bằng USD hoặc none"
+  },
+  "cmd.endpoints.opt.rate-limit": {
+    "en": "Proxy requests per minute for the endpoint, all keys together (1 to 1200), or none for the platform limit of 1200",
+    "text": "Số yêu cầu proxy mỗi phút cho endpoint, tính chung mọi khóa (1 đến 1200), hoặc none để dùng giới hạn của nền tảng là 1200"
+  },
+  "cmd.endpoints.opt.auto-rollback": {
+    "en": "on: roll back by itself when a new worker fails its health check during a rolling update; off (default): the update pauses",
+    "text": "on: tự động quay lại khi một worker mới không vượt qua kiểm tra tình trạng trong lúc cập nhật cuốn chiếu; off (mặc định): bản cập nhật tạm dừng"
+  },
+  "cmd.endpoints.opt.fallback-plan": {
+    "en": "Alternative plan slug or id, repeatable (up to 2)",
+    "text": "Slug hoặc id của gói dự phòng, có thể lặp lại (tối đa 2)"
+  },
+  "cmd.endpoints.opt.job-mode": {
+    "en": "sync or kit",
+    "text": "sync hoặc kit"
+  },
+  "cmd.endpoints.opt.model-cache": {
+    "en": "Model cache: GB (10 to 1000) added to each worker's disk, billed as disk, with HF_HOME and MODEL_CACHE_DIR pointing there; off removes it (update starts a rolling update)",
+    "text": "Bộ nhớ đệm mô hình: GB (10 đến 1000) cộng thêm vào ổ đĩa của mỗi worker, tính phí như ổ đĩa, với HF_HOME và MODEL_CACHE_DIR trỏ vào đó; off sẽ gỡ bỏ (update bắt đầu cập nhật cuốn chiếu)"
+  },
+  "cmd.endpoints.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable (create; on update it replaces all variables and starts a rolling update)",
+    "text": "Biến môi trường KEY=VALUE, có thể lặp lại (create)"
+  },
+  "cmd.endpoints.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (create, update)",
+    "text": "Đọc các dòng KEY=VALUE từ FILE (create)"
+  },
+  "cmd.endpoints.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap hoặc other"
+  },
+  "cmd.endpoints.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter hoặc independent"
+  },
+  "cmd.endpoints.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Đặt là high để chỉ dùng các máy có độ tin cậy cao"
+  },
+  "cmd.endpoints.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "Số nhân CPU tối thiểu, từ 1 đến 512"
+  },
+  "cmd.endpoints.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "RAM tối thiểu tính bằng GB, từ 1 đến 4096"
+  },
+  "cmd.endpoints.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Tốc độ tải xuống tối thiểu tính bằng Mbps"
+  },
+  "cmd.endpoints.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Tốc độ tải lên tối thiểu tính bằng Mbps"
+  },
+  "cmd.endpoints.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "Phiên bản chính CUDA tối thiểu, từ 11 đến 30"
+  },
+  "cmd.endpoints.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Chỉ các máy có cổng truy cập trực tiếp được"
+  },
+  "cmd.endpoints.opt.http-port": {
+    "en": "Port the worker listens on (1 to 65535)",
+    "text": "Cổng mà worker lắng nghe (1 đến 65535)"
+  },
+  "cmd.endpoints.opt.min-workers": {
+    "en": "Workers kept running (0 to 10)",
+    "text": "Số worker được giữ chạy (0 đến 10)"
+  },
+  "cmd.endpoints.opt.max-workers": {
+    "en": "Most workers at once (1 to 20)",
+    "text": "Số worker nhiều nhất cùng lúc (1 đến 20)"
+  },
+  "cmd.endpoints.opt.idle-seconds": {
+    "en": "Idle seconds before a worker is released (60 to 86400)",
+    "text": "Số giây rảnh trước khi giải phóng worker (60 đến 86400)"
+  },
+  "cmd.endpoints.opt.target-concurrency": {
+    "en": "Requests one worker handles at once (1 to 256)",
+    "text": "Số yêu cầu một worker xử lý cùng lúc (1 đến 256)"
+  },
+  "cmd.endpoints.opt.startup-seconds": {
+    "en": "Seconds a worker may take to become ready (120 to 7200)",
+    "text": "Số giây worker có thể cần để sẵn sàng (120 đến 7200)"
+  },
+  "cmd.endpoints.opt.min-warm-workers": {
+    "en": "Workers kept warm (0 to 10)",
+    "text": "Số worker được giữ ở trạng thái ấm (0 đến 10)"
+  },
+  "cmd.endpoints.opt.warm-percent": {
+    "en": "Extra warm capacity in percent (0 to 500)",
+    "text": "Dung lượng ấm bổ sung theo phần trăm (0 đến 500)"
+  },
+  "cmd.endpoints.opt.max-queue-seconds": {
+    "en": "Longest a request may queue (0 to 120)",
+    "text": "Thời gian lâu nhất một yêu cầu có thể chờ trong hàng đợi (0 đến 120)"
+  },
+  "cmd.endpoints.opt.target-queue-seconds": {
+    "en": "Queue time the scaler aims for (1 to 120)",
+    "text": "Thời gian chờ trong hàng đợi mà bộ mở rộng nhắm tới (1 đến 120)"
+  },
+  "cmd.endpoints.opt.job-timeout-seconds": {
+    "en": "Job timeout (10 to 3600)",
+    "text": "Thời gian chờ tối đa của tác vụ (10 đến 3600)"
+  },
+  "cmd.endpoints.opt.max-surge": {
+    "en": "New workers started above the wanted count during a rolling update (1 to 5)",
+    "text": "Worker mới khởi động vượt số lượng mong muốn trong khi cập nhật cuốn chiếu (1 đến 5)"
+  },
+  "cmd.endpoints.opt.range": {
+    "en": "Metrics window: 1h, 24h or 7d (default 24h)",
+    "text": "Khoảng thời gian số liệu: 1h, 24h hoặc 7d (mặc định 24h)"
+  },
+  "cmd.endpoints.opt.method": {
+    "en": "HTTP method for invoke (GET or POST)",
+    "text": "Phương thức HTTP cho invoke (GET hoặc POST)"
+  },
+  "cmd.endpoints.opt.data": {
+    "en": "Request body for invoke: text, @FILE or - for stdin",
+    "text": "Nội dung yêu cầu cho invoke: văn bản, @FILE hoặc - cho stdin"
+  },
+  "cmd.endpoints.opt.content-type": {
+    "en": "Content type of the body (default application/json)",
+    "text": "Kiểu nội dung của phần thân (mặc định application/json)"
+  },
+  "cmd.endpoints.opt.openai": {
+    "en": "Send through the OpenAI-style base URL: PATH is relative to the worker's /v1",
+    "text": "Gửi qua URL cơ sở kiểu OpenAI: PATH tương đối so với /v1 của worker"
+  },
+  "cmd.endpoints.opt.query": {
+    "en": "Query string for submit (without ?)",
+    "text": "Chuỗi truy vấn cho submit (không có ?)"
+  },
+  "cmd.endpoints.opt.webhook": {
+    "en": "Send an endpoint.job.completed webhook when the job ends",
+    "text": "Gửi webhook endpoint.job.completed khi tác vụ kết thúc"
+  },
+  "cmd.endpoints.opt.cost": {
+    "en": "Load units of a job, 1 to 100",
+    "text": "Đơn vị tải của tác vụ, từ 1 đến 100"
+  },
+  "cmd.endpoints.opt.priority": {
+    "en": "submit: priority -10 to 10 (default 0); waiting jobs with a higher priority go to a worker first. Write a negative value as --priority=-5",
+    "text": "submit: mức ưu tiên -10 đến 10 (mặc định 0); job đang chờ có ưu tiên cao hơn được gửi tới worker trước. Viết giá trị âm dạng --priority=-5"
+  },
+  "cmd.endpoints.opt.queue-ttl": {
+    "en": "submit: seconds the job may wait for a worker before it expires, 60 to 3600 (default 3600)",
+    "text": "submit: số giây job được chờ worker trước khi hết hạn, 60 đến 3600 (mặc định 3600)"
+  },
+  "cmd.endpoints.opt.result-ttl": {
+    "en": "submit: seconds the answer is kept, 60 to 86400 (default 86400)",
+    "text": "submit: số giây câu trả lời được giữ lại, 60 đến 86400 (mặc định 86400)"
+  },
+  "cmd.endpoints.opt.status": {
+    "en": "Request log filter: all, 2xx, 4xx, 5xx or queued_out",
+    "text": "Bộ lọc nhật ký yêu cầu: all, 2xx, 4xx, 5xx hoặc queued_out"
+  },
+  "cmd.endpoints.opt.kind": {
+    "en": "Request log filter: all, proxy or job",
+    "text": "Bộ lọc nhật ký yêu cầu: all, proxy hoặc job"
+  },
+  "cmd.endpoints.opt.limit": {
+    "en": "Rows to return (jobs, requests)",
+    "text": "Số hàng cần trả về (jobs, requests)"
+  },
+  "cmd.endpoints.opt.before": {
+    "en": "Request log: rows older than this cursor",
+    "text": "Nhật ký yêu cầu: các hàng cũ hơn con trỏ này"
+  },
+  "cmd.endpoints.opt.csv": {
+    "en": "Request log as CSV text",
+    "text": "Nhật ký yêu cầu dưới dạng văn bản CSV"
+  },
+  "cmd.endpoints.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "group.Storage": {
+    "en": "Storage",
+    "text": "Lưu trữ"
+  },
+  "cmd.secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.volumes.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.volumes.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.volumes.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.volumes.opt.size": {
+    "en": "Size in GB, 10 to 2000",
+    "text": "Kích thước tính bằng GB, từ 10 đến 2000"
+  },
+  "cmd.volumes.opt.plan": {
+    "en": "GPU plan (id or slug) the volume is for: it is created on a machine that offers this plan, and servers with it run there",
+    "text": "Gói GPU (id hoặc slug) mà ổ đĩa dành cho: ổ được tạo trên máy có gói này, và máy chủ dùng nó chạy ở đó"
+  },
+  "cmd.volumes.opt.region": {
+    "en": "No longer used for create (a volume is placed by --plan)",
+    "text": "Không còn dùng khi tạo (ổ đĩa được đặt theo --plan)"
+  },
+  "cmd.volumes.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.transfers.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.transfers.opt.frequency": {
+    "en": "schedule: hourly, daily (default) or weekly",
+    "text": "schedule: hourly, daily (mặc định) hoặc weekly"
+  },
+  "cmd.transfers.opt.weekday": {
+    "en": "schedule, weekly: sunday to saturday (or 0 to 6, 0 = Sunday), UTC",
+    "text": "schedule, weekly: sunday đến saturday (hoặc 0 đến 6, 0 = Chủ nhật), UTC"
+  },
+  "cmd.transfers.opt.hour": {
+    "en": "schedule, daily and weekly: hour of the day 0-23, UTC (daily without it: 24 hours after the last backup)",
+    "text": "schedule, daily và weekly: giờ trong ngày 0-23, UTC (daily không có nó: 24 giờ sau bản sao lưu gần nhất)"
+  },
+  "cmd.transfers.opt.ends": {
+    "en": "schedule: no backup starts after this date and time (such as 2026-12-31T23:59:59Z)",
+    "text": "schedule: không bản sao lưu nào bắt đầu sau ngày giờ này (ví dụ 2026-12-31T23:59:59Z)"
+  },
+  "cmd.transfers.opt.target": {
+    "en": "restore-backup: restore onto this server instead of the backup's own",
+    "text": "restore-backup: khôi phục lên máy chủ này thay cho máy chủ của bản sao lưu"
+  },
+  "cmd.transfers.opt.acknowledge-insecure-host": {
+    "en": "backup, restore: confirm that your cloud credentials may reach a server that is not on a data-centre host (needed only when the platform requires it)",
+    "text": "backup, restore: xác nhận rằng thông tin xác thực đám mây của bạn được phép tới máy chủ không nằm trên máy chủ lưu trữ của trung tâm dữ liệu (chỉ cần khi nền tảng yêu cầu)"
+  },
+  "cmd.cloud-connections.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.cloud-connections.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.cloud-connections.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.cloud-connections.opt.kind": {
+    "en": "s3 or b2",
+    "text": "s3 hoặc b2"
+  },
+  "cmd.cloud-connections.opt.bucket": {
+    "en": "Bucket name",
+    "text": "Tên bucket"
+  },
+  "cmd.cloud-connections.opt.access-key-id": {
+    "en": "Access key id",
+    "text": "Id khóa truy cập"
+  },
+  "cmd.cloud-connections.opt.endpoint": {
+    "en": "S3 endpoint URL (s3 only, required)",
+    "text": "URL endpoint S3 (chỉ s3, bắt buộc)"
+  },
+  "cmd.cloud-connections.opt.region": {
+    "en": "S3 region (s3 only)",
+    "text": "Khu vực S3 (chỉ s3)"
+  },
+  "cmd.cloud-connections.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.registries.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.registries.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.registries.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.registries.opt.username": {
+    "en": "Registry user name",
+    "text": "Tên người dùng sổ đăng ký"
+  },
+  "cmd.registries.opt.rotate-token": {
+    "en": "update: read a new token from stdin",
+    "text": "update: đọc token mới từ stdin"
+  },
+  "cmd.registries.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "group.Access": {
+    "en": "Access",
+    "text": "Truy cập"
+  },
+  "cmd.team.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.team.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.team.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.team.opt.permissions": {
+    "en": "role-create, role-update: comma-separated permission names (see `team roles`)",
+    "text": "role-create, role-update: tên quyền phân tách bằng dấu phẩy (xem `team roles`)"
+  },
+  "cmd.team.opt.description": {
+    "en": "role-create, role-update: short note, up to 200 characters",
+    "text": "role-create, role-update: ghi chú ngắn, tối đa 200 ký tự"
+  },
+  "cmd.team.opt.role": {
+    "en": "invite: admin, member (default) or a custom role id",
+    "text": "invite: admin, member (mặc định) hoặc id của một vai trò tùy chỉnh"
+  },
+  "cmd.team.opt.idempotency-key": {
+    "en": "invite: reuse a key to make a retry safe",
+    "text": "invite: dùng lại một khóa để việc thử lại an toàn"
+  },
+  "cmd.team.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.webhooks.opt.url": {
+    "en": "update: the new HTTPS address",
+    "text": "update: địa chỉ HTTPS mới"
+  },
+  "cmd.webhooks.opt.active": {
+    "en": "update: on or off (off pauses deliveries)",
+    "text": "update: on hoặc off (off tạm dừng việc gửi)"
+  },
+  "cmd.webhooks.opt.events": {
+    "en": "Comma-separated event types (see `webhooks list`)",
+    "text": "Các loại sự kiện phân tách bằng dấu phẩy (xem `webhooks list`)"
+  },
+  "cmd.webhooks.opt.description": {
+    "en": "Short note, up to 120 characters",
+    "text": "Ghi chú ngắn, tối đa 120 ký tự"
+  },
+  "cmd.webhooks.opt.limit": {
+    "en": "Deliveries to show, 1 to 100",
+    "text": "Số lần gửi cần hiển thị, từ 1 đến 100"
+  },
+  "cmd.webhooks.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.support.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.support.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.support.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.support.opt.status": {
+    "en": "Only open, pending or closed tickets",
+    "text": "Chỉ các phiếu đang mở, đang chờ hoặc đã đóng"
+  },
+  "cmd.support.opt.message": {
+    "en": "open: the text of the ticket (- reads stdin)",
+    "text": "open: nội dung phiếu (- đọc stdin)"
+  },
+  "cmd.support.opt.category": {
+    "en": "open: ticket category",
+    "text": "open: danh mục của phiếu"
+  },
+  "cmd.support.opt.priority": {
+    "en": "open: low, normal or high",
+    "text": "open: low, normal hoặc high"
+  },
+  "cmd.support.opt.server": {
+    "en": "open: a related server ID",
+    "text": "open: id của một máy chủ liên quan"
+  },
+  "cmd.support.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.api-keys.opt.scope": {
+    "en": "read, servers or full (default full)",
+    "text": "read, servers hoặc full (mặc định full)"
+  },
+  "cmd.api-keys.opt.expires": {
+    "en": "Expiry: 30d, 12h, a date (2027-01-31) or an ISO timestamp",
+    "text": "Hết hạn: 30d, 12h, một ngày (2027-01-31) hoặc dấu thời gian ISO"
+  },
+  "cmd.api-keys.opt.allowed-ip": {
+    "en": "Only accept the key from this IP or CIDR, repeatable (up to 20)",
+    "text": "Chỉ chấp nhận khóa từ IP hoặc CIDR này, có thể lặp lại (tối đa 20)"
+  },
+  "cmd.api-keys.opt.permission": {
+    "en": "Limit the key to this permission (for example servers.view), repeatable",
+    "text": "Giới hạn khóa ở quyền này (ví dụ servers.view), có thể lặp lại"
+  },
+  "cmd.api-keys.opt.endpoint": {
+    "en": "Bind the key to one serverless endpoint (ID): it can then only call that endpoint",
+    "text": "Gắn khóa với một endpoint serverless (ID): khi đó nó chỉ gọi được endpoint đó"
+  },
+  "cmd.api-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.activity.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.activity.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.activity.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.activity.opt.category": {
+    "en": "signIn, team, keys, servers, billing or settings",
+    "text": "signIn, team, keys, servers, billing hoặc settings"
+  },
+  "cmd.activity.opt.actor": {
+    "en": "Only this actor (a member user id or an API key id)",
+    "text": "Chỉ tác nhân này (id người dùng của thành viên hoặc id khóa API)"
+  },
+  "cmd.activity.opt.from": {
+    "en": "Start (inclusive)",
+    "text": "Bắt đầu (bao gồm)"
+  },
+  "cmd.activity.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Kết thúc (không bao gồm)"
+  },
+  "cmd.notifications.opt.limit": {
+    "en": "inbox: 1 to 100 (default 20)",
+    "text": "inbox: từ 1 đến 100 (mặc định 20)"
+  },
+  "cmd.notifications.opt.email": {
+    "en": "Email for this category: on or off",
+    "text": "Email cho danh mục này: on hoặc off"
+  },
+  "cmd.notifications.opt.in-app": {
+    "en": "In-app for this category: on or off",
+    "text": "Trong ứng dụng cho danh mục này: on hoặc off"
+  },
+  "cmd.notifications.opt.webhook": {
+    "en": "Organization webhook for this category: on or off",
+    "text": "Webhook của tổ chức cho danh mục này: on hoặc off"
+  },
+  "group.Billing": {
+    "en": "Billing",
+    "text": "Thanh toán"
+  },
+  "cmd.usage.opt.from": {
+    "en": "Start (inclusive), 2026-11-01 or a timestamp",
+    "text": "Bắt đầu (bao gồm), 2026-11-01 hoặc một dấu thời gian"
+  },
+  "cmd.usage.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Kết thúc (không bao gồm)"
+  },
+  "cmd.usage.opt.by-day": {
+    "en": "Group by day instead of by server",
+    "text": "Nhóm theo ngày thay vì theo máy chủ"
+  },
+  "cmd.usage.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.usage.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.usage.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.ledger.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.ledger.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.ledger.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.ledger.opt.type": {
+    "en": "topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "topup, usage, refund, adjustment, subscription_credit, promo hoặc reservation"
+  },
+  "cmd.ledger.opt.server": {
+    "en": "Only the charges and credits of this server",
+    "text": "Chỉ các khoản phí và tín dụng của máy chủ này"
+  },
+  "cmd.ledger.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "Từ ngày hoặc thời điểm này (bao gồm), ví dụ 2026-11-01"
+  },
+  "cmd.ledger.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Trước ngày hoặc thời điểm này (không bao gồm)"
+  },
+  "cmd.ledger.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "Tệp PDF đầu ra (mặc định: apidly-statement-YYYY-MM.pdf hoặc apidly-receipt-ID.pdf)"
+  },
+  "cmd.ledger.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "Ngôn ngữ của nhãn trong PDF (mã ngôn ngữ như de; tiếng Anh khi phông của PDF không vẽ được)"
+  },
+  "cmd.invoices.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.invoices.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.invoices.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.invoices.opt.kind": {
+    "en": "topup, subscription or statement",
+    "text": "topup, subscription hoặc statement"
+  },
+  "cmd.invoices.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "Từ ngày hoặc thời điểm này (bao gồm), ví dụ 2026-11-01"
+  },
+  "cmd.invoices.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Trước ngày hoặc thời điểm này (không bao gồm)"
+  },
+  "cmd.statements.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.statements.opt.all": {
+    "en": "Follow every page",
+    "text": "Đi theo mọi trang"
+  },
+  "cmd.statements.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.statements.opt.csv": {
+    "en": "show: print the CSV download",
+    "text": "show: in bản tải xuống CSV"
+  },
+  "cmd.statements.opt.pdf": {
+    "en": "show: save the statement as a PDF file",
+    "text": "show: lưu bản sao kê dưới dạng tệp PDF"
+  },
+  "cmd.statements.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "Tệp PDF đầu ra (mặc định: apidly-statement-YYYY-MM.pdf hoặc apidly-receipt-ID.pdf)"
+  },
+  "cmd.statements.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "Ngôn ngữ của nhãn trong PDF (mã ngôn ngữ như de; tiếng Anh khi phông của PDF không vẽ được)"
+  },
+  "cmd.topup.opt.accept-terms": {
+    "en": "Confirm the express request and acknowledgement the console asks for",
+    "text": "Xác nhận yêu cầu rõ ràng và sự thừa nhận mà bảng điều khiển yêu cầu"
+  },
+  "cmd.topup.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Dùng lại để việc thử lại an toàn (mặc định: ngẫu nhiên)"
+  },
+  "cmd.budget.opt.monthly": {
+    "en": "Monthly budget in USD, or none",
+    "text": "Ngân sách hằng tháng tính bằng USD hoặc none"
+  },
+  "cmd.budget.opt.alert": {
+    "en": "Comma-separated percent levels from 50, 80, 100",
+    "text": "Các ngưỡng phần trăm phân tách bằng dấu phẩy trong 50, 80, 100"
+  },
+  "cmd.budget.opt.hard-stop": {
+    "en": "Stop servers when the budget is reached",
+    "text": "Dừng máy chủ khi đạt ngân sách"
+  },
+  "cmd.budget.opt.no-hard-stop": {
+    "en": "Only alert at the budget",
+    "text": "Chỉ cảnh báo khi đạt ngân sách"
+  },
+  "cmd.budget.opt.confirm-hard-stop": {
+    "en": "Acknowledge that a hard stop stops running servers",
+    "text": "Xác nhận rằng việc dừng cứng sẽ dừng các máy chủ đang chạy"
+  },
+  "cmd.budget.opt.low-balance": {
+    "en": "Warn when the balance falls below this many USD, or none",
+    "text": "Cảnh báo khi số dư xuống dưới bấy nhiêu USD, hoặc none"
+  },
+  "cmd.billing-details.summary": {
+    "en": "Show or change the billing name, address and tax ID",
+    "text": "Hiển thị hoặc thay đổi tên thanh toán, địa chỉ và mã số thuế"
+  },
+  "cmd.billing-details.opt.name": {
+    "en": "Billing name",
+    "text": "Tên thanh toán"
+  },
+  "cmd.billing-details.opt.line1": {
+    "en": "Address line 1",
+    "text": "Địa chỉ, dòng 1"
+  },
+  "cmd.billing-details.opt.line2": {
+    "en": "Address line 2",
+    "text": "Địa chỉ, dòng 2"
+  },
+  "cmd.billing-details.opt.city": {
+    "en": "City",
+    "text": "Thành phố"
+  },
+  "cmd.billing-details.opt.state": {
+    "en": "State or region",
+    "text": "Bang hoặc khu vực"
+  },
+  "cmd.billing-details.opt.postal-code": {
+    "en": "Postal code",
+    "text": "Mã bưu chính"
+  },
+  "cmd.billing-details.opt.country": {
+    "en": "Country code",
+    "text": "Mã quốc gia"
+  },
+  "cmd.billing-details.opt.tax-id": {
+    "en": "Tax or VAT id",
+    "text": "Mã số thuế hoặc VAT"
+  },
+  "cmd.billing-details.opt.file": {
+    "en": "JSON with the fields to change (- for stdin)",
+    "text": "JSON gồm các trường cần thay đổi (- cho stdin)"
+  },
+  "cmd.invoice.opt.out": {
+    "en": "Output file (default: apidly-invoice-ID.html; - prints it)",
+    "text": "Tệp đầu ra (mặc định: apidly-invoice-ID.html; - để in ra)"
+  },
+  "cmd.invoice.opt.lang": {
+    "en": "Label language (a locale code such as de)",
+    "text": "Ngôn ngữ nhãn (mã ngôn ngữ như de)"
+  },
+  "cmd.export.opt.group-by": {
+    "en": "usage: how rows are grouped (default instance)",
+    "text": "usage: cách gom nhóm các dòng (mặc định instance)"
+  },
+  "cmd.export.opt.type": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "ledger: topup, usage, refund, adjustment, subscription_credit, promo hoặc reservation"
+  },
+  "cmd.export.opt.category": {
+    "en": "activity: signIn, team, keys, servers, billing or settings",
+    "text": "activity: signIn, team, keys, servers, billing hoặc settings"
+  },
+  "cmd.export.opt.actor": {
+    "en": "activity: a member user id or an API key id",
+    "text": "activity: ID người dùng của thành viên hoặc ID khóa API"
+  },
+  "cmd.export.opt.from": {
+    "en": "Start (inclusive), e.g. 2026-11-01",
+    "text": "Bắt đầu (bao gồm), ví dụ 2026-11-01"
+  },
+  "cmd.export.opt.to": {
+    "en": "End (usage and ledger: exclusive; activity: last day)",
+    "text": "Kết thúc (usage và ledger: không bao gồm; activity: ngày cuối)"
+  },
+  "cmd.export.opt.out": {
+    "en": "Output file (default: prints the file)",
+    "text": "Tệp đầu ra (mặc định: in tệp ra)"
+  },
+  "cmd.refund.opt.reason": {
+    "en": "Why, 10 to 2000 characters",
+    "text": "Lý do, 10 đến 2000 ký tự"
+  },
+  "cmd.refund.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Idempotency-Key của riêng bạn (lần thử lại với nó không bao giờ bị lặp)"
+  },
+  "cmd.refund.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "h.output": {
+    "en": "Lists, pages and output",
+    "text": "Danh sách, trang và đầu ra"
+  },
+  "p.output.pages": {
+    "en": "Every list command takes `--limit N` (default 50), `--all` to follow every page, and `--cursor C` to continue from a `nextCursor`. When a list is cut short the command says so on stderr.",
+    "text": "Mọi lệnh liệt kê đều nhận `--limit N` (mặc định 50), `--all` để đi theo mọi trang và `--cursor C` để tiếp tục từ một `nextCursor`. Khi một danh sách bị cắt bớt, lệnh sẽ thông báo ở stderr."
+  },
+  "p.output.formats": {
+    "en": "`--output table` is the default. `--output json` (or `--json`) prints the API's own JSON, including `nextCursor`. `--output yaml` prints the same data as YAML. Errors go to stderr, as JSON when the output is not a table. Exit code `0` is success, `1` a failure, `2` a typing mistake, `3` from `apidly plan --detailed-exitcode` when applying would change something, and `130` when Ctrl-C interrupted a wait (the server is left as it is).",
+    "text": "`--output table` là mặc định. `--output json` (hoặc `--json`) in JSON của chính API, bao gồm `nextCursor`. `--output yaml` in cùng dữ liệu dưới dạng YAML. Lỗi đi vào stderr, dưới dạng JSON khi đầu ra không phải bảng. Mã thoát `0` là thành công, `1` là thất bại, `2` là gõ sai, `3` đến từ `apidly plan --detailed-exitcode` khi việc áp dụng sẽ thay đổi điều gì đó, và `130` khi Ctrl-C ngắt một lần chờ (máy chủ được giữ nguyên)."
+  },
+  "h.completion": {
+    "en": "Shell completion",
+    "text": "Tự động hoàn thành của shell"
+  },
+  "p.completion": {
+    "en": "Generated from the same command table, so new commands and flags appear without any change to the scripts.",
+    "text": "Được tạo từ cùng một bảng lệnh, nên các lệnh và cờ mới xuất hiện mà không cần thay đổi gì trong tập lệnh."
+  },
+  "h.errors": {
+    "en": "Errors",
+    "text": "Lỗi"
+  },
+  "p.errors.intro": {
+    "en": "Every API error prints the API's own sentence, the error code, a `Next:` line with the command to run where there is one, a help link when the API sends one, and the request id to quote to support. `--debug` also prints the raw response (address, status, headers and body). An unknown command suggests the closest one.",
+    "text": "Mỗi lỗi API in câu của chính API, mã lỗi, một dòng `Next:` với lệnh cần chạy khi có, liên kết trợ giúp khi API gửi, và ID yêu cầu để báo cho bộ phận hỗ trợ. `--debug` in thêm phản hồi thô (địa chỉ, trạng thái, header và body). Lệnh không xác định sẽ gợi ý lệnh gần nhất."
+  },
+  "li.errors.key": {
+    "en": "Key missing or rejected: run `apidly init`.",
+    "text": "Thiếu khóa hoặc bị từ chối: chạy `apidly init`."
+  },
+  "li.errors.balance": {
+    "en": "Balance too low: the message links to the billing page in the console. See [billing and balance](/docs/billing-and-balance).",
+    "text": "Số dư quá thấp: thông báo liên kết tới trang thanh toán của bảng điều khiển. Xem [thanh toán và số dư](/docs/billing-and-balance)."
+  },
+  "li.errors.rate": {
+    "en": "Too many requests: the message says how many seconds to wait. Limits are in the [API reference](/docs/api-reference#rate-limits).",
+    "text": "Quá nhiều yêu cầu: thông báo cho biết cần chờ bao nhiêu giây. Giới hạn nằm trong [tham chiếu API](/docs/api-reference#giới-hạn-tốc-độ)."
+  },
+  "p.errors.delete": {
+    "en": "Deleting a server needs a key created by an owner or admin.",
+    "text": "Xóa máy chủ cần một khóa do chủ sở hữu hoặc quản trị viên tạo."
+  },
+  "h.settings": {
+    "en": "Settings",
+    "text": "Cài đặt"
+  },
+  "p.settings": {
+    "en": "`APIDLY_API_KEY` overrides the saved key. `--api-url`, `APIDLY_API_URL` or `apidly config set api-url URL` sets the address of the service, for example when you use your own domain.",
+    "text": "`APIDLY_API_KEY` ghi đè khóa đã lưu. `--api-url`, `APIDLY_API_URL` hoặc `apidly config set api-url URL` đặt địa chỉ của dịch vụ, ví dụ khi bạn dùng tên miền riêng."
+  },
+  "p.settings.sdks": {
+    "en": "For code instead of a shell, see the [SDKs](/docs/sdks).",
+    "text": "Nếu bạn cần mã thay vì shell, xem [SDK](/docs/sdks)."
+  },
+  "cmd.ledger.opt.type.off": {
+    "en": "topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "topup, usage, refund, adjustment, subscription_credit hoặc promo"
+  },
+  "cmd.export.opt.type.off": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "ledger: topup, usage, refund, adjustment, subscription_credit hoặc promo"
+  },
+  "cmd.recreate.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "Bỏ qua bước gõ xác nhận (cần khi không chạy trong terminal)"
+  },
+  "cmd.recycle.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "Bỏ qua bước gõ xác nhận (cần khi không chạy trong terminal)"
+  },
+  "cmd.clone.summary": {
+    "en": "Launch a copy of a server: same plan, template, disk, keys, variables and tags",
+    "text": "Khởi chạy bản sao của máy chủ: cùng gói, mẫu, đĩa, khóa, biến và thẻ"
+  },
+  "cmd.deployments.opt.label": {
+    "en": "again: a label for the new server (default: the same)",
+    "text": "again: nhãn cho máy chủ mới (mặc định: như cũ)"
+  },
+  "cmd.deployments.opt.idempotency-key": {
+    "en": "again: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "again: Idempotency-Key của riêng bạn (lần thử lại với nó không bao giờ chạy hai lần)"
+  },
+  "cmd.automation.opt.weeks": {
+    "en": "calendar: how many weeks ahead (1 to 12, default 4)",
+    "text": "calendar: bao nhiêu tuần tới (1 đến 12, mặc định 4)"
+  },
+  "cmd.automation.opt.out": {
+    "en": "calendar: write to this file (default: print it)",
+    "text": "calendar: ghi vào tệp này (mặc định: in ra)"
+  },
+  "cmd.clone.opt.label": {
+    "en": "Label of the copy (default: \"<label> copy\")",
+    "text": "Nhãn của bản sao (mặc định: \"<label> copy\")"
+  },
+  "cmd.clone.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Idempotency-Key của riêng bạn (lần thử lại với nó không bao giờ chạy hai lần)"
+  },
+  "cmd.usage.opt.by": {
+    "en": "Group by instance, day, gpu, member, template, tag (a server with several tags counts under each) or api-key (the key each server was launched with)",
+    "text": "Nhóm theo instance, day, gpu, member, template, tag (máy chủ có nhiều thẻ được tính dưới mỗi thẻ) hoặc api-key (khóa dùng để khởi chạy từng máy chủ)"
+  },
+  "cmd.profile.summary": {
+    "en": "Show or change your display name, language and time zone",
+    "text": "Xem hoặc đổi tên hiển thị, ngôn ngữ và múi giờ"
+  },
+  "cmd.org.opt.ssh-key": {
+    "en": "defaults: SSH key preselected on every launch, repeatable; none = no key, unset = not chosen",
+    "text": "defaults: khóa SSH được chọn sẵn mỗi lần khởi chạy, lặp lại được; none = không có khóa, unset = chưa chọn"
+  },
+  "cmd.org.opt.auto-stop": {
+    "en": "defaults: stop new servers after HOURS of running (1 to 720); none = no automatic stop, unset = not chosen",
+    "text": "defaults: dừng máy chủ mới sau HOURS giờ chạy (1 đến 720); none = không tự động dừng, unset = chưa chọn"
+  },
+  "cmd.org.opt.region": {
+    "en": "defaults: preferred region for plan suggestions (na, eu, ap, other); any = no preference",
+    "text": "defaults: khu vực ưu tiên cho gợi ý gói (na, eu, ap, other); any = không ưu tiên"
+  },
+  "cmd.profile.opt.name": {
+    "en": "set: display name (1 to 80 characters)",
+    "text": "set: tên hiển thị (1 đến 80 ký tự)"
+  },
+  "cmd.profile.opt.locale": {
+    "en": "set: language of mail, for example de or pt-BR",
+    "text": "set: ngôn ngữ của e-mail, ví dụ de hoặc pt-BR"
+  },
+  "cmd.profile.opt.time-zone": {
+    "en": "set: IANA time zone for dates in mail (Europe/Berlin), or utc",
+    "text": "set: múi giờ IANA cho ngày tháng trong e-mail (Europe/Berlin), hoặc utc"
+  },
+  "cmd.servers.opt.clear": {
+    "en": "note: remove the note",
+    "text": "note: xóa ghi chú"
+  },
+  "cmd.sub-accounts.summary": {
+    "en": "List, create, limit, pause, resume and close sub-accounts of your organization",
+    "text": "Liệt kê, tạo, đặt hạn mức, tạm dừng, tiếp tục và đóng tài khoản con của tổ chức"
+  },
+  "cmd.credit-transfers.summary": {
+    "en": "Move paid credit between your organization and its sub-accounts",
+    "text": "Chuyển tín dụng đã thanh toán giữa tổ chức và các tài khoản con"
+  },
+  "cmd.sign-ins.summary": {
+    "en": "Your recent sign-ins: time, method, network and device family (needs a full key)",
+    "text": "Các lần đăng nhập gần đây: thời gian, phương thức, mạng và loại thiết bị (cần khóa full)"
+  },
+  "cmd.networks.summary": {
+    "en": "Networks your organization was used from in the last 90 days",
+    "text": "Các mạng đã dùng tổ chức của bạn trong 90 ngày qua"
+  },
+  "cmd.sub-accounts.opt.limit": {
+    "en": "create, set: monthly spending limit in US dollars, or none",
+    "text": "create, set: hạn mức chi tiêu hằng tháng bằng đô la Mỹ, hoặc none"
+  },
+  "cmd.sub-accounts.opt.name": {
+    "en": "set: new name",
+    "text": "set: tên mới"
+  },
+  "cmd.credit-transfers.opt.note": {
+    "en": "to, from: note on both statements (up to 200 characters)",
+    "text": "to, from: ghi chú trên cả hai sao kê (tối đa 200 ký tự)"
+  },
+  "cmd.sub-accounts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.credit-transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.credit-transfers.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Idempotency-Key của riêng bạn (lần thử lại với nó không bao giờ bị lặp)"
+  },
+  "cmd.webhooks.opt.format": {
+    "en": "json (signed envelope, default), slack, discord or teams (a short message posted to that app's incoming-webhook URL, no signature)",
+    "text": "json (phong bì có chữ ký, mặc định), slack, discord hoặc teams (một tin nhắn ngắn gửi đến URL webhook đến của ứng dụng đó, không có chữ ký)"
+  },
+  "cmd.promo.summary": {
+    "en": "Redeem a promo code (promotional credit, never refundable)",
+    "text": "Đổi mã khuyến mãi (tín dụng khuyến mãi, không bao giờ được hoàn lại)"
+  },
+  "cmd.run.summary": {
+    "en": "Run an open model by name: we pick the template, the GPU and the disk, show the price, then start it",
+    "text": "Chạy một mô hình mở theo tên: chúng tôi chọn mẫu, GPU và ổ đĩa, hiển thị giá rồi khởi động"
+  },
+  "cmd.run.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "Mức tối đa cho mỗi giờ chạy, USD, đã gồm ổ đĩa (ví dụ 0.50)"
+  },
+  "cmd.run.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Bạn cần trong bao lâu: báo giá trước và đặt dừng tự động (mặc định 2, từ 0.25 đến 720)"
+  },
+  "cmd.run.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Không đặt dừng tự động (chạy đến khi bạn dừng)"
+  },
+  "cmd.run.opt.label": {
+    "en": "Server label",
+    "text": "Nhãn máy chủ"
+  },
+  "cmd.run.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Không chờ máy chủ chạy"
+  },
+  "cmd.run.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Số giây chờ máy chủ (mặc định 900)"
+  },
+  "cmd.run.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Không yêu cầu xác nhận"
+  },
+  "cmd.endpoints.opt.session": {
+    "en": "invoke: sticky session; calls with the same ID reach the same worker (X-Session-Id)",
+    "text": "invoke: phiên cố định; các lệnh gọi cùng ID đến cùng một worker (X-Session-Id)"
+  },
+  "cmd.deploy.opt.self-stop": {
+    "en": "Give the server a key (GPU_SERVER_KEY) that can only stop or destroy this server, so a script can end it when done",
+    "text": "Cấp cho máy chủ một khóa (GPU_SERVER_KEY) chỉ có thể dừng hoặc xóa máy chủ này, để một tập lệnh có thể kết thúc nó khi xong việc"
+  },
+  "cmd.endpoints.opt.keep-env": {
+    "en": "update: keep this stored variable as it is, repeatable (its value is never shown again); variables not kept and not in --env are removed",
+    "text": "update: giữ nguyên biến đã lưu này, có thể lặp lại (giá trị của nó không bao giờ được hiển thị lại); các biến không được giữ và không có trong --env sẽ bị xóa"
+  },
+  "cmd.endpoints.opt.keep-other-env": {
+    "en": "update: keep every stored variable not named in --env/--env-file, so you change one value without sending the others",
+    "text": "update: giữ mọi biến đã lưu không có tên trong --env/--env-file, để bạn đổi một giá trị mà không phải gửi các giá trị khác"
+  },
+  "cmd.api-keys.opt.name": {
+    "en": "update: the new name",
+    "text": "update: tên mới"
+  },
+  "cmd.api-keys.opt.any-ip": {
+    "en": "update: remove the IP allowlist",
+    "text": "update: xóa danh sách IP được phép"
+  },
+  "cmd.api-keys.opt.grace": {
+    "en": "rotate: how long the old secret keeps working: 0 (default, revoked at once), 30m, 1h ... up to 24h",
+    "text": "rotate: bí mật cũ còn hoạt động trong bao lâu: 0 (mặc định, thu hồi ngay), 30m, 1h ... tối đa 24h"
+  },
+  "cmd.api-keys.opt.monthly-limit": {
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
+    "text": "create, limit: giới hạn chi tiêu hằng tháng bằng USD cho các máy chủ và endpoint khởi chạy bằng khóa (none để xóa). Khi đạt giới hạn, các lần khởi chạy và khởi động mới bằng khóa bị từ chối; máy chủ đang chạy không bị dừng"
+  },
+  "cmd.endpoints.opt.model": {
+    "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",
+    "text": "create: ID mô hình (ID trên Hub, địa chỉ hoặc slug của trang mô hình) thay cho --plan/--template/--disk; máy chủ sẽ chọn"
+  },
+  "cmd.endpoints.opt.hf-token-secret": {
+    "en": "create --model: name of a stored secret holding a Hub access token, for a gated model",
+    "text": "create --model: tên một secret đã lưu chứa token truy cập Hub, cho mô hình bị giới hạn truy cập"
+  },
+  "cmd.endpoints.opt.dry-run": {
+    "en": "create --model: show the GPU, disk and hourly price that would be chosen, without creating anything",
+    "text": "create --model: hiển thị GPU, ổ đĩa và giá theo giờ sẽ được chọn, không tạo gì cả"
+  },
+  "cmd.schedule.summary": {
+    "en": "Schedule one action for a set time: start, stop or delete a server, or launch a saved request again",
+    "text": "Lên lịch một hành động vào thời điểm định sẵn: khởi động, dừng hoặc xóa máy chủ, hoặc chạy lại một yêu cầu đã lưu"
+  },
+  "cmd.scoped-secrets.summary": {
+    "en": "List, set or delete secrets that only one template or endpoint can use (values are write-only)",
+    "text": "Liệt kê, đặt hoặc xóa bí mật chỉ một mẫu hoặc một endpoint dùng được (giá trị chỉ ghi)"
+  },
+  "cmd.schedule.opt.at": {
+    "en": "When: an ISO 8601 time with a zone, or +30m, +3h, +2d from now",
+    "text": "Khi nào: thời gian ISO 8601 kèm múi giờ, hoặc +30m, +3h, +2d kể từ bây giờ"
+  },
+  "cmd.schedule.opt.tz": {
+    "en": "Time zone the console shows the time in (default: this computer's)",
+    "text": "Múi giờ mà bảng điều khiển dùng để hiển thị thời gian (mặc định: của máy tính này)"
+  },
+  "cmd.schedule.opt.label": {
+    "en": "launch: name of the new server",
+    "text": "launch: tên máy chủ mới"
+  },
+  "cmd.schedule.opt.server": {
+    "en": "ls: only this server",
+    "text": "ls: chỉ máy chủ này"
+  },
+  "cmd.schedule.opt.status": {
+    "en": "ls: only this status",
+    "text": "ls: chỉ trạng thái này"
+  },
+  "cmd.scoped-secrets.opt.template": {
+    "en": "Only launches of this template can use it",
+    "text": "Chỉ các lần khởi chạy của mẫu này mới dùng được"
+  },
+  "cmd.scoped-secrets.opt.endpoint": {
+    "en": "Only workers of this endpoint can use it",
+    "text": "Chỉ worker của endpoint này mới dùng được"
+  },
+  "cmd.schedule.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.scoped-secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.schedule.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Idempotency-Key của riêng bạn (lần thử lại với nó không bao giờ bị lặp)"
+  },
+  "cmd.alerts.summary": {
+    "en": "Notify-only alerts: GPU idle, disk or GPU memory full, server stopped, spend today",
+    "text": "Cảnh báo chỉ thông báo: GPU nhàn rỗi, đĩa hoặc bộ nhớ GPU đầy, máy chủ dừng, chi tiêu hôm nay"
+  },
+  "cmd.alerts.opt.server": {
+    "en": "One server (default: every server of the organization)",
+    "text": "Một máy chủ (mặc định: mọi máy chủ của tổ chức)"
+  },
+  "cmd.alerts.opt.percent": {
+    "en": "gpu_idle: under this (1-50); disk_full, gpu_memory: at or above (50-99)",
+    "text": "gpu_idle: dưới giá trị này (1-50); disk_full, gpu_memory: bằng hoặc trên giá trị này (50-99)"
+  },
+  "cmd.alerts.opt.minutes": {
+    "en": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 or 1440",
+    "text": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 hoặc 1440"
+  },
+  "cmd.alerts.opt.amount": {
+    "en": "spend_today: US dollars",
+    "text": "spend_today: đô la Mỹ"
+  },
+  "cmd.alerts.opt.enabled": {
+    "en": "on or off",
+    "text": "on hoặc off"
+  },
+  "cmd.alerts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.plan.summary": {
+    "en": "Show what `apidly apply` would create, change or leave for an apidly.yaml file, and the price; changes nothing",
+    "text": "Cho biết `apidly apply` sẽ tạo, thay đổi hoặc giữ nguyên gì cho một tệp apidly.yaml, và giá; không thay đổi gì"
+  },
+  "cmd.apply.summary": {
+    "en": "Create and change what an apidly.yaml file describes, after showing the plan and asking",
+    "text": "Tạo và thay đổi những gì tệp apidly.yaml mô tả, sau khi hiển thị kế hoạch và hỏi"
+  },
+  "cmd.plan.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "Tệp (mặc định apidly.yaml trong thư mục này; - cho stdin)"
+  },
+  "cmd.apply.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "Tệp (mặc định apidly.yaml trong thư mục này; - cho stdin)"
+  },
+  "cmd.plan.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Từ chối khi những gì sẽ được tạo tốn hơn số đô la Mỹ mỗi giờ này"
+  },
+  "cmd.apply.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Từ chối khi những gì sẽ được tạo tốn hơn số đô la Mỹ mỗi giờ này"
+  },
+  "cmd.plan.opt.prune": {
+    "en": "Show the servers of this stack that are no longer in the file as deleted",
+    "text": "Hiển thị là đã xóa các máy chủ của stack này không còn trong tệp"
+  },
+  "cmd.plan.opt.detailed-exitcode": {
+    "en": "Exit with code 3 when apply would change something, 0 when it has nothing to do (1 is a failure, 2 a typing mistake)",
+    "text": "Thoát với mã 3 khi apply sẽ thay đổi điều gì đó, và 0 khi không có gì để làm (1 là thất bại, 2 là gõ sai)"
+  },
+  "cmd.apply.opt.prune": {
+    "en": "Also destroy the servers that carry this stack's tag but are no longer in the file",
+    "text": "Hủy cả các máy chủ mang thẻ của stack này nhưng không còn trong tệp"
+  },
+  "cmd.apply.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.export.opt.stack": {
+    "en": "stack: the stack name to write (default main); servers of other stacks are left out",
+    "text": "stack: tên stack được ghi (mặc định main); máy chủ của các stack khác bị bỏ qua"
+  },
+  "cmd.volumes.opt.url": {
+    "en": "import: a public https:// address to download",
+    "text": "import: địa chỉ https:// công khai để tải xuống"
+  },
+  "cmd.volumes.opt.file-name": {
+    "en": "import --url: file name in the volume",
+    "text": "import --url: tên tệp trong ổ đĩa"
+  },
+  "cmd.volumes.opt.sha256": {
+    "en": "import --url: expected SHA-256 of the file",
+    "text": "import --url: SHA-256 dự kiến của tệp"
+  },
+  "cmd.volumes.opt.hf": {
+    "en": "import: a Hugging Face repository id (owner/name)",
+    "text": "import: mã kho Hugging Face (chủ_sở_hữu/tên)"
+  },
+  "cmd.volumes.opt.dataset": {
+    "en": "import --hf: the repository is a dataset",
+    "text": "import --hf: kho là một bộ dữ liệu"
+  },
+  "cmd.volumes.opt.revision": {
+    "en": "import --hf: branch, tag or commit (default main)",
+    "text": "import --hf: nhánh, thẻ hoặc commit (mặc định main)"
+  },
+  "cmd.volumes.opt.bucket": {
+    "en": "import: id of the connection to your bucket",
+    "text": "import: mã của kết nối tới bucket của bạn"
+  },
+  "cmd.volumes.opt.path": {
+    "en": "import --bucket: folder inside the bucket",
+    "text": "import --bucket: thư mục trong bucket"
+  },
+  "cmd.volumes.opt.folder": {
+    "en": "import: folder inside the volume (default its root)",
+    "text": "import: thư mục trong ổ đĩa (mặc định là thư mục gốc)"
+  },
+  "cmd.volumes.opt.expected-gb": {
+    "en": "import: expected size in GB, for the estimate",
+    "text": "import: kích thước dự kiến tính bằng GB, để ước tính"
+  },
+  "cmd.volumes.opt.max-minutes": {
+    "en": "import: the import machine is destroyed after this many minutes (10 to 360, default 60)",
+    "text": "import: máy nhập bị xóa sau số phút này (10 đến 360, mặc định 60)"
+  },
+  "cmd.volumes.opt.token-secret": {
+    "en": "import --hf: name of a secret holding an access token (gated or private repositories)",
+    "text": "import --hf: tên bí mật chứa mã truy cập (kho bị giới hạn hoặc riêng tư)"
+  },
+  "cmd.credit-transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Trả về tối đa N mục (mặc định 50)"
+  },
+  "cmd.credit-transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Tiếp tục từ một nextCursor"
+  },
+  "cmd.deploy.opt.dry-run": {
+    "en": "Check the request and show its price per hour (and anything that would refuse it, such as a low balance); creates nothing",
+    "text": "Kiểm tra yêu cầu và hiển thị giá mỗi giờ (cùng mọi lý do khiến nó bị từ chối, như số dư thấp); không tạo gì cả"
+  },
+  "cmd.ssh-config.summary": {
+    "en": "Print SSH config entries for your running servers, or keep them in ~/.ssh/config (then `ssh ID` just works)",
+    "text": "In các mục cấu hình SSH cho máy chủ đang chạy, hoặc giữ chúng trong ~/.ssh/config (sau đó `ssh ID` dùng được ngay)"
+  },
+  "cmd.ssh-config.opt.identity": {
+    "en": "Private key file to add as IdentityFile",
+    "text": "Tệp khóa riêng được thêm làm IdentityFile"
+  },
+  "cmd.ssh-config.opt.write": {
+    "en": "Keep the entries in a marked block of the SSH config file; a later run replaces only that block",
+    "text": "Giữ các mục trong một khối có đánh dấu của tệp cấu hình SSH; lần chạy sau chỉ thay khối đó"
+  },
+  "cmd.ssh-config.opt.file": {
+    "en": "--write: config file to update (default ~/.ssh/config)",
+    "text": "--write: tệp cấu hình cần cập nhật (mặc định ~/.ssh/config)"
+  },
+  "cmd.servers.opt.watch": {
+    "en": "List: redraw the list every 5 seconds until Ctrl-C",
+    "text": "Danh sách: vẽ lại danh sách mỗi 5 giây cho đến khi nhấn Ctrl-C"
+  },
+  "cmd.templates.opt.search": {
+    "en": "List: only templates whose name, slug, summary, image or category contains this text",
+    "text": "Danh sách: chỉ các mẫu có tên, slug, tóm tắt, image hoặc danh mục chứa văn bản này"
+  },
+  "cmd.templates.opt.category": {
+    "en": "List: only this category (base, llm, image, notebook, training or custom)",
+    "text": "Danh sách: chỉ danh mục này (base, llm, image, notebook, training hoặc custom)"
+  },
+  "cmd.templates.opt.own": {
+    "en": "List: only your organization's own templates",
+    "text": "Danh sách: chỉ các mẫu riêng của tổ chức bạn"
+  },
+  "cmd.templates.opt.builtin": {
+    "en": "List: only the public catalogue",
+    "text": "Danh sách: chỉ danh mục công khai"
+  },
+  "cmd.templates.opt.vram": {
+    "en": "List: only templates that run on a GPU with this much memory (GB)",
+    "text": "Danh sách: chỉ các mẫu chạy được trên GPU có dung lượng bộ nhớ này (GB)"
+  },
+  "cmd.usage.opt.server": {
+    "en": "Only this server's compute and disk charges (with --by instance or day)",
+    "text": "Chỉ các khoản phí tính toán và ổ đĩa của máy chủ này (với --by instance hoặc day)"
+  },
+  "cmd.balance.opt.below": {
+    "en": "Exit with code 3 when the balance is below this many US dollars (scripts, cron); with --watch, stop at the first reading below it",
+    "text": "Thoát với mã 3 khi số dư thấp hơn số đô la Mỹ này (script, cron); với --watch, dừng ở lần đọc đầu tiên thấp hơn"
+  },
+  "cmd.balance.opt.watch": {
+    "en": "Read the balance again every 60 seconds (or --interval) until Ctrl-C",
+    "text": "Đọc lại số dư mỗi 60 giây (hoặc --interval) cho đến khi nhấn Ctrl-C"
+  },
+  "cmd.balance.opt.interval": {
+    "en": "--watch: seconds between readings, 10 to 3600",
+    "text": "--watch: số giây giữa các lần đọc, từ 10 đến 3600"
+  },
+  "cmd.billing.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.avoided-machines.summary": {
+    "en": "Never place your servers on a machine again: mark one by its server, list, remove",
+    "text": "Không bao giờ đặt máy chủ của bạn lên một máy nữa: đánh dấu qua máy chủ của nó, liệt kê, gỡ bỏ"
+  },
+  "cmd.avoided-machines.opt.reason": {
+    "en": "Why you avoid it, for your own list (up to 200 characters)",
+    "text": "Lý do bạn tránh nó, cho danh sách của riêng bạn (tối đa 200 ký tự)"
+  },
+  "cmd.ssh-keys.opt.site": {
+    "en": "Where `import` reads the public keys: github (default) or gitlab",
+    "text": "Nơi `import` đọc khóa công khai: github (mặc định) hoặc gitlab"
+  },
+  "cmd.avoided-machines.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.endpoints.opt.keep-request": {
+    "en": "submit: keep the request after the job ends, so retry-job can send it again",
+    "text": "submit: giữ lại yêu cầu sau khi job kết thúc để retry-job có thể gửi lại"
+  },
+  "cmd.endpoints.opt.wait": {
+    "en": "job: wait until the job has ended (each call waits up to 60 seconds on the server)",
+    "text": "job: chờ đến khi job kết thúc (mỗi lần gọi chờ tối đa 60 giây trên máy chủ)"
+  },
+  "cmd.endpoints.opt.wait-timeout": {
+    "en": "job --wait: give up after this many seconds, 1 to 86400 (default 600)",
+    "text": "job --wait: bỏ cuộc sau số giây này, từ 1 đến 86400 (mặc định 600)"
+  },
+  "cmd.endpoints.opt.older-than": {
+    "en": "purge: only jobs that have waited at least this many seconds, 0 to 3600",
+    "text": "purge: chỉ các job đã chờ ít nhất số giây này, từ 0 đến 3600"
+  },
+  "cmd.endpoints.opt.idempotency-key": {
+    "en": "retry-job: repeat with the same key to get the same new job instead of a second one",
+    "text": "retry-job: lặp lại với cùng khóa để nhận lại cùng job mới thay vì job thứ hai"
+  },
+  "cmd.servers.opt.file": {
+    "en": "export: write the launch file to FILE (default: print it; - also prints)",
+    "text": "export: ghi tệp khởi chạy vào FILE (mặc định: in ra; - cũng in ra)"
+  },
+  "cmd.deploy.opt.file": {
+    "en": "Launch file (a `POST /servers` body, such as the one `apidly servers export ID` writes; - for stdin); options given as well win",
+    "text": "Tệp khởi chạy (một body `POST /servers`, chẳng hạn tệp mà `apidly servers export ID` ghi; - cho stdin); các tùy chọn được cho thêm sẽ được ưu tiên"
+  },
+  "cmd.gateway.opt.clear": {
+    "en": "With allow: remove the IP allowlist (anyone may reach the address again)",
+    "text": "Với allow: xóa danh sách IP được phép (ai cũng có thể tới địa chỉ lại)"
+  },
+  "cmd.team.opt.clear": {
+    "en": "limit: remove the member's spending limit",
+    "text": "limit: xóa hạn mức chi tiêu của thành viên"
+  },
+  "cmd.endpoints.opt.window": {
+    "en": "metrics: time window, 1h, 24h or 7d (default 24h; same as --range)",
+    "text": "metrics: khoảng thời gian, 1h, 24h hoặc 7d (mặc định 24h; giống --range)"
+  },
+  "cmd.endpoints.opt.worker": {
+    "en": "logs: only this worker (its server id)",
+    "text": "logs: chỉ worker này (id máy chủ của nó)"
+  },
+  "cmd.endpoints.opt.monthly-cap": {
+    "en": "Hard monthly spending cap in USD (the endpoint pauses itself at it), or none",
+    "text": "Hạn mức chi tiêu hằng tháng cố định bằng USD (endpoint tự tạm dừng khi chạm), hoặc none"
+  },
+  "cmd.update.summary": {
+    "en": "Check for a newer CLI and install it (checksum verified)",
+    "text": "Kiểm tra CLI mới hơn và cài đặt nó (đã xác minh checksum)"
+  },
+  "cmd.config.opt.yes": {
+    "en": "Do not ask before removing a profile",
+    "text": "Không hỏi trước khi xóa một hồ sơ"
+  },
+  "cmd.update.opt.check": {
+    "en": "Only say whether a newer version is out (exit 3 if so)",
+    "text": "Chỉ cho biết đã có phiên bản mới hơn chưa (nếu có, thoát với mã 3)"
+  },
+  "cmd.update.opt.print": {
+    "en": "Print the download and install commands, run nothing",
+    "text": "In các lệnh tải xuống và cài đặt, không chạy gì cả"
+  },
+  "cmd.update.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.servers.opt.for": {
+    "en": "wait: the state to wait for, running (default), stopped or destroyed",
+    "text": "wait: trạng thái cần chờ: running (mặc định), stopped hoặc destroyed"
+  },
+  "cmd.servers.opt.timeout": {
+    "en": "wait: give up after this many seconds (default 600)",
+    "text": "wait: thôi chờ sau số giây này (mặc định 600)"
+  },
+  "cmd.plans.opt.query": {
+    "en": "All filters as one line, for example 'vram>=24 gpus>=2 price<1.5' (keys: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)",
+    "text": "Tất cả bộ lọc trên một dòng, ví dụ 'vram>=24 gpus>=2 price<1.5' (khóa: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)"
+  },
+  "cmd.endpoints.opt.resume-at-new-month": {
+    "en": "on: an endpoint paused by its monthly cap resumes by itself when a new month starts below the cap; off (default): it stays paused",
+    "text": "on: endpoint bị hạn mức hằng tháng tạm dừng sẽ tự tiếp tục khi tháng mới bắt đầu dưới hạn mức; off (mặc định): giữ tạm dừng"
+  },
+  "cmd.endpoints.opt.release-stopped-at-cap": {
+    "en": "on: a stopped endpoint releases its stopped workers at the monthly cap, so their disks stop billing; off (default): they are kept",
+    "text": "on: endpoint đang dừng giải phóng các worker đã dừng khi chạm hạn mức hằng tháng, nên ổ đĩa của chúng không còn bị tính phí; off (mặc định): chúng được giữ lại"
+  },
+  "cmd.variable-sets.summary": {
+    "en": "Save named sets of environment variables (secret values included) and attach them to a launch (values are write-only)",
+    "text": "Lưu các bộ biến môi trường có tên (gồm cả giá trị bí mật) và gắn chúng vào một lần khởi chạy (giá trị chỉ ghi)"
+  },
+  "cmd.__complete.summary": {
+    "en": "Words for shell completion (used by the completion scripts)",
+    "text": "Từ cho tính năng tự hoàn thành của shell (các script hoàn thành dùng)"
+  },
+  "cmd.deploy.opt.var-set": {
+    "en": "Attach a saved variable set (id or name, `apidly variable-sets`), repeatable up to 5; a later one wins, --env wins over all",
+    "text": "Gắn một bộ biến đã lưu (id hoặc tên, `apidly variable-sets`), lặp lại tối đa 5; bộ sau thắng, --env thắng tất cả"
+  },
+  "cmd.logs.opt.since": {
+    "en": "Only lines timed at or after TIME: 2026-11-24T10:00:00Z or 15m, 2h, 1d back (applies to lines that start with a date-time and its zone)",
+    "text": "Chỉ các dòng có thời gian từ TIME: 2026-11-24T10:00:00Z hoặc lùi 15m, 2h, 1d (áp dụng cho dòng bắt đầu bằng ngày, giờ và múi giờ)"
+  },
+  "cmd.logs.opt.until": {
+    "en": "Only lines timed before TIME (same forms as --since)",
+    "text": "Chỉ các dòng có thời gian trước TIME (cùng dạng với --since)"
+  },
+  "cmd.volumes.opt.dest": {
+    "en": "upload: folder inside the volume (default its root)",
+    "text": "upload: thư mục trong volume (mặc định là gốc)"
+  },
+  "cmd.volumes.opt.template": {
+    "en": "upload: template of the short-lived server (default ubuntu-cuda)",
+    "text": "upload: template của máy chủ tạm (mặc định ubuntu-cuda)"
+  },
+  "cmd.volumes.opt.ssh-key": {
+    "en": "upload: SSH key id for the short-lived server (default: the organization's default keys, or your only key)",
+    "text": "upload: id khóa SSH cho máy chủ tạm (mặc định là các khóa mặc định của tổ chức, hoặc khóa duy nhất của bạn)"
+  },
+  "cmd.volumes.opt.identity": {
+    "en": "upload: private key file passed to scp -i",
+    "text": "upload: tệp khóa riêng truyền cho scp -i"
+  },
+  "cmd.volumes.opt.recursive": {
+    "en": "upload: copy a directory",
+    "text": "upload: sao chép một thư mục"
+  },
+  "cmd.volumes.opt.timeout": {
+    "en": "upload: seconds to wait for the short-lived server to start (default 600)",
+    "text": "upload: số giây chờ máy chủ tạm khởi động (mặc định 600)"
+  },
+  "cmd.variable-sets.opt.env-file": {
+    "en": "create, update: file of KEY=VALUE lines (- reads stdin); values are never taken from arguments",
+    "text": "create, update: tệp các dòng KEY=VALUE (- đọc stdin); giá trị không bao giờ lấy từ đối số"
+  },
+  "cmd.variable-sets.opt.unset": {
+    "en": "update: remove this variable from the set",
+    "text": "update: gỡ biến này khỏi bộ"
+  },
+  "cmd.variable-sets.opt.name": {
+    "en": "update: rename the set",
+    "text": "update: đổi tên bộ"
+  },
+  "cmd.variable-sets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Không hỏi"
+  },
+  "cmd.plans.opt.max-vram": {
+    "en": "Maximum VRAM of each GPU in GB (filtered by the API)",
+    "text": "VRAM tối đa của mỗi GPU tính bằng GB (API lọc)"
+  },
+  "cmd.plans.opt.min-gpus": {
+    "en": "At least N GPUs per server (filtered by the API)",
+    "text": "Ít nhất N GPU mỗi máy chủ (API lọc)"
+  },
+  "cmd.plans.opt.max-gpus": {
+    "en": "At most N GPUs per server (filtered by the API)",
+    "text": "Nhiều nhất N GPU mỗi máy chủ (API lọc)"
+  },
+  "cmd.servers.opt.budget": {
+    "en": "benchmark: seconds the tests may take, 60 to 900 (default 240)",
+    "text": "benchmark: số giây tối đa cho các bài kiểm tra, từ 60 đến 900 (mặc định 240)"
+  },
+  "cmd.servers.opt.identity": {
+    "en": "benchmark: private key file passed to ssh -i",
+    "text": "benchmark: tệp khóa riêng truyền cho ssh -i"
+  },
+  "cmd.servers.opt.no-save": {
+    "en": "benchmark: print the result without recording it",
+    "text": "benchmark: in kết quả mà không ghi lại"
+  },
+  "cmd.servers.opt.print": {
+    "en": "benchmark: print the ssh command instead of running it",
+    "text": "benchmark: in lệnh ssh thay vì chạy"
+  },
+  "cmd.servers.opt.preview": {
+    "en": "bulk --tag: list the servers the tags select and change nothing",
+    "text": "bulk --tag: liệt kê các máy chủ mà thẻ chọn và không thay đổi gì"
+  },
+  "cmd.deployments.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Giá trị nhập lại cho biến có giá trị đã lưu bị xóa (secret_values_cleared), KEY=VALUE, lặp lại được"
+  },
+  "cmd.deployments.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Đọc các dòng KEY=VALUE đó từ FILE (- cho stdin); --env được ưu tiên"
+  },
+  "cmd.clone.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Giá trị nhập lại cho biến có giá trị đã lưu bị xóa (secret_values_cleared), KEY=VALUE, lặp lại được"
+  },
+  "cmd.clone.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Đọc các dòng KEY=VALUE đó từ FILE (- cho stdin); --env được ưu tiên"
+  }
+}

@@ -1,0 +1,2622 @@
+{
+  "page.title": {
+    "en": "Command-line tool",
+    "text": "أداة سطر الأوامر"
+  },
+  "page.description": {
+    "en": "Install the apidly command, sign in with an API key and manage servers, endpoints, storage, keys, billing and teams from your terminal or scripts.",
+    "text": "ثبّت الأمر apidly وسجّل الدخول بمفتاح API وأدر الخوادم ونقاط النهاية والتخزين والمفاتيح والفوترة والفرق من الطرفية أو من نصوصك البرمجية."
+  },
+  "p.intro": {
+    "en": "The `apidly` command does from a terminal what the console does: list prices, deploy servers, open SSH sessions, read logs, run serverless endpoints, manage storage, keys, budget and billing. It uses the [public API](/docs/api-reference) and an [API key](/docs/api-keys), and covers every operation in the API. It needs Node 18 or newer and has no other dependencies.",
+    "text": "يفعل الأمر `apidly` في الطرفية ما تفعله وحدة التحكم: يعرض الأسعار، وينشر الخوادم، ويفتح جلسات SSH، ويقرأ السجلات، ويشغّل نقاط النهاية بلا خوادم (serverless)، ويدير التخزين والمفاتيح والميزانية والفوترة. يستخدم [واجهة API العامة](/docs/api-reference) و[مفتاح API](/docs/api-keys) ويغطي كل عملية في الواجهة. يتطلب Node 18 أو أحدث ولا توجد له تبعيات أخرى."
+  },
+  "h.install": {
+    "en": "Install and sign in",
+    "text": "التثبيت وتسجيل الدخول"
+  },
+  "p.install.download": {
+    "en": "The CLI is not on the npm registry yet. Download it from this site, check it against the checksum list and install the file. You need Node 18 or newer.",
+    "text": "واجهة CLI ليست بعد في سجل npm. نزّلها من هذا الموقع، وتحقق منها بقائمة المجاميع الاختبارية، ثم ثبّت الملف. تحتاج إلى Node 18 أو أحدث."
+  },
+  "p.install.checksum": {
+    "en": "The checksum catches a damaged or truncated download. The file and the list come from the same site, so it is not a defence against that site itself being compromised. `https://apidly.com/downloads/latest.json` lists the current version and the hash of every file; to update, repeat the commands with the new file name.",
+    "text": "يكشف المجموع الاختباري التنزيل التالف أو المبتور. يأتي الملف والقائمة من الموقع نفسه، لذا لا يحميك من اختراق الموقع ذاته. يسرد العنوان `https://apidly.com/downloads/latest.json` الإصدار الحالي وبصمة كل ملف؛ وللتحديث كرّر الأوامر باسم الملف الجديد."
+  },
+  "p.install.npm": {
+    "en": "npm 11 and older can also install straight from the address that always points at the newest release; npm 12 refuses remote addresses unless you add `--allow-remote=root`:",
+    "text": "يمكن لـ npm 11 وما قبله أيضًا التثبيت مباشرة من عنوان يشير دائمًا إلى أحدث إصدار؛ أما npm 12 فيرفض العناوين البعيدة ما لم تضف `--allow-remote=root`:"
+  },
+  "p.install.planned": {
+    "en": "Packages on the npm registry (`@apidly/cli`) and on PyPI are planned; this page will change when they exist.",
+    "text": "الحزم في سجل npm (`@apidly/cli`) وعلى PyPI مخطط لها؛ وستتغير هذه الصفحة عند توفرها."
+  },
+  "p.install.init": {
+    "en": "`apidly init` is the guided first run. It says where to create a key in the console (API keys), asks for it (the text is hidden), checks it, and saves it in `~/.config/apidly/config.json`, readable only by you. If you have no SSH key registered yet it offers to upload `~/.ssh/id_ed25519.pub` (or the file you name with `--ssh-key-file`), then shows your balance and the cheapest server in stock. When stdin is not a terminal it asks nothing: pass `--key KEY` (or set `APIDLY_API_KEY`) and `--upload-ssh-key` if you want the key uploaded; without a key it stops with exit code 1. `apidly login` only saves a key. For CI, set the `APIDLY_API_KEY` environment variable instead. `apidly logout` removes the saved key.",
+    "text": "`apidly init` هو التشغيل الأول الموجَّه. يخبرك أين تنشئ مفتاحًا في وحدة التحكم (مفاتيح API)، ويطلبه (يبقى النص مخفيًا)، ويتحقق منه ويحفظه في `~/.config/apidly/config.json` الذي لا يقرؤه غيرك. إن لم يكن لديك مفتاح SSH مسجَّل بعد، يعرض رفع `~/.ssh/id_ed25519.pub` (أو الملف الذي تحدده بـ `--ssh-key-file`)، ثم يعرض رصيدك وأرخص خادم متاح. عندما لا يكون stdin طرفية لا يسأل شيئًا: مرّر `--key KEY` (أو اضبط `APIDLY_API_KEY`) و`--upload-ssh-key` إن أردت رفع المفتاح؛ وبدون مفتاح يتوقف برمز الخروج 1. أما `apidly login` فيحفظ مفتاحًا فقط. في CI اضبط بدلًا من ذلك متغير البيئة `APIDLY_API_KEY`. ويحذف `apidly logout` المفتاح المحفوظ."
+  },
+  "p.install.scopes": {
+    "en": "What a command may do depends on the scope of the key: `read` lists and shows, `servers` also starts, stops and deploys, `full` does everything its creator may do. See [API keys](/docs/api-keys).",
+    "text": "ما يُسمح للأمر بفعله يعتمد على نطاق المفتاح: `read` يعرض القوائم والتفاصيل، و`servers` يبدأ ويوقف وينشر أيضًا، و`full` يفعل كل ما يستطيع منشئه فعله. راجع [مفاتيح API](/docs/api-keys)."
+  },
+  "p.install.doctor": {
+    "en": "Something not working? Run `apidly doctor`. It checks the version, your saved key, the connection to the API, your balance and your SSH keys, and says how to fix what is wrong. `apidly doctor --offline` skips the checks that need the network.",
+    "text": "هل هناك شيء لا يعمل؟ شغّل `apidly doctor`. يفحص الإصدار ومفتاحك المحفوظ والاتصال بالواجهة البرمجية ورصيدك ومفاتيح SSH، ويخبرك كيف تصلح ما هو خاطئ. يتخطى `apidly doctor --offline` الفحوص التي تحتاج إلى الشبكة."
+  },
+  "h.up": {
+    "en": "From a goal to a running server",
+    "text": "من هدف إلى خادم قيد التشغيل"
+  },
+  "p.up.goal": {
+    "en": "`apidly up GOAL` chooses the app and the server the same way Quick start in the console does: the goals are `chat`, `images`, `notebook`, `train` and `api` (also `transcribe` and `server`). It prints the server, the price per hour while it runs, the cost for the hours you asked for (`--hours`, default 2) and what the disk costs while the server is stopped, and asks before it starts anything (`--yes` skips the question). `--budget` is the most you want to pay per running hour, disk included; when nothing fits within it, the cheapest server that fits is shown and marked as over the budget.",
+    "text": "يختار `apidly up GOAL` التطبيق والخادم بالطريقة نفسها التي يختار بها البدء السريع في وحدة التحكم: الأهداف هي `chat` و`images` و`notebook` و`train` و`api` (وكذلك `transcribe` و`server`). يعرض الخادم، والسعر للساعة أثناء التشغيل، وتكلفة الساعات التي طلبتها (`--hours`، الافتراضي 2)، وتكلفة القرص أثناء إيقاف الخادم، ويسأل قبل أن يشغّل أي شيء (`--yes` يتخطى السؤال). `--budget` هو أقصى ما تريد دفعه لكل ساعة تشغيل شاملًا القرص؛ وإن لم يناسبه شيء يُعرض أرخص خادم مناسب مع علامة أنه فوق الميزانية."
+  },
+  "p.up.autostop": {
+    "en": "The server gets an automatic stop after `--hours` of running (`--no-auto-stop` leaves it off; the disk is kept when it stops). The command then waits with one progress line and prints the address to open and the sign-in. Ctrl-C ends the waiting only: the server keeps starting, and the command prints how to stop it. `--detach` does not wait at all.",
+    "text": "يحصل الخادم على إيقاف تلقائي بعد `--hours` من التشغيل (`--no-auto-stop` يلغيه؛ ويُحتفظ بالقرص عند الإيقاف). ثم ينتظر الأمر بسطر تقدّم واحد ويطبع العنوان الذي تفتحه وبيانات الدخول. يُنهي Ctrl-C الانتظار فقط: يستمر الخادم في البدء، ويطبع الأمر طريقة إيقافه. أما `--detach` فلا ينتظر إطلاقًا."
+  },
+  "p.up.status": {
+    "en": "`apidly status` is one screen: balance and how long it lasts, every server with its cost so far and when it stops by itself, and what needs you: a low balance, a running server without an automatic stop, a launch that failed with \"Try instead\" commands for servers that are in stock.",
+    "text": "`apidly status` شاشة واحدة: الرصيد وكم يكفي، وكل خادم مع تكلفته حتى الآن ومتى يتوقف من تلقاء نفسه، وما يحتاج إليك: رصيد منخفض، أو خادم يعمل بلا إيقاف تلقائي، أو تشغيل فشل مع أوامر \"Try instead\" لخوادم متاحة."
+  },
+  "p.up.all": {
+    "en": "`apidly stop --all` and `apidly destroy --all` list the servers they would touch and what keeps costing money (a stopped server still pays for its disk) before they ask. `--older-than 2h` keeps only servers created at least that long ago.",
+    "text": "يعرض `apidly stop --all` و`apidly destroy --all` الخوادم التي سيمسّانها وما يظل يكلّف مالًا (الخادم المتوقف ما زال يدفع ثمن قرصه) قبل أن يسألا. ويُبقي `--older-than 2h` الخوادم التي أُنشئت منذ تلك المدة على الأقل فقط."
+  },
+  "h.deploy": {
+    "en": "Deploy a server",
+    "text": "نشر خادم"
+  },
+  "p.deploy.confirm": {
+    "en": "Before it sends anything, `deploy` shows the hourly price and the storage price and asks you to confirm. Add `--yes` to skip the question in scripts. If your organization [requires approval](/docs/why-was-my-request-reviewed) for new servers, the command says the request is waiting; nothing is charged until an owner or admin approves it.",
+    "text": "قبل إرسال أي شيء، يعرض `deploy` السعر بالساعة وسعر التخزين ويطلب التأكيد. أضف `--yes` لتخطي السؤال في النصوص البرمجية. إذا كانت مؤسستك [تشترط الموافقة](/docs/why-was-my-request-reviewed) على الخوادم الجديدة، يذكر الأمر أن الطلب قيد الانتظار؛ ولا يُحتسب أي مبلغ حتى يوافق عليه مالك أو مسؤول."
+  },
+  "p.deploy.env": {
+    "en": "`--env-file FILE` reads `KEY=VALUE` lines (comments, `export` and quotes are understood); `--env K=V` overrides single values. Placement flags (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) narrow which machines may be used. `--wait` (also on `start` and `stop`) polls until the server is `running` or `stopped`; it stops with an error if the server fails or if `--timeout` seconds (default 600) pass. Progress goes to stderr, so a script can still read stdout.",
+    "text": "يقرأ `--env-file FILE` أسطر `KEY=VALUE` (تُفهم التعليقات و`export` وعلامات الاقتباس)؛ ويتجاوز `--env K=V` قيمًا فردية. تضيّق أعلام التوزيع (`--region` و`--hosting` و`--min-cpu` و`--min-ram` و`--min-down` و`--min-up` و`--min-cuda` و`--direct-ports`) الأجهزة التي يمكن استخدامها. يستعلم `--wait` (متاح أيضًا مع `start` و`stop`) بشكل متكرر حتى يصبح الخادم `running` أو `stopped`؛ ويتوقف بخطأ إذا فشل الخادم أو انقضت `--timeout` ثانية (الافتراضي 600). يذهب التقدم إلى stderr، فيظل بإمكان النص البرمجي قراءة stdout."
+  },
+  "p.deploy.idempotency": {
+    "en": "`deploy` and `topup` send an `Idempotency-Key` so a retry cannot create a second server or checkout. The command makes one up; pass `--idempotency-key KEY` to reuse your own.",
+    "text": "يرسل كل من `deploy` و`topup` ترويسة `Idempotency-Key` حتى لا تتمكن إعادة المحاولة من إنشاء خادم ثانٍ أو دفعة ثانية. ينشئ الأمر مفتاحًا بنفسه؛ مرّر `--idempotency-key KEY` لإعادة استخدام مفتاحك."
+  },
+  "p.deploy.filters": {
+    "en": "The plan catalogue is filtered in two places. The API applies `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` and `--availability`, and orders by `recommended`, `price`, `perf`, `perf-per-dollar` or `vram`. `plans` applies `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` and the remaining sort keys (`price-desc`, `ram`, `cpu`, `gpus`, `name`) itself on what comes back.",
+    "text": "يُرشَّح كتالوج الخطط في موضعين. تطبّق الواجهة `--gpu` و`--min-vram` و`--min-ram` و`--min-cpu` و`--max-price` و`--region` و`--hosting` و`--min-perf` و`--availability` وترتّب حسب `recommended` أو `price` أو `perf` أو `perf-per-dollar` أو `vram`. أما `plans` فيطبّق بنفسه `--gpus` و`--tier` و`--min-disk` و`--available` و`--limit` ومفاتيح الترتيب الأخرى (`price-desc` و`ram` و`cpu` و`gpus` و`name`) على ما يعود إليه."
+  },
+  "h.bulk": {
+    "en": "Several servers at once",
+    "text": "عدة خوادم دفعة واحدة"
+  },
+  "p.bulk.ids": {
+    "en": "`start`, `stop`, `restart`, `reboot`, `recreate` and `destroy` take any number of ids. They run in order, a failure does not stop the rest, and the exit code is `1` if any id failed. `apidly servers start|stop|...` is the same command; `servers` also routes `create`, `logs`, `exec`, `ssh`, `scp` and `automation`.",
+    "text": "تقبل الأوامر `start` و`stop` و`restart` و`reboot` و`recreate` و`destroy` أي عدد من المعرّفات. تعمل بالترتيب، ولا يوقف فشل واحد البقية، ويكون رمز الخروج `1` إذا فشل أي معرّف. الأمر `apidly servers start|stop|...` هو الأمر نفسه؛ كما يوجّه `servers` الأوامر `create` و`logs` و`exec` و`ssh` و`scp` و`automation`."
+  },
+  "p.bulk.reboot": {
+    "en": "`reboot` is `restart`: the API has one restart action.",
+    "text": "`reboot` هو `restart`: لدى الواجهة إجراء واحد لإعادة التشغيل."
+  },
+  "h.secrets": {
+    "en": "Secrets are never arguments",
+    "text": "الأسرار ليست وسائط أبدًا"
+  },
+  "p.secrets.intro": {
+    "en": "Values for secrets and registry tokens are read from a hidden prompt or from stdin, never from an argument, because arguments end up in shell history and the process list:",
+    "text": "تُقرأ قيم الأسرار ورموز السجل من مطالبة مخفية أو من stdin، ولا تُقرأ أبدًا من وسيط، لأن الوسائط تنتهي في سجل الصدفة وقائمة العمليات:"
+  },
+  "p.secrets.printed": {
+    "en": "The only secrets the CLI ever prints are the ones the API returns once, when you create them: a new API key (`api-keys create`) and a webhook signing secret (`webhooks add`). Store them then.",
+    "text": "الأسرار الوحيدة التي تطبعها CLI هي التي تعيدها الواجهة مرة واحدة عند الإنشاء: مفتاح API جديد (`api-keys create`) وسر توقيع الويب هوك (`webhooks add`). احفظها حينها."
+  },
+  "h.reference": {
+    "en": "Command reference",
+    "text": "مرجع الأوامر"
+  },
+  "label.command": {
+    "en": "Command",
+    "text": "الأمر"
+  },
+  "label.commandDoes": {
+    "en": "What it does",
+    "text": "ما يفعله"
+  },
+  "cmd.login.summary": {
+    "en": "Save your API key",
+    "text": "يحفظ مفتاح API الخاص بك"
+  },
+  "cmd.logout.summary": {
+    "en": "Remove the saved API key",
+    "text": "يزيل مفتاح API المحفوظ"
+  },
+  "cmd.whoami.summary": {
+    "en": "Show the organization, balance and runway",
+    "text": "يعرض المؤسسة والرصيد ومدة التشغيل المتبقية"
+  },
+  "cmd.plans.summary": {
+    "en": "List GPU plans with price and availability, or one plan's price history",
+    "text": "يسرد خطط GPU مع السعر والتوفر، أو سجل أسعار خطة واحدة"
+  },
+  "cmd.templates.summary": {
+    "en": "List, show, create, update or delete templates",
+    "text": "يسرد القوالب أو يعرضها أو ينشئها أو يحدّثها أو يحذفها"
+  },
+  "cmd.ssh-keys.summary": {
+    "en": "List, add, rename or remove SSH keys",
+    "text": "يسرد مفاتيح SSH أو يضيفها أو يعيد تسميتها أو يزيلها"
+  },
+  "cmd.servers.summary": {
+    "en": "List servers, show one, rename it or read its events",
+    "text": "يسرد الخوادم أو يعرض خادمًا أو يعيد تسميته أو يقرأ أحداثه"
+  },
+  "cmd.deploy.summary": {
+    "en": "Request a new server",
+    "text": "يطلب خادمًا جديدًا"
+  },
+  "cmd.start.summary": {
+    "en": "Start stopped servers",
+    "text": "يبدأ الخوادم المتوقفة"
+  },
+  "cmd.stop.summary": {
+    "en": "Stop running servers (the disk is kept and still billed)",
+    "text": "يوقف الخوادم قيد التشغيل (يبقى القرص ويستمر احتسابه)"
+  },
+  "cmd.restart.summary": {
+    "en": "Restart servers",
+    "text": "يعيد تشغيل الخوادم"
+  },
+  "cmd.reboot.summary": {
+    "en": "Reboot servers (same as restart; --hard stops them first and starts them again)",
+    "text": "يعيد تشغيل الخوادم (مثل restart؛ يوقفها --hard أولًا ثم يبدأها من جديد)"
+  },
+  "cmd.recreate.summary": {
+    "en": "Erase every file on servers, /workspace included, and recreate them from a freshly pulled image (asks first)",
+    "text": "مسح كل ملف على الخوادم، بما في ذلك /workspace، وإعادة إنشائها من صورة مسحوبة حديثًا (يسأل أولًا)"
+  },
+  "cmd.recycle.summary": {
+    "en": "Deprecated name of `apidly recreate`: erase every file on servers and recreate them (asks first)",
+    "text": "اسم قديم مهمل لـ `apidly recreate`: يمسح كل ملف على الخوادم ويعيد إنشاءها (يسأل أولاً)"
+  },
+  "cmd.destroy.summary": {
+    "en": "Delete servers and their disks (cannot be undone)",
+    "text": "يحذف الخوادم وأقراصها (لا يمكن التراجع)"
+  },
+  "cmd.logs.summary": {
+    "en": "Show server logs",
+    "text": "يعرض سجلات خادم"
+  },
+  "cmd.ssh.summary": {
+    "en": "Open an SSH session to a running server",
+    "text": "يفتح جلسة SSH إلى خادم قيد التشغيل"
+  },
+  "cmd.usage.summary": {
+    "en": "What you were charged",
+    "text": "ما احتُسب عليك"
+  },
+  "cmd.init.summary": {
+    "en": "First run: save an API key, add your SSH key, see balance and prices",
+    "text": "التشغيل الأول: احفظ مفتاح API، وأضف مفتاح SSH، واطّلع على الرصيد والأسعار"
+  },
+  "cmd.up.summary": {
+    "en": "One command from a goal to a running server (chat, images, notebook, train, api)",
+    "text": "أمر واحد من هدف إلى خادم قيد التشغيل (chat وimages وnotebook وtrain وapi)"
+  },
+  "cmd.status.summary": {
+    "en": "One screen: balance and runway, running servers and their cost, anything that needs you",
+    "text": "شاشة واحدة: الرصيد ومدته، والخوادم العاملة وتكلفتها، وكل ما يحتاج إليك"
+  },
+  "cmd.deployments.summary": {
+    "en": "List server requests, show one, cancel one, or launch one again",
+    "text": "يسرد طلبات الخوادم أو يعرض طلبًا أو يلغيه أو يشغّله مرة أخرى"
+  },
+  "cmd.balance.summary": {
+    "en": "Show the prepaid balance, burn rate and runway",
+    "text": "يعرض الرصيد المدفوع مسبقًا ومعدل الإنفاق ومدة التشغيل المتبقية"
+  },
+  "cmd.ledger.summary": {
+    "en": "List credits and charges, newest first",
+    "text": "يسرد الأرصدة والرسوم، الأحدث أولًا"
+  },
+  "cmd.invoices.summary": {
+    "en": "List invoices, receipts and statements",
+    "text": "يسرد الفواتير والإيصالات وكشوف الحساب"
+  },
+  "cmd.statements.summary": {
+    "en": "List monthly statements, or show one month (totals, servers, volumes)",
+    "text": "يسرد كشوف الحساب الشهرية أو يعرض شهرًا (الإجماليات والخوادم والأقراص)"
+  },
+  "cmd.topup.summary": {
+    "en": "Start a checkout to add credit (prints the payment link)",
+    "text": "يبدأ دفعة لإضافة رصيد (يطبع رابط الدفع)"
+  },
+  "cmd.team.summary": {
+    "en": "List the members and roles of your organization",
+    "text": "يسرد أعضاء مؤسستك وأدوارهم"
+  },
+  "cmd.benchmarks.summary": {
+    "en": "Measured performance per GPU class (our own benchmark runs)",
+    "text": "الأداء المقيس لكل فئة GPU (اختباراتنا نحن)"
+  },
+  "cmd.gpus.summary": {
+    "en": "List GPU models with the lowest price and availability",
+    "text": "يسرد طرازات GPU بأقل سعر والتوفر"
+  },
+  "cmd.regions.summary": {
+    "en": "List the regions your servers run in",
+    "text": "يسرد المناطق التي تعمل فيها خوادمك"
+  },
+  "cmd.webhooks.summary": {
+    "en": "List, add or remove webhook endpoints and read their deliveries",
+    "text": "يسرد نقاط نهاية الويب هوك أو يضيفها أو يزيلها ويقرأ عمليات تسليمها"
+  },
+  "cmd.support.summary": {
+    "en": "Open, read, reply to and close support tickets",
+    "text": "يفتح تذاكر الدعم ويقرأها ويرد عليها ويغلقها"
+  },
+  "cmd.groups.summary": {
+    "en": "Manage server groups (a desired number of identical servers)",
+    "text": "يدير مجموعات الخوادم (عدد مطلوب من الخوادم المتطابقة)"
+  },
+  "cmd.exec.summary": {
+    "en": "Run a command on a server: over your own ssh when it runs, ls/du/rm through the API when it is stopped",
+    "text": "ينفّذ أمرًا على خادم: عبر ssh الخاص بك عندما يكون قيد التشغيل، وls/du/rm عبر الواجهة عندما يكون متوقفًا"
+  },
+  "cmd.terminal.summary": {
+    "en": "Address and password of a running server's browser terminal (deploy with --web-terminal)",
+    "text": "عنوان وكلمة مرور طرفية المتصفح لخادم قيد التشغيل (انشر باستخدام --web-terminal)"
+  },
+  "cmd.save-image.summary": {
+    "en": "Script that saves a running server as an image in your own registry (you run it on the server)",
+    "text": "سكربت يحفظ خادمًا قيد التشغيل كصورة في السجل الخاص بك (تشغّله على الخادم)"
+  },
+  "cmd.secrets.summary": {
+    "en": "List, set or delete organization secrets (values are write-only)",
+    "text": "يسرد أسرار المؤسسة أو يضبطها أو يحذفها (القيم للكتابة فقط)"
+  },
+  "cmd.scp.summary": {
+    "en": "Copy files to or from a running server with scp",
+    "text": "ينسخ الملفات إلى خادم قيد التشغيل أو منه عبر scp"
+  },
+  "cmd.openapi.summary": {
+    "en": "Print the address of the OpenAPI document, or download it",
+    "text": "يطبع عنوان مستند OpenAPI أو ينزّله"
+  },
+  "cmd.config.summary": {
+    "en": "Read or change saved settings (api-url) and switch between saved profiles",
+    "text": "يقرأ الإعدادات المحفوظة أو يغيّرها (api-url) ويبدّل بين ملفات التعريف المحفوظة"
+  },
+  "cmd.automation.summary": {
+    "en": "Read, set or clear a server's automation rules",
+    "text": "يقرأ قواعد الأتمتة لخادم أو يضبطها أو يمسحها"
+  },
+  "cmd.volumes.summary": {
+    "en": "List, show, create, price, rename or delete persistent volumes",
+    "text": "عرض وحدات التخزين الدائمة أو إظهارها أو إنشاؤها أو تسعيرها أو إعادة تسميتها أو حذفها"
+  },
+  "cmd.transfers.summary": {
+    "en": "Copy data between servers",
+    "text": "ينسخ البيانات بين الخوادم أو ينشئ نسخة احتياطية إلى التخزين السحابي ويستعيدها"
+  },
+  "cmd.registries.summary": {
+    "en": "List, add or remove private image registry logins",
+    "text": "يسرد بيانات تسجيل الدخول إلى سجلات الصور الخاصة أو يضيفها أو يزيلها"
+  },
+  "cmd.api-keys.summary": {
+    "en": "List, create, edit, rotate or revoke API keys",
+    "text": "عرض مفاتيح API أو إنشاؤها أو تعديلها أو تدويرها أو إلغاؤها"
+  },
+  "cmd.endpoints.summary": {
+    "en": "Serverless endpoints: create, scale, pause, read metrics and call them",
+    "text": "نقاط نهاية serverless: الإنشاء والتحجيم والإيقاف المؤقت وقراءة المقاييس واستدعاؤها"
+  },
+  "cmd.budget.summary": {
+    "en": "Show or change the monthly budget and alert levels",
+    "text": "يعرض الميزانية الشهرية وعتبات التنبيه أو يغيّرها"
+  },
+  "cmd.billing.summary": {
+    "en": "Balance, ledger, invoices, usage, top-up and billing details",
+    "text": "الرصيد ودفتر الأستاذ والفواتير والاستخدام والشحن وتفاصيل الفوترة"
+  },
+  "cmd.activity.summary": {
+    "en": "Read the organization's activity trail",
+    "text": "يقرأ سجل نشاط المؤسسة"
+  },
+  "cmd.notifications.summary": {
+    "en": "Show or change notification switches",
+    "text": "يعرض مفاتيح الإشعارات أو يغيّرها"
+  },
+  "cmd.filters.summary": {
+    "en": "List, save or delete saved plan filters (the deploy wizard's saved searches)",
+    "text": "عرض مرشحات الخطط المحفوظة أو حفظها أو حذفها (عمليات البحث المحفوظة في معالج النشر)"
+  },
+  "cmd.watch.summary": {
+    "en": "Get one email when an unavailable plan is back (14-day watch)",
+    "text": "رسالة بريد واحدة عندما تعود خطة غير متاحة (مراقبة لمدة 14 يومًا)"
+  },
+  "cmd.cost.summary": {
+    "en": "What one server has cost, since creation and this month",
+    "text": "تكلفة خادم واحد منذ إنشائه وفي هذا الشهر"
+  },
+  "cmd.ports.summary": {
+    "en": "Check whether each port of a running server answers",
+    "text": "التحقق من استجابة كل منفذ لخادم قيد التشغيل"
+  },
+  "cmd.invoice.summary": {
+    "en": "Save one invoice as its printable HTML page",
+    "text": "حفظ فاتورة واحدة كصفحة HTML قابلة للطباعة"
+  },
+  "cmd.export.summary": {
+    "en": "Write your servers, volumes and SSH keys as an apidly.yaml file, or download usage, ledger or activity as a CSV file",
+    "text": "كتابة خوادمك ووحدات التخزين ومفاتيح SSH في ملف apidly.yaml، أو تنزيل الاستخدام أو دفتر الأستاذ أو النشاط كملف CSV"
+  },
+  "cmd.refund.summary": {
+    "en": "Ask for a refund (opens a billing ticket; no money moves until a person decides)",
+    "text": "طلب استرداد (يفتح تذكرة فوترة؛ لا تتحرك أي أموال حتى يقرر شخص)"
+  },
+  "cmd.org.summary": {
+    "en": "Rename the organization, change its billing email or country, or its launch defaults",
+    "text": "إعادة تسمية المؤسسة، أو تغيير بريد الفوترة أو البلد، أو إعدادات التشغيل الافتراضية"
+  },
+  "cmd.completion.summary": {
+    "en": "Print a shell completion script (bash, zsh or fish)",
+    "text": "يطبع نص الإكمال التلقائي للصدفة (bash أو zsh أو fish)"
+  },
+  "cmd.doctor.summary": {
+    "en": "Check your setup (version, config, key, API, balance, SSH, completion) and say how to fix what is wrong",
+    "text": "يفحص إعدادك (الإصدار والإعدادات والمفتاح وواجهة API والرصيد وSSH والإكمال) ويقول كيف تصلح ما هو خاطئ"
+  },
+  "cmd.doctor.opt.offline": {
+    "en": "Skip the checks that need the network (version, API, key, balance, account SSH keys, servers)",
+    "text": "يتخطى الفحوص التي تحتاج إلى الشبكة (الإصدار وواجهة API والمفتاح والرصيد ومفاتيح SSH في الحساب والخوادم)"
+  },
+  "cmd.gateway.summary": {
+    "en": "HTTPS addresses of a server's ports: list, add, public or private, IP allowlist, domains",
+    "text": "عناوين HTTPS لمنافذ الخادم: عرض، إضافة، عام أو خاص، قائمة IP المسموح بها، النطاقات"
+  },
+  "tpl.limited": {
+    "en": "{summary} (not available on every account yet)",
+    "text": "{summary} (غير متاح في كل الحسابات بعد)"
+  },
+  "cmd.quote.summary": {
+    "en": "Price the reserved terms (1, 3 or 6 months) for a running server",
+    "text": "يسعّر فترات الحجز (1 أو 3 أو 6 أشهر) لخادم قيد التشغيل"
+  },
+  "cmd.reserve.summary": {
+    "en": "Reserve a running server for 1, 3 or 6 months at a lower hourly price",
+    "text": "يحجز خادمًا قيد التشغيل لمدة 1 أو 3 أو 6 أشهر بسعر أقل بالساعة"
+  },
+  "cmd.extend.summary": {
+    "en": "Add 1, 3 or 6 months to a server's active reservation (priced by `apidly quote ID`)",
+    "text": "يضيف 1 أو 3 أو 6 أشهر إلى الحجز النشط لخادم (السعر عبر `apidly quote ID`)"
+  },
+  "cmd.reservations.summary": {
+    "en": "List reserved terms, or end one early",
+    "text": "يسرد الفترات المحجوزة أو ينهي إحداها مبكرًا"
+  },
+  "cmd.cloud-connections.summary": {
+    "en": "List, add or remove cloud storage connections (S3-compatible or B2)",
+    "text": "يسرد اتصالات التخزين السحابي أو يضيفها أو يزيلها (متوافقة مع S3 أو B2)"
+  },
+  "cmd.referrals.summary": {
+    "en": "Show your referral code and statistics",
+    "text": "يعرض رمز الإحالة الخاص بك والإحصاءات"
+  },
+  "p.reference.confirm": {
+    "en": "Commands that delete or revoke something ask you to confirm on a terminal and need `--yes` in a script. `apidly COMMAND --help` prints the same usage and options as below.",
+    "text": "الأوامر التي تحذف شيئًا أو تلغيه تطلب تأكيدًا في الطرفية وتحتاج إلى `--yes` في النص البرمجي. يطبع `apidly COMMAND --help` طريقة الاستخدام والخيارات نفسها الواردة أدناه."
+  },
+  "group.Account": {
+    "en": "Account",
+    "text": "الحساب"
+  },
+  "tpl.summary": {
+    "en": "{summary}.",
+    "text": "{summary}."
+  },
+  "label.option": {
+    "en": "Option",
+    "text": "الخيار"
+  },
+  "label.optionDoes": {
+    "en": "What it does",
+    "text": "ما يفعله"
+  },
+  "cmd.login.opt.key": {
+    "en": "API key (otherwise asked, or read from piped stdin)",
+    "text": "مفتاح API (وإلا يُسأل عنه أو يُقرأ من stdin عبر الأنبوب)"
+  },
+  "tpl.listSep": {
+    "en": ", ",
+    "text": "، "
+  },
+  "tpl.alsoAvailable": {
+    "en": "Also available as {names}.",
+    "text": "متاح أيضًا باسم {names}."
+  },
+  "cmd.init.opt.key": {
+    "en": "API key (asked on a terminal; required when stdin is not a terminal unless APIDLY_API_KEY is set)",
+    "text": "مفتاح API (يُطلب في الطرفية؛ إلزامي عندما لا يكون stdin طرفية ما لم يُضبط APIDLY_API_KEY)"
+  },
+  "cmd.init.opt.ssh-key-file": {
+    "en": "SSH public key to offer (default ~/.ssh/id_ed25519.pub, id_ecdsa.pub or id_rsa.pub)",
+    "text": "مفتاح SSH العام المعروض للرفع (الافتراضي ~/.ssh/id_ed25519.pub أو id_ecdsa.pub أو id_rsa.pub)"
+  },
+  "cmd.init.opt.upload-ssh-key": {
+    "en": "Upload the SSH public key without asking when none is registered",
+    "text": "رفع مفتاح SSH العام دون سؤال عندما لا يوجد مفتاح مسجَّل"
+  },
+  "cmd.init.opt.skip-ssh-key": {
+    "en": "Do not offer to upload an SSH key",
+    "text": "عدم عرض رفع مفتاح SSH"
+  },
+  "cmd.openapi.opt.fetch": {
+    "en": "Download the document and print it as JSON",
+    "text": "ينزّل المستند ويطبعه بصيغة JSON"
+  },
+  "cmd.org.opt.name": {
+    "en": "New organization name",
+    "text": "الاسم الجديد للمؤسسة"
+  },
+  "cmd.org.opt.billing-email": {
+    "en": "Billing email, or none",
+    "text": "بريد الفوترة، أو none"
+  },
+  "cmd.org.opt.country": {
+    "en": "Two-letter country code, or none",
+    "text": "رمز البلد من حرفين، أو none"
+  },
+  "group.Servers": {
+    "en": "Servers",
+    "text": "الخوادم"
+  },
+  "tpl.shortcut": {
+    "en": "{from} runs {to}",
+    "text": "{from} ينفّذ {to}"
+  },
+  "tpl.shortcutSep": {
+    "en": "; ",
+    "text": "؛ "
+  },
+  "tpl.shortcuts": {
+    "en": "Shortcuts: {list}.",
+    "text": "اختصارات: {list}."
+  },
+  "tpl.shortcutsMore": {
+    "en": "{list}.",
+    "text": "{list}."
+  },
+  "cmd.servers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.servers.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.servers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.servers.opt.from": {
+    "en": "usage: first day (YYYY-MM-DD)",
+    "text": "usage: اليوم الأول (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.to": {
+    "en": "usage: last day (YYYY-MM-DD)",
+    "text": "usage: اليوم الأخير (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.include-destroyed": {
+    "en": "Include destroyed servers",
+    "text": "يشمل الخوادم المدمَّرة"
+  },
+  "cmd.servers.opt.status": {
+    "en": "Only these statuses, comma-separated (running, stopped, interrupted, error, ...); destroyed also lists destroyed servers",
+    "text": "هذه الحالات فقط، مفصولة بفواصل (running وstopped وinterrupted وerror ...)؛ يسرد destroyed الخوادم المدمَّرة أيضًا"
+  },
+  "cmd.servers.opt.pricing": {
+    "en": "Only on_demand or interruptible servers",
+    "text": "خوادم on_demand أو interruptible فقط"
+  },
+  "cmd.servers.opt.search": {
+    "en": "Only servers whose ID, label, GPU model, note or a tag contains TEXT",
+    "text": "الخوادم التي يحتوي معرّفها أو تسميتها أو طراز GPU أو ملاحظتها أو أحد وسومها على TEXT فقط"
+  },
+  "cmd.servers.opt.force": {
+    "en": "bulk: stop, restart or destroy even while a copy or backup on the server is unfinished",
+    "text": "bulk: يوقف الخادم أو يعيد تشغيله أو يحذفه حتى لو كانت عملية نسخ أو نسخ احتياطي عليه لم تنتهِ"
+  },
+  "cmd.servers.opt.range": {
+    "en": "metrics: 1h (default), 6h, 24h or 48h",
+    "text": "metrics: 1h (الافتراضي) أو 6h أو 24h أو 48h"
+  },
+  "tpl.repeatable": {
+    "en": "{flag} (repeatable)",
+    "text": "{flag} (قابل للتكرار)"
+  },
+  "cmd.servers.opt.tag": {
+    "en": "Only servers that carry every one of these tags (repeat or comma-separate)",
+    "text": "الخوادم التي تحمل كل هذه الوسوم فقط (كرّر أو افصل بفواصل)"
+  },
+  "cmd.servers.opt.add": {
+    "en": "tag: add this tag, repeatable (up to 10 tags per server)",
+    "text": "tag: يضيف هذا الوسم، قابل للتكرار (حتى 10 وسوم لكل خادم)"
+  },
+  "cmd.servers.opt.remove": {
+    "en": "tag: remove this tag, repeatable",
+    "text": "tag: يزيل هذا الوسم، قابل للتكرار"
+  },
+  "cmd.servers.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.deploy.opt.plan": {
+    "en": "Plan slug or id (see `apidly plans`)",
+    "text": "المعرّف النصي (slug) أو معرّف الخطة (انظر `apidly plans`)"
+  },
+  "cmd.deploy.opt.template": {
+    "en": "Template slug or id (see `apidly templates`)",
+    "text": "المعرّف النصي (slug) أو معرّف القالب (انظر `apidly templates`)"
+  },
+  "cmd.deploy.opt.disk": {
+    "en": "Disk in GB (default: the larger of plan minimum and template default)",
+    "text": "القرص بالجيجابايت (الافتراضي: الأكبر بين الحد الأدنى للخطة وافتراضي القالب)"
+  },
+  "cmd.deploy.opt.ssh-key": {
+    "en": "SSH key id, repeatable (see `apidly ssh-keys`)",
+    "text": "معرّف مفتاح SSH، قابل للتكرار (انظر `apidly ssh-keys`)"
+  },
+  "cmd.deploy.opt.label": {
+    "en": "Server label, up to 60 characters",
+    "text": "تسمية الخادم، حتى 60 حرفًا"
+  },
+  "cmd.deploy.opt.tag": {
+    "en": "Tag for the new server, repeatable (up to 10)",
+    "text": "وسم للخادم الجديد، قابل للتكرار (حتى 10)"
+  },
+  "cmd.deploy.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable",
+    "text": "متغير البيئة KEY=VALUE، قابل للتكرار"
+  },
+  "cmd.deploy.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "يقرأ أسطر KEY=VALUE من FILE (- لـ stdin)؛ وللخيار --env الأولوية"
+  },
+  "cmd.deploy.opt.interruptible": {
+    "en": "Cheaper price; the server can be paused when demand rises",
+    "text": "سعر أقل؛ قد يُوقَف الخادم مؤقتًا عندما يرتفع الطلب"
+  },
+  "cmd.deploy.opt.on-demand": {
+    "en": "Fixed price, never paused (the default)",
+    "text": "سعر ثابت، لا يُوقَف مؤقتًا أبدًا (الافتراضي)"
+  },
+  "cmd.deploy.opt.web-terminal": {
+    "en": "Also run a browser terminal on the server (only where the platform offers it; read it with `apidly terminal ID`)",
+    "text": "يشغّل أيضًا طرفية متصفح على الخادم (فقط حيث توفرها المنصة؛ اقرأها عبر `apidly terminal ID`)"
+  },
+  "cmd.deploy.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na أو eu أو ap أو other"
+  },
+  "cmd.deploy.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter أو independent"
+  },
+  "cmd.deploy.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "اضبطه على high لاستخدام الأجهزة عالية الموثوقية فقط"
+  },
+  "cmd.deploy.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "الحد الأدنى لعدد أنوية المعالج، من 1 إلى 512"
+  },
+  "cmd.deploy.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "الحد الأدنى للذاكرة RAM بالجيجابايت، من 1 إلى 4096"
+  },
+  "cmd.deploy.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "الحد الأدنى لسرعة التنزيل بالميغابت في الثانية"
+  },
+  "cmd.deploy.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "الحد الأدنى لسرعة الرفع بالميغابت في الثانية"
+  },
+  "cmd.deploy.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "الحد الأدنى للإصدار الرئيسي من CUDA، من 11 إلى 30"
+  },
+  "cmd.deploy.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "الأجهزة ذات المنافذ التي يمكن الوصول إليها مباشرة فقط"
+  },
+  "cmd.deploy.opt.fallback-plan": {
+    "en": "Plan slug or id to try when the main plan has no machine, repeatable (up to 2)",
+    "text": "المعرّف النصي أو معرّف الخطة التي تُجرَّب عندما لا يكون لدى الخطة الرئيسية جهاز، قابل للتكرار (حتى 2)"
+  },
+  "cmd.deploy.opt.volume": {
+    "en": "Persistent volume id to mount",
+    "text": "معرّف القرص الدائم المراد تركيبه"
+  },
+  "cmd.deploy.opt.mount": {
+    "en": "Mount path for --volume",
+    "text": "مسار التركيب للخيار --volume"
+  },
+  "cmd.deploy.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "أعد استخدامه لتكون إعادة المحاولة آمنة (الافتراضي: عشوائي)"
+  },
+  "cmd.deploy.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "ينتظر حتى يبلغ الخادم الحالة المستهدفة"
+  },
+  "cmd.deploy.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "ثواني الانتظار مع --wait (الافتراضي 600)"
+  },
+  "cmd.deploy.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "لا يطلب تأكيدًا"
+  },
+  "cmd.start.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "ينتظر حتى يبلغ الخادم الحالة المستهدفة"
+  },
+  "cmd.start.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "ثواني الانتظار مع --wait (الافتراضي 600)"
+  },
+  "cmd.stop.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "ينتظر حتى يبلغ الخادم الحالة المستهدفة"
+  },
+  "cmd.stop.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "ثواني الانتظار مع --wait (الافتراضي 600)"
+  },
+  "cmd.stop.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "كل الخوادم (stop: العاملة منها)؛ يعرضها ويسأل أولًا"
+  },
+  "cmd.stop.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "مع --all: الخوادم التي أُنشئت منذ هذه المدة على الأقل فقط (30m, 2h, 1d)"
+  },
+  "cmd.stop.opt.yes": {
+    "en": "With --all: do not ask first",
+    "text": "مع --all: دون سؤال مسبق"
+  },
+  "cmd.reboot.opt.hard": {
+    "en": "Stop the server and start it again (the next minute job starts it), a cleaner restart; files, /workspace included, are kept",
+    "text": "إيقاف الخادم وتشغيله من جديد (تشغّله مهمة الدقيقة التالية)، وهي إعادة تشغيل أنظف؛ تبقى الملفات، بما في ذلك /workspace"
+  },
+  "cmd.destroy.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "كل الخوادم (stop: العاملة منها)؛ يعرضها ويسأل أولًا"
+  },
+  "cmd.destroy.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "مع --all: الخوادم التي أُنشئت منذ هذه المدة على الأقل فقط (30m, 2h, 1d)"
+  },
+  "cmd.destroy.opt.yes": {
+    "en": "Skip the typed confirmation",
+    "text": "يتخطى التأكيد المكتوب"
+  },
+  "cmd.logs.opt.download": {
+    "en": "Save the last 1000 lines to a text file instead of printing",
+    "text": "يحفظ آخر 1000 سطر في ملف نصي بدل طباعتها"
+  },
+  "cmd.logs.opt.out": {
+    "en": "--download: file name (default ID-logs.txt)",
+    "text": "--download: اسم الملف (الافتراضي ID-logs.txt)"
+  },
+  "cmd.logs.opt.tail": {
+    "en": "Number of lines, 1 to 1000 (default 200)",
+    "text": "عدد الأسطر، من 1 إلى 1000 (الافتراضي 200)"
+  },
+  "cmd.logs.opt.follow": {
+    "en": "Keep printing new lines until Ctrl-C (with --since, older lines stay hidden)",
+    "text": "يطبع الأسطر الجديدة حتى الضغط على Ctrl-C (مع --since تبقى الأسطر الأقدم مخفية)"
+  },
+  "cmd.up.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "أقصى مبلغ لكل ساعة تشغيل، بالدولار، شاملًا القرص (مثلًا 0.50)"
+  },
+  "cmd.up.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "المدة التي تحتاجه فيها: يُسعَّر مسبقًا ويُضبط الإيقاف التلقائي (الافتراضي 2، من 0.25 إلى 720)"
+  },
+  "cmd.up.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "عدم ضبط إيقاف تلقائي (يعمل حتى توقفه)"
+  },
+  "cmd.up.opt.ssh-key": {
+    "en": "SSH key id for templates used over SSH (default: your only key)",
+    "text": "معرّف مفتاح SSH للقوالب المستخدمة عبر SSH (الافتراضي: مفتاحك الوحيد)"
+  },
+  "cmd.up.opt.label": {
+    "en": "Server label",
+    "text": "تسمية الخادم"
+  },
+  "cmd.up.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "عدم انتظار تشغيل الخادم"
+  },
+  "cmd.up.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "ثوانٍ لانتظار الخادم (الافتراضي 900)"
+  },
+  "cmd.up.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "لا يطلب تأكيدًا"
+  },
+  "cmd.deployments.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.deployments.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.deployments.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.deployments.opt.status": {
+    "en": "pending_approval, approved, provisioning, active, rejected, failed or cancelled",
+    "text": "pending_approval أو approved أو provisioning أو active أو rejected أو failed أو cancelled"
+  },
+  "cmd.exec.opt.identity": {
+    "en": "Private key file passed to ssh -i (running server)",
+    "text": "ملف المفتاح الخاص الذي يُمرَّر إلى ssh -i (خادم قيد التشغيل)"
+  },
+  "cmd.exec.opt.print": {
+    "en": "Print the ssh command instead of running it (running server)",
+    "text": "يطبع أمر ssh بدل تنفيذه (خادم قيد التشغيل)"
+  },
+  "cmd.terminal.opt.show-password": {
+    "en": "Print the password in the table output (JSON output always includes it)",
+    "text": "يطبع كلمة المرور في مخرجات الجدول (مخرجات JSON تتضمنها دائمًا)"
+  },
+  "cmd.save-image.opt.registry": {
+    "en": "Registry login to push to (`apidly registries` lists them)",
+    "text": "تسجيل الدخول إلى السجل الذي تُرفع إليه الصورة (يعرضها `apidly registries`)"
+  },
+  "cmd.save-image.opt.name": {
+    "en": "Image name on that registry, without the host (for example myteam/my-model)",
+    "text": "اسم الصورة في ذلك السجل، بدون المضيف (مثلًا myteam/my-model)"
+  },
+  "cmd.save-image.opt.tag": {
+    "en": "Image tag (default latest)",
+    "text": "وسم الصورة (الافتراضي latest)"
+  },
+  "cmd.save-image.opt.include-workspace": {
+    "en": "Also save the /workspace folder (usually large data; anyone who can pull the image can read it)",
+    "text": "احفظ مجلد /workspace أيضًا (بيانات كبيرة عادةً؛ يستطيع قراءتها كل من يستطيع سحب الصورة)"
+  },
+  "cmd.save-image.opt.script": {
+    "en": "Print only the script (to read it or keep it)",
+    "text": "اطبع السكربت فقط (لقراءته أو الاحتفاظ به)"
+  },
+  "cmd.automation.opt.max-runtime-hours": {
+    "en": "Stop after this many hours (0.25 to 2160)",
+    "text": "يوقف بعد هذا العدد من الساعات (من 0.25 إلى 2160)"
+  },
+  "cmd.automation.opt.idle-threshold": {
+    "en": "GPU use below this percent (1 to 50) counts as idle",
+    "text": "يُعدّ استخدام GPU الأقل من هذه النسبة المئوية (من 1 إلى 50) خمولًا"
+  },
+  "cmd.automation.opt.idle-minutes": {
+    "en": "Minutes idle before stopping (10 to 1440)",
+    "text": "دقائق الخمول قبل الإيقاف (من 10 إلى 1440)"
+  },
+  "cmd.automation.opt.destroy-at": {
+    "en": "Destroy at this time (ISO timestamp ending in Z)",
+    "text": "يدمّر في هذا الوقت (طابع زمني ISO ينتهي بـ Z)"
+  },
+  "cmd.automation.opt.stop-at": {
+    "en": "Stop the server at this time (ISO timestamp ending in Z; it must be at least a minute ahead)",
+    "text": "يوقف الخادم في هذا الوقت (طابع زمني ISO ينتهي بـ Z؛ يجب أن يكون بعد دقيقة على الأقل من الآن)"
+  },
+  "cmd.automation.opt.stop-after-hours": {
+    "en": "Stop the server this many hours from now (same rule as --stop-at)",
+    "text": "يوقف الخادم بعد هذا العدد من الساعات من الآن (القاعدة نفسها لـ --stop-at)"
+  },
+  "cmd.automation.opt.spend-cap": {
+    "en": "Stop after this much spend in USD (0.10 and up)",
+    "text": "يوقف عند إنفاق هذا المبلغ بالدولار الأمريكي (من 0.10)"
+  },
+  "cmd.automation.opt.schedule-file": {
+    "en": "JSON {timezone, windows:[{days,start,stop,count?}]} (- for stdin)",
+    "text": "JSON {timezone, windows:[{days,start,stop,count?}]} (- لـ stdin)"
+  },
+  "cmd.automation.opt.clear": {
+    "en": "Remove a rule: max-runtime, idle, destroy-at, stop-at, spend-cap or schedule",
+    "text": "يزيل قاعدة: max-runtime أو idle أو destroy-at أو stop-at أو spend-cap أو schedule"
+  },
+  "cmd.automation.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "group.SSH": {
+    "en": "SSH",
+    "text": "SSH"
+  },
+  "cmd.ssh-keys.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.ssh-keys.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.ssh-keys.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.ssh-keys.opt.name": {
+    "en": "Name for the new key (default: the key comment or file name)",
+    "text": "اسم المفتاح الجديد (الافتراضي: تعليق المفتاح أو اسم الملف)"
+  },
+  "cmd.ssh-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.ssh.opt.print": {
+    "en": "Print the ssh command instead of running it",
+    "text": "يطبع أمر ssh بدل تنفيذه"
+  },
+  "cmd.ssh.opt.identity": {
+    "en": "Private key file passed to ssh -i",
+    "text": "ملف المفتاح الخاص الذي يُمرَّر إلى ssh -i"
+  },
+  "cmd.scp.opt.print": {
+    "en": "Print the scp command instead of running it",
+    "text": "يطبع أمر scp بدل تنفيذه"
+  },
+  "cmd.scp.opt.identity": {
+    "en": "Private key file passed to scp -i",
+    "text": "ملف المفتاح الخاص الذي يُمرَّر إلى scp -i"
+  },
+  "cmd.scp.opt.recursive": {
+    "en": "Copy directories",
+    "text": "ينسخ المجلدات"
+  },
+  "group.HTTPS addresses": {
+    "en": "HTTPS addresses",
+    "text": "عناوين HTTPS"
+  },
+  "cmd.gateway.opt.public": {
+    "en": "With add: make the new address public (default: private)",
+    "text": "مع add: اجعل العنوان الجديد عامًا (الافتراضي: خاص)"
+  },
+  "cmd.gateway.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "group.Plans and templates": {
+    "en": "Plans and templates",
+    "text": "الخطط والقوالب"
+  },
+  "cmd.plans.opt.gpu": {
+    "en": "GPU model contains NAME (case-insensitive)",
+    "text": "طراز GPU يحتوي على NAME (غير حساس لحالة الأحرف)"
+  },
+  "cmd.plans.opt.gpus": {
+    "en": "Exactly N GPUs per server",
+    "text": "N من وحدات GPU بالضبط لكل خادم"
+  },
+  "cmd.plans.opt.tier": {
+    "en": "standard, performance or enterprise",
+    "text": "standard أو performance أو enterprise"
+  },
+  "cmd.plans.opt.min-vram": {
+    "en": "Minimum VRAM of each GPU in GB (filtered by the API)",
+    "text": "الحد الأدنى لذاكرة VRAM لكل GPU بالجيجابايت (تُرشّحه الواجهة)"
+  },
+  "cmd.plans.opt.min-ram": {
+    "en": "Minimum system RAM in GB (filtered by the API)",
+    "text": "الحد الأدنى لذاكرة RAM للنظام بالجيجابايت (تُرشّحه الواجهة)"
+  },
+  "cmd.plans.opt.min-cpu": {
+    "en": "Minimum vCPUs (filtered by the API)",
+    "text": "الحد الأدنى لعدد vCPU (تُرشّحه الواجهة)"
+  },
+  "cmd.plans.opt.min-disk": {
+    "en": "Minimum disk in GB",
+    "text": "الحد الأدنى للقرص بالجيجابايت"
+  },
+  "cmd.plans.opt.max-price": {
+    "en": "Maximum price per hour in USD (filtered by the API)",
+    "text": "الحد الأقصى للسعر بالساعة بالدولار الأمريكي (تُرشّحه الواجهة)"
+  },
+  "cmd.plans.opt.region": {
+    "en": "na, eu, ap or other (filtered by the API)",
+    "text": "na أو eu أو ap أو other (تُرشّحه الواجهة)"
+  },
+  "cmd.plans.opt.hosting": {
+    "en": "datacenter, independent or any (filtered by the API)",
+    "text": "datacenter أو independent أو any (تُرشّحه الواجهة)"
+  },
+  "cmd.plans.opt.min-perf": {
+    "en": "Minimum Apidly performance index, reference GPU = 100 (filtered by the API)",
+    "text": "الحد الأدنى لمؤشر أداء Apidly، وحدة GPU المرجعية = 100 (تصفّيه الـ API)"
+  },
+  "cmd.plans.opt.availability": {
+    "en": "available, limited or unavailable (filtered by the API)",
+    "text": "available أو limited أو unavailable (تُرشّحه الواجهة)"
+  },
+  "cmd.plans.opt.available": {
+    "en": "Only plans that can be requested now",
+    "text": "الخطط التي يمكن طلبها الآن فقط"
+  },
+  "cmd.plans.opt.sort": {
+    "en": "recommended (default), price (cheapest first), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus or name",
+    "text": "recommended (الافتراضي) أو price (الأرخص أولًا) أو perf أو perf-per-dollar أو vram أو price-desc أو ram أو cpu أو gpus أو name"
+  },
+  "cmd.plans.opt.limit": {
+    "en": "Show at most N plans",
+    "text": "يعرض N خطة على الأكثر"
+  },
+  "cmd.templates.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.templates.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.templates.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.templates.opt.reason": {
+    "en": "report: malware, illegal, secrets or other",
+    "text": "report: malware أو illegal أو secrets أو other"
+  },
+  "cmd.templates.opt.details": {
+    "en": "report: what you saw",
+    "text": "report: ما رأيته"
+  },
+  "cmd.templates.opt.file": {
+    "en": "JSON body for create/update (- for stdin)",
+    "text": "متن JSON للأمرين create/update (- لـ stdin)"
+  },
+  "cmd.templates.opt.name": {
+    "en": "Display name on a share link; save: the new template's name (default: the server's label)",
+    "text": "الاسم المعروض على رابط المشاركة; save: اسم القالب الجديد (الافتراضي: تسمية الخادم)"
+  },
+  "cmd.templates.opt.summary": {
+    "en": "save: a short summary of the new template",
+    "text": "save: ملخص قصير للقالب الجديد"
+  },
+  "cmd.templates.opt.idempotency-key": {
+    "en": "save: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "save: مفتاح Idempotency-Key الخاص بك (لا تتكرر إعادة المحاولة به أبدًا)"
+  },
+  "cmd.templates.opt.include-start-script": {
+    "en": "Let people who open the share link see the start script",
+    "text": "يسمح لمن يفتحون رابط المشاركة برؤية نص بدء التشغيل"
+  },
+  "cmd.templates.opt.expires-days": {
+    "en": "Share link lifetime in days, 1 to 365 (default: no expiry)",
+    "text": "مدة صلاحية رابط المشاركة بالأيام، من 1 إلى 365 (الافتراضي: بلا انتهاء)"
+  },
+  "cmd.templates.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.benchmarks.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.benchmarks.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.benchmarks.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.benchmarks.opt.gpu": {
+    "en": "Only this GPU model (exact name)",
+    "text": "طراز GPU هذا فقط (الاسم الدقيق)"
+  },
+  "cmd.gpus.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.gpus.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.gpus.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.regions.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.regions.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.regions.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.filters.opt.file": {
+    "en": "Filter set as JSON (- for stdin)",
+    "text": "مجموعة المرشحات بصيغة JSON (- للإدخال القياسي)"
+  },
+  "cmd.filters.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "مفتاح Idempotency-Key الخاص بك (إعادة المحاولة به لا تتكرر أبدًا)"
+  },
+  "cmd.filters.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.watch.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "group.Reservations": {
+    "en": "Reservations",
+    "text": "الحجوزات"
+  },
+  "cmd.reserve.opt.months": {
+    "en": "Term length: 1, 3 or 6",
+    "text": "مدة الفترة: 1 أو 3 أو 6"
+  },
+  "cmd.reserve.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "يؤكد أنك قرأت شروط الحجز في وحدة التحكم"
+  },
+  "cmd.reserve.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "يقبل فترة تنتهي بعد توفر الجهاز"
+  },
+  "cmd.reserve.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "يرفض إذا اختلف الإجمالي عن هذا المبلغ بالدولار الأمريكي (الافتراضي: الإجمالي المعروض)"
+  },
+  "cmd.reserve.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "أعد استخدامه لتكون إعادة المحاولة آمنة (الافتراضي: عشوائي)"
+  },
+  "cmd.reserve.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "لا يطلب تأكيدًا"
+  },
+  "cmd.extend.opt.months": {
+    "en": "Term to add: 1, 3 or 6",
+    "text": "الفترة المراد إضافتها: 1 أو 3 أو 6"
+  },
+  "cmd.extend.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "يؤكد أنك قرأت شروط الحجز في وحدة التحكم"
+  },
+  "cmd.extend.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "يقبل فترة تنتهي بعد توفر الجهاز"
+  },
+  "cmd.extend.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "يرفض إذا اختلف الإجمالي عن هذا المبلغ بالدولار الأمريكي (الافتراضي: الإجمالي المعروض)"
+  },
+  "cmd.extend.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "أعد استخدامه لتكون إعادة المحاولة آمنة (الافتراضي: عشوائي)"
+  },
+  "cmd.extend.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "لا يطلب تأكيدًا"
+  },
+  "cmd.reservations.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.reservations.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.reservations.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.reservations.opt.idempotency-key": {
+    "en": "cancel: reuse a key to make a retry safe",
+    "text": "cancel: أعد استخدام مفتاح لتكون إعادة المحاولة آمنة"
+  },
+  "cmd.reservations.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.reservations.opt.status": {
+    "en": "pending, active, expired, ended_early, machine_failed or failed",
+    "text": "pending أو active أو expired أو ended_early أو machine_failed أو failed"
+  },
+  "group.Server groups": {
+    "en": "Server groups",
+    "text": "مجموعات الخوادم"
+  },
+  "cmd.groups.opt.file": {
+    "en": "JSON body for create (- for stdin)",
+    "text": "متن JSON للأمر create (- لـ stdin)"
+  },
+  "cmd.groups.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "group.Serverless endpoints": {
+    "en": "Serverless endpoints",
+    "text": "نقاط نهاية serverless"
+  },
+  "cmd.endpoints.opt.file": {
+    "en": "JSON body for create/update; flags override it (- for stdin)",
+    "text": "متن JSON للأمرين create/update؛ وتتجاوزه الأعلام (- لـ stdin)"
+  },
+  "cmd.endpoints.opt.name": {
+    "en": "Endpoint name, up to 40 characters",
+    "text": "اسم نقطة النهاية، حتى 40 حرفًا"
+  },
+  "cmd.endpoints.opt.plan": {
+    "en": "Plan slug or id (create)",
+    "text": "المعرّف النصي أو معرّف الخطة (create)"
+  },
+  "cmd.endpoints.opt.template": {
+    "en": "Template slug or id (create; update starts a rolling update)",
+    "text": "المعرّف النصي أو معرّف القالب (create)"
+  },
+  "cmd.endpoints.opt.disk": {
+    "en": "Disk in GB (create; default: the larger of plan minimum and template default; update starts a rolling update)",
+    "text": "القرص بالجيجابايت (create؛ الافتراضي: الأكبر بين الحد الأدنى للخطة وافتراضي القالب)"
+  },
+  "cmd.endpoints.opt.clear": {
+    "en": "set-groups: remove all groups (one implicit group again)",
+    "text": "set-groups: إزالة كل المجموعات (مجموعة ضمنية واحدة من جديد)"
+  },
+  "cmd.endpoints.opt.tail": {
+    "en": "Log lines per worker for `logs` (1-500, default 100)",
+    "text": "أسطر السجل لكل worker للأمر `logs` (1-500، الافتراضي 100)"
+  },
+  "cmd.endpoints.opt.health-path": {
+    "en": "Health check path",
+    "text": "مسار فحص السلامة"
+  },
+  "cmd.endpoints.opt.cold-start-note": {
+    "en": "Note shown while a worker starts",
+    "text": "ملاحظة تظهر أثناء بدء تشغيل worker"
+  },
+  "cmd.endpoints.opt.max-spend": {
+    "en": "Hourly spend cap in USD, or none",
+    "text": "سقف الإنفاق بالساعة بالدولار الأمريكي أو none"
+  },
+  "cmd.endpoints.opt.rate-limit": {
+    "en": "Proxy requests per minute for the endpoint, all keys together (1 to 1200), or none for the platform limit of 1200",
+    "text": "طلبات الوكيل في الدقيقة لنقطة النهاية، لكل المفاتيح معًا (من 1 إلى 1200)، أو none لحد المنصة وهو 1200"
+  },
+  "cmd.endpoints.opt.auto-rollback": {
+    "en": "on: roll back by itself when a new worker fails its health check during a rolling update; off (default): the update pauses",
+    "text": "on: التراجع تلقائيًا عندما يفشل عامل جديد في فحص السلامة أثناء تحديث تدريجي؛ off (الافتراضي): يتوقف التحديث مؤقتًا"
+  },
+  "cmd.endpoints.opt.fallback-plan": {
+    "en": "Alternative plan slug or id, repeatable (up to 2)",
+    "text": "المعرّف النصي أو معرّف خطة احتياطية، قابل للتكرار (حتى 2)"
+  },
+  "cmd.endpoints.opt.job-mode": {
+    "en": "sync or kit",
+    "text": "sync أو kit"
+  },
+  "cmd.endpoints.opt.model-cache": {
+    "en": "Model cache: GB (10 to 1000) added to each worker's disk, billed as disk, with HF_HOME and MODEL_CACHE_DIR pointing there; off removes it (update starts a rolling update)",
+    "text": "ذاكرة النماذج المؤقتة: غيغابايت (من 10 إلى 1000) تُضاف إلى قرص كل عامل وتُحتسب كقرص، مع توجيه HF_HOME وMODEL_CACHE_DIR إليها؛ off يزيلها (update يبدأ تحديثًا متدرجًا)"
+  },
+  "cmd.endpoints.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable (create; on update it replaces all variables and starts a rolling update)",
+    "text": "متغير البيئة KEY=VALUE، قابل للتكرار (create)"
+  },
+  "cmd.endpoints.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (create, update)",
+    "text": "يقرأ أسطر KEY=VALUE من FILE (create)"
+  },
+  "cmd.endpoints.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na أو eu أو ap أو other"
+  },
+  "cmd.endpoints.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter أو independent"
+  },
+  "cmd.endpoints.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "اضبطه على high لاستخدام الأجهزة عالية الموثوقية فقط"
+  },
+  "cmd.endpoints.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "الحد الأدنى لعدد أنوية المعالج، من 1 إلى 512"
+  },
+  "cmd.endpoints.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "الحد الأدنى للذاكرة RAM بالجيجابايت، من 1 إلى 4096"
+  },
+  "cmd.endpoints.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "الحد الأدنى لسرعة التنزيل بالميغابت في الثانية"
+  },
+  "cmd.endpoints.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "الحد الأدنى لسرعة الرفع بالميغابت في الثانية"
+  },
+  "cmd.endpoints.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "الحد الأدنى للإصدار الرئيسي من CUDA، من 11 إلى 30"
+  },
+  "cmd.endpoints.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "الأجهزة ذات المنافذ التي يمكن الوصول إليها مباشرة فقط"
+  },
+  "cmd.endpoints.opt.http-port": {
+    "en": "Port the worker listens on (1 to 65535)",
+    "text": "المنفذ الذي يستمع إليه worker (من 1 إلى 65535)"
+  },
+  "cmd.endpoints.opt.min-workers": {
+    "en": "Workers kept running (0 to 10)",
+    "text": "عدد الـ workers التي يُبقى عليها قيد التشغيل (من 0 إلى 10)"
+  },
+  "cmd.endpoints.opt.max-workers": {
+    "en": "Most workers at once (1 to 20)",
+    "text": "أكبر عدد من الـ workers في الوقت نفسه (من 1 إلى 20)"
+  },
+  "cmd.endpoints.opt.idle-seconds": {
+    "en": "Idle seconds before a worker is released (60 to 86400)",
+    "text": "ثواني الخمول قبل تحرير worker (من 60 إلى 86400)"
+  },
+  "cmd.endpoints.opt.target-concurrency": {
+    "en": "Requests one worker handles at once (1 to 256)",
+    "text": "الطلبات التي يعالجها worker واحد في الوقت نفسه (من 1 إلى 256)"
+  },
+  "cmd.endpoints.opt.startup-seconds": {
+    "en": "Seconds a worker may take to become ready (120 to 7200)",
+    "text": "الثواني التي قد يحتاجها worker ليصبح جاهزًا (من 120 إلى 7200)"
+  },
+  "cmd.endpoints.opt.min-warm-workers": {
+    "en": "Workers kept warm (0 to 10)",
+    "text": "عدد الـ workers التي يُبقى عليها دافئة (من 0 إلى 10)"
+  },
+  "cmd.endpoints.opt.warm-percent": {
+    "en": "Extra warm capacity in percent (0 to 500)",
+    "text": "سعة دافئة إضافية بالنسبة المئوية (من 0 إلى 500)"
+  },
+  "cmd.endpoints.opt.max-queue-seconds": {
+    "en": "Longest a request may queue (0 to 120)",
+    "text": "أطول وقت يمكن أن ينتظره طلب في الطابور (من 0 إلى 120)"
+  },
+  "cmd.endpoints.opt.target-queue-seconds": {
+    "en": "Queue time the scaler aims for (1 to 120)",
+    "text": "زمن الانتظار في الطابور الذي يستهدفه مغيّر الحجم (من 1 إلى 120)"
+  },
+  "cmd.endpoints.opt.job-timeout-seconds": {
+    "en": "Job timeout (10 to 3600)",
+    "text": "مهلة المهمة (من 10 إلى 3600)"
+  },
+  "cmd.endpoints.opt.max-surge": {
+    "en": "New workers started above the wanted count during a rolling update (1 to 5)",
+    "text": "عمّال جدد يبدؤون فوق العدد المطلوب أثناء التحديث المتدرج (من 1 إلى 5)"
+  },
+  "cmd.endpoints.opt.range": {
+    "en": "Metrics window: 1h, 24h or 7d (default 24h)",
+    "text": "نافذة المقاييس: 1h أو 24h أو 7d (الافتراضي 24h)"
+  },
+  "cmd.endpoints.opt.method": {
+    "en": "HTTP method for invoke (GET or POST)",
+    "text": "طريقة HTTP للأمر invoke (GET أو POST)"
+  },
+  "cmd.endpoints.opt.data": {
+    "en": "Request body for invoke: text, @FILE or - for stdin",
+    "text": "متن الطلب للأمر invoke: نص أو @FILE أو - لـ stdin"
+  },
+  "cmd.endpoints.opt.content-type": {
+    "en": "Content type of the body (default application/json)",
+    "text": "نوع محتوى المتن (الافتراضي application/json)"
+  },
+  "cmd.endpoints.opt.openai": {
+    "en": "Send through the OpenAI-style base URL: PATH is relative to the worker's /v1",
+    "text": "يرسل عبر عنوان URL أساسي بنمط OpenAI: PATH نسبي إلى /v1 الخاص بالـ worker"
+  },
+  "cmd.endpoints.opt.query": {
+    "en": "Query string for submit (without ?)",
+    "text": "سلسلة الاستعلام للأمر submit (بدون ?)"
+  },
+  "cmd.endpoints.opt.webhook": {
+    "en": "Send an endpoint.job.completed webhook when the job ends",
+    "text": "يرسل ويب هوك endpoint.job.completed عند انتهاء المهمة"
+  },
+  "cmd.endpoints.opt.cost": {
+    "en": "Load units of a job, 1 to 100",
+    "text": "وحدات حمل المهمة، من 1 إلى 100"
+  },
+  "cmd.endpoints.opt.priority": {
+    "en": "submit: priority -10 to 10 (default 0); waiting jobs with a higher priority go to a worker first. Write a negative value as --priority=-5",
+    "text": "submit: الأولوية من -10 إلى 10 (الافتراضي 0)؛ المهام المنتظرة ذات الأولوية الأعلى تذهب إلى عامل أولًا. اكتب القيمة السالبة بالشكل --priority=-5"
+  },
+  "cmd.endpoints.opt.queue-ttl": {
+    "en": "submit: seconds the job may wait for a worker before it expires, 60 to 3600 (default 3600)",
+    "text": "submit: الثواني التي يمكن أن تنتظر فيها المهمة عاملًا قبل أن تنتهي صلاحيتها، من 60 إلى 3600 (الافتراضي 3600)"
+  },
+  "cmd.endpoints.opt.result-ttl": {
+    "en": "submit: seconds the answer is kept, 60 to 86400 (default 86400)",
+    "text": "submit: الثواني التي يُحتفظ فيها بالإجابة، من 60 إلى 86400 (الافتراضي 86400)"
+  },
+  "cmd.endpoints.opt.status": {
+    "en": "Request log filter: all, 2xx, 4xx, 5xx or queued_out",
+    "text": "مرشّح سجل الطلبات: all أو 2xx أو 4xx أو 5xx أو queued_out"
+  },
+  "cmd.endpoints.opt.kind": {
+    "en": "Request log filter: all, proxy or job",
+    "text": "مرشّح سجل الطلبات: all أو proxy أو job"
+  },
+  "cmd.endpoints.opt.limit": {
+    "en": "Rows to return (jobs, requests)",
+    "text": "الصفوف المراد إعادتها (jobs وrequests)"
+  },
+  "cmd.endpoints.opt.before": {
+    "en": "Request log: rows older than this cursor",
+    "text": "سجل الطلبات: الصفوف الأقدم من هذا المؤشر"
+  },
+  "cmd.endpoints.opt.csv": {
+    "en": "Request log as CSV text",
+    "text": "سجل الطلبات كنص CSV"
+  },
+  "cmd.endpoints.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "group.Storage": {
+    "en": "Storage",
+    "text": "التخزين"
+  },
+  "cmd.secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.volumes.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.volumes.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.volumes.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.volumes.opt.size": {
+    "en": "Size in GB, 10 to 2000",
+    "text": "الحجم بالجيجابايت، من 10 إلى 2000"
+  },
+  "cmd.volumes.opt.plan": {
+    "en": "GPU plan (id or slug) the volume is for: it is created on a machine that offers this plan, and servers with it run there",
+    "text": "خطة GPU (المعرّف أو slug) المخصص لها وحدة التخزين: تُنشأ على جهاز يقدّم هذه الخطة، وتعمل الخوادم التي تستخدمها هناك"
+  },
+  "cmd.volumes.opt.region": {
+    "en": "No longer used for create (a volume is placed by --plan)",
+    "text": "لم يعد يُستخدم عند الإنشاء (تُوضع وحدة التخزين عبر --plan)"
+  },
+  "cmd.volumes.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.transfers.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.transfers.opt.frequency": {
+    "en": "schedule: hourly, daily (default) or weekly",
+    "text": "schedule: hourly أو daily (الافتراضي) أو weekly"
+  },
+  "cmd.transfers.opt.weekday": {
+    "en": "schedule, weekly: sunday to saturday (or 0 to 6, 0 = Sunday), UTC",
+    "text": "schedule، weekly: من sunday إلى saturday (أو من 0 إلى 6، 0 = الأحد)، بتوقيت UTC"
+  },
+  "cmd.transfers.opt.hour": {
+    "en": "schedule, daily and weekly: hour of the day 0-23, UTC (daily without it: 24 hours after the last backup)",
+    "text": "schedule، daily وweekly: ساعة اليوم 0-23 بتوقيت UTC (daily بدونها: بعد 24 ساعة من آخر نسخة)"
+  },
+  "cmd.transfers.opt.ends": {
+    "en": "schedule: no backup starts after this date and time (such as 2026-12-31T23:59:59Z)",
+    "text": "schedule: لا تبدأ أي نسخة بعد هذا التاريخ والوقت (مثل 2026-12-31T23:59:59Z)"
+  },
+  "cmd.transfers.opt.target": {
+    "en": "restore-backup: restore onto this server instead of the backup's own",
+    "text": "restore-backup: الاستعادة على هذا الخادم بدلًا من خادم النسخة نفسه"
+  },
+  "cmd.transfers.opt.acknowledge-insecure-host": {
+    "en": "backup, restore: confirm that your cloud credentials may reach a server that is not on a data-centre host (needed only when the platform requires it)",
+    "text": "backup, restore: يؤكد أن بيانات اعتمادك السحابية مسموح لها بالوصول إلى خادم ليس على مضيف مركز بيانات (مطلوب فقط عندما تطلبه المنصة)"
+  },
+  "cmd.cloud-connections.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.cloud-connections.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.cloud-connections.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.cloud-connections.opt.kind": {
+    "en": "s3 or b2",
+    "text": "s3 أو b2"
+  },
+  "cmd.cloud-connections.opt.bucket": {
+    "en": "Bucket name",
+    "text": "اسم الحاوية (bucket)"
+  },
+  "cmd.cloud-connections.opt.access-key-id": {
+    "en": "Access key id",
+    "text": "معرّف مفتاح الوصول"
+  },
+  "cmd.cloud-connections.opt.endpoint": {
+    "en": "S3 endpoint URL (s3 only, required)",
+    "text": "عنوان URL لنقطة نهاية S3 (s3 فقط، مطلوب)"
+  },
+  "cmd.cloud-connections.opt.region": {
+    "en": "S3 region (s3 only)",
+    "text": "منطقة S3 (s3 فقط)"
+  },
+  "cmd.cloud-connections.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.registries.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.registries.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.registries.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.registries.opt.username": {
+    "en": "Registry user name",
+    "text": "اسم مستخدم السجل"
+  },
+  "cmd.registries.opt.rotate-token": {
+    "en": "update: read a new token from stdin",
+    "text": "update: يقرأ الرمز الجديد من stdin"
+  },
+  "cmd.registries.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "group.Access": {
+    "en": "Access",
+    "text": "الوصول"
+  },
+  "cmd.team.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.team.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.team.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.team.opt.permissions": {
+    "en": "role-create, role-update: comma-separated permission names (see `team roles`)",
+    "text": "role-create, role-update: أسماء الأذونات مفصولة بفواصل (انظر `team roles`)"
+  },
+  "cmd.team.opt.description": {
+    "en": "role-create, role-update: short note, up to 200 characters",
+    "text": "role-create, role-update: ملاحظة قصيرة، حتى 200 حرف"
+  },
+  "cmd.team.opt.role": {
+    "en": "invite: admin, member (default) or a custom role id",
+    "text": "invite: admin أو member (الافتراضي) أو معرّف دور مخصص"
+  },
+  "cmd.team.opt.idempotency-key": {
+    "en": "invite: reuse a key to make a retry safe",
+    "text": "invite: أعد استخدام مفتاح لتكون إعادة المحاولة آمنة"
+  },
+  "cmd.team.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.webhooks.opt.url": {
+    "en": "update: the new HTTPS address",
+    "text": "update: عنوان HTTPS الجديد"
+  },
+  "cmd.webhooks.opt.active": {
+    "en": "update: on or off (off pauses deliveries)",
+    "text": "update: on أو off (يوقف off عمليات التسليم مؤقتًا)"
+  },
+  "cmd.webhooks.opt.events": {
+    "en": "Comma-separated event types (see `webhooks list`)",
+    "text": "أنواع الأحداث مفصولة بفواصل (انظر `webhooks list`)"
+  },
+  "cmd.webhooks.opt.description": {
+    "en": "Short note, up to 120 characters",
+    "text": "ملاحظة قصيرة، حتى 120 حرفًا"
+  },
+  "cmd.webhooks.opt.limit": {
+    "en": "Deliveries to show, 1 to 100",
+    "text": "عمليات التسليم المراد عرضها، من 1 إلى 100"
+  },
+  "cmd.webhooks.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.support.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.support.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.support.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.support.opt.status": {
+    "en": "Only open, pending or closed tickets",
+    "text": "التذاكر المفتوحة أو المعلّقة أو المغلقة فقط"
+  },
+  "cmd.support.opt.message": {
+    "en": "open: the text of the ticket (- reads stdin)",
+    "text": "open: نص التذكرة (- يقرأ stdin)"
+  },
+  "cmd.support.opt.category": {
+    "en": "open: ticket category",
+    "text": "open: فئة التذكرة"
+  },
+  "cmd.support.opt.priority": {
+    "en": "open: low, normal or high",
+    "text": "open: low أو normal أو high"
+  },
+  "cmd.support.opt.server": {
+    "en": "open: a related server ID",
+    "text": "open: معرّف خادم ذي صلة"
+  },
+  "cmd.support.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.api-keys.opt.scope": {
+    "en": "read, servers or full (default full)",
+    "text": "read أو servers أو full (الافتراضي full)"
+  },
+  "cmd.api-keys.opt.expires": {
+    "en": "Expiry: 30d, 12h, a date (2027-01-31) or an ISO timestamp",
+    "text": "الانتهاء: 30d أو 12h أو تاريخ (2027-01-31) أو طابع زمني ISO"
+  },
+  "cmd.api-keys.opt.allowed-ip": {
+    "en": "Only accept the key from this IP or CIDR, repeatable (up to 20)",
+    "text": "يقبل المفتاح من عنوان IP أو CIDR هذا فقط، قابل للتكرار (حتى 20)"
+  },
+  "cmd.api-keys.opt.permission": {
+    "en": "Limit the key to this permission (for example servers.view), repeatable",
+    "text": "يقصر المفتاح على هذا الإذن (مثل servers.view)، قابل للتكرار"
+  },
+  "cmd.api-keys.opt.endpoint": {
+    "en": "Bind the key to one serverless endpoint (ID): it can then only call that endpoint",
+    "text": "ربط المفتاح بنقطة نهاية serverless واحدة (ID): لا يستطيع عندها استدعاء غيرها"
+  },
+  "cmd.api-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.activity.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.activity.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.activity.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.activity.opt.category": {
+    "en": "signIn, team, keys, servers, billing or settings",
+    "text": "signIn أو team أو keys أو servers أو billing أو settings"
+  },
+  "cmd.activity.opt.actor": {
+    "en": "Only this actor (a member user id or an API key id)",
+    "text": "هذا الفاعل فقط (معرّف مستخدم لعضو أو معرّف مفتاح API)"
+  },
+  "cmd.activity.opt.from": {
+    "en": "Start (inclusive)",
+    "text": "البداية (شاملة)"
+  },
+  "cmd.activity.opt.to": {
+    "en": "End (exclusive)",
+    "text": "النهاية (غير شاملة)"
+  },
+  "cmd.notifications.opt.limit": {
+    "en": "inbox: 1 to 100 (default 20)",
+    "text": "inbox: من 1 إلى 100 (الافتراضي 20)"
+  },
+  "cmd.notifications.opt.email": {
+    "en": "Email for this category: on or off",
+    "text": "البريد الإلكتروني لهذه الفئة: on أو off"
+  },
+  "cmd.notifications.opt.in-app": {
+    "en": "In-app for this category: on or off",
+    "text": "داخل التطبيق لهذه الفئة: on أو off"
+  },
+  "cmd.notifications.opt.webhook": {
+    "en": "Organization webhook for this category: on or off",
+    "text": "ويب هوك المؤسسة لهذه الفئة: on أو off"
+  },
+  "group.Billing": {
+    "en": "Billing",
+    "text": "الفوترة"
+  },
+  "cmd.usage.opt.from": {
+    "en": "Start (inclusive), 2026-11-01 or a timestamp",
+    "text": "البداية (شاملة)، 2026-11-01 أو طابع زمني"
+  },
+  "cmd.usage.opt.to": {
+    "en": "End (exclusive)",
+    "text": "النهاية (غير شاملة)"
+  },
+  "cmd.usage.opt.by-day": {
+    "en": "Group by day instead of by server",
+    "text": "يجمّع حسب اليوم بدل الخادم"
+  },
+  "cmd.usage.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.usage.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.usage.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.ledger.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.ledger.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.ledger.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.ledger.opt.type": {
+    "en": "topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "topup أو usage أو refund أو adjustment أو subscription_credit أو promo أو reservation"
+  },
+  "cmd.ledger.opt.server": {
+    "en": "Only the charges and credits of this server",
+    "text": "رسوم وأرصدة هذا الخادم فقط"
+  },
+  "cmd.ledger.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "منذ هذا التاريخ أو الوقت (شامل)، مثل 2026-11-01"
+  },
+  "cmd.ledger.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "قبل هذا التاريخ أو الوقت (غير شامل)"
+  },
+  "cmd.ledger.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "ملف PDF الناتج (الافتراضي: apidly-statement-YYYY-MM.pdf أو apidly-receipt-ID.pdf)"
+  },
+  "cmd.ledger.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "لغة تسميات PDF (رمز لغة مثل de؛ الإنجليزية عندما لا يستطيع خط PDF رسمها)"
+  },
+  "cmd.invoices.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.invoices.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.invoices.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.invoices.opt.kind": {
+    "en": "topup, subscription or statement",
+    "text": "topup أو subscription أو statement"
+  },
+  "cmd.invoices.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "منذ هذا التاريخ أو الوقت (شامل)، مثل 2026-11-01"
+  },
+  "cmd.invoices.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "قبل هذا التاريخ أو الوقت (غير شامل)"
+  },
+  "cmd.statements.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.statements.opt.all": {
+    "en": "Follow every page",
+    "text": "يتبع كل صفحة"
+  },
+  "cmd.statements.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.statements.opt.csv": {
+    "en": "show: print the CSV download",
+    "text": "show: يطبع تنزيل CSV"
+  },
+  "cmd.statements.opt.pdf": {
+    "en": "show: save the statement as a PDF file",
+    "text": "show: يحفظ كشف الحساب كملف PDF"
+  },
+  "cmd.statements.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "ملف PDF الناتج (الافتراضي: apidly-statement-YYYY-MM.pdf أو apidly-receipt-ID.pdf)"
+  },
+  "cmd.statements.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "لغة تسميات PDF (رمز لغة مثل de؛ الإنجليزية عندما لا يستطيع خط PDF رسمها)"
+  },
+  "cmd.topup.opt.accept-terms": {
+    "en": "Confirm the express request and acknowledgement the console asks for",
+    "text": "يؤكد الطلب الصريح والإقرار اللذين تطلبهما وحدة التحكم"
+  },
+  "cmd.topup.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "أعد استخدامه لتكون إعادة المحاولة آمنة (الافتراضي: عشوائي)"
+  },
+  "cmd.budget.opt.monthly": {
+    "en": "Monthly budget in USD, or none",
+    "text": "الميزانية الشهرية بالدولار الأمريكي أو none"
+  },
+  "cmd.budget.opt.alert": {
+    "en": "Comma-separated percent levels from 50, 80, 100",
+    "text": "عتبات نسبة مئوية مفصولة بفواصل من 50 و80 و100"
+  },
+  "cmd.budget.opt.hard-stop": {
+    "en": "Stop servers when the budget is reached",
+    "text": "يوقف الخوادم عند بلوغ الميزانية"
+  },
+  "cmd.budget.opt.no-hard-stop": {
+    "en": "Only alert at the budget",
+    "text": "ينبّه فقط عند الميزانية"
+  },
+  "cmd.budget.opt.confirm-hard-stop": {
+    "en": "Acknowledge that a hard stop stops running servers",
+    "text": "يؤكد أن الإيقاف القاطع يوقف الخوادم قيد التشغيل"
+  },
+  "cmd.budget.opt.low-balance": {
+    "en": "Warn when the balance falls below this many USD, or none",
+    "text": "يحذّر عندما ينخفض الرصيد عن هذا العدد من الدولارات الأمريكية، أو none"
+  },
+  "cmd.billing-details.summary": {
+    "en": "Show or change the billing name, address and tax ID",
+    "text": "يعرض اسم الفوترة والعنوان والرقم الضريبي أو يغيّرها"
+  },
+  "cmd.billing-details.opt.name": {
+    "en": "Billing name",
+    "text": "اسم الفوترة"
+  },
+  "cmd.billing-details.opt.line1": {
+    "en": "Address line 1",
+    "text": "العنوان، السطر 1"
+  },
+  "cmd.billing-details.opt.line2": {
+    "en": "Address line 2",
+    "text": "العنوان، السطر 2"
+  },
+  "cmd.billing-details.opt.city": {
+    "en": "City",
+    "text": "المدينة"
+  },
+  "cmd.billing-details.opt.state": {
+    "en": "State or region",
+    "text": "الولاية أو المنطقة"
+  },
+  "cmd.billing-details.opt.postal-code": {
+    "en": "Postal code",
+    "text": "الرمز البريدي"
+  },
+  "cmd.billing-details.opt.country": {
+    "en": "Country code",
+    "text": "رمز البلد"
+  },
+  "cmd.billing-details.opt.tax-id": {
+    "en": "Tax or VAT id",
+    "text": "الرقم الضريبي أو رقم ضريبة القيمة المضافة"
+  },
+  "cmd.billing-details.opt.file": {
+    "en": "JSON with the fields to change (- for stdin)",
+    "text": "JSON للحقول المراد تغييرها (- لـ stdin)"
+  },
+  "cmd.invoice.opt.out": {
+    "en": "Output file (default: apidly-invoice-ID.html; - prints it)",
+    "text": "ملف الإخراج (الافتراضي: apidly-invoice-ID.html؛ و- يطبعه)"
+  },
+  "cmd.invoice.opt.lang": {
+    "en": "Label language (a locale code such as de)",
+    "text": "لغة التسميات (رمز لغة مثل de)"
+  },
+  "cmd.export.opt.group-by": {
+    "en": "usage: how rows are grouped (default instance)",
+    "text": "usage: طريقة تجميع الصفوف (الافتراضي instance)"
+  },
+  "cmd.export.opt.type": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "ledger: topup أو usage أو refund أو adjustment أو subscription_credit أو promo أو reservation"
+  },
+  "cmd.export.opt.category": {
+    "en": "activity: signIn, team, keys, servers, billing or settings",
+    "text": "activity: signIn أو team أو keys أو servers أو billing أو settings"
+  },
+  "cmd.export.opt.actor": {
+    "en": "activity: a member user id or an API key id",
+    "text": "activity: معرّف مستخدم لعضو أو معرّف مفتاح API"
+  },
+  "cmd.export.opt.from": {
+    "en": "Start (inclusive), e.g. 2026-11-01",
+    "text": "البداية (مشمولة)، مثلًا 2026-11-01"
+  },
+  "cmd.export.opt.to": {
+    "en": "End (usage and ledger: exclusive; activity: last day)",
+    "text": "النهاية (usage وledger: غير مشمولة؛ activity: آخر يوم)"
+  },
+  "cmd.export.opt.out": {
+    "en": "Output file (default: prints the file)",
+    "text": "ملف الإخراج (الافتراضي: يطبع الملف)"
+  },
+  "cmd.refund.opt.reason": {
+    "en": "Why, 10 to 2000 characters",
+    "text": "السبب، من 10 إلى 2000 حرف"
+  },
+  "cmd.refund.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "مفتاح Idempotency-Key الخاص بك (إعادة المحاولة به لا تتكرر أبدًا)"
+  },
+  "cmd.refund.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "h.output": {
+    "en": "Lists, pages and output",
+    "text": "القوائم والصفحات والمخرجات"
+  },
+  "p.output.pages": {
+    "en": "Every list command takes `--limit N` (default 50), `--all` to follow every page, and `--cursor C` to continue from a `nextCursor`. When a list is cut short the command says so on stderr.",
+    "text": "يقبل كل أمر قوائم `--limit N` (الافتراضي 50) و`--all` لتتبع كل صفحة و`--cursor C` للمتابعة من `nextCursor`. عندما تُقتطع قائمة، يذكر الأمر ذلك في stderr."
+  },
+  "p.output.formats": {
+    "en": "`--output table` is the default. `--output json` (or `--json`) prints the API's own JSON, including `nextCursor`. `--output yaml` prints the same data as YAML. Errors go to stderr, as JSON when the output is not a table. Exit code `0` is success, `1` a failure, `2` a typing mistake, `3` from `apidly plan --detailed-exitcode` when applying would change something, and `130` when Ctrl-C interrupted a wait (the server is left as it is).",
+    "text": "`--output table` هو الافتراضي. يطبع `--output json` (أو `--json`) JSON الخاص بالواجهة نفسها، بما في ذلك `nextCursor`. ويطبع `--output yaml` البيانات نفسها بصيغة YAML. تذهب الأخطاء إلى stderr، بصيغة JSON عندما لا تكون المخرجات جدولًا. رمز الخروج `0` يعني النجاح، و`1` الفشل، و`2` خطأ كتابيًا، و`3` من `apidly plan --detailed-exitcode` عندما يكون التطبيق سيغيّر شيئًا، و`130` عندما يقطع Ctrl-C الانتظار (ويبقى الخادم على حاله)."
+  },
+  "h.completion": {
+    "en": "Shell completion",
+    "text": "الإكمال التلقائي للصدفة"
+  },
+  "p.completion": {
+    "en": "Generated from the same command table, so new commands and flags appear without any change to the scripts.",
+    "text": "يُولَّد من جدول الأوامر نفسه، فتظهر الأوامر والأعلام الجديدة دون أي تغيير في نصوصك البرمجية."
+  },
+  "h.errors": {
+    "en": "Errors",
+    "text": "الأخطاء"
+  },
+  "p.errors.intro": {
+    "en": "Every API error prints the API's own sentence, the error code, a `Next:` line with the command to run where there is one, a help link when the API sends one, and the request id to quote to support. `--debug` also prints the raw response (address, status, headers and body). An unknown command suggests the closest one.",
+    "text": "يطبع كل خطأ من API جملة API نفسها، ورمز الخطأ، وسطر `Next:` بالأمر الواجب تشغيله إن وُجد، ورابط مساعدة إن أرسله API، ومعرّف الطلب لتذكره للدعم. ويطبع `--debug` أيضًا الاستجابة الخام (العنوان والحالة والترويسات والجسم). والأمر غير المعروف يقترح أقرب أمر إليه."
+  },
+  "li.errors.key": {
+    "en": "Key missing or rejected: run `apidly init`.",
+    "text": "المفتاح مفقود أو مرفوض: شغّل `apidly init`."
+  },
+  "li.errors.balance": {
+    "en": "Balance too low: the message links to the billing page in the console. See [billing and balance](/docs/billing-and-balance).",
+    "text": "الرصيد منخفض جدًا: تشير الرسالة إلى صفحة الفوترة في وحدة التحكم. راجع [الفوترة والرصيد](/docs/billing-and-balance)."
+  },
+  "li.errors.rate": {
+    "en": "Too many requests: the message says how many seconds to wait. Limits are in the [API reference](/docs/api-reference#rate-limits).",
+    "text": "طلبات كثيرة جدًا: تذكر الرسالة عدد الثواني التي يجب انتظارها. الحدود في [مرجع API](/docs/api-reference#حدود-المعدل)."
+  },
+  "p.errors.delete": {
+    "en": "Deleting a server needs a key created by an owner or admin.",
+    "text": "يتطلب حذف خادم مفتاحًا أنشأه مالك أو مسؤول."
+  },
+  "h.settings": {
+    "en": "Settings",
+    "text": "الإعدادات"
+  },
+  "p.settings": {
+    "en": "`APIDLY_API_KEY` overrides the saved key. `--api-url`, `APIDLY_API_URL` or `apidly config set api-url URL` sets the address of the service, for example when you use your own domain.",
+    "text": "يتجاوز `APIDLY_API_KEY` المفتاح المحفوظ. يضبط `--api-url` أو `APIDLY_API_URL` أو `apidly config set api-url URL` عنوان الخدمة، مثلًا عندما تستخدم نطاقك الخاص."
+  },
+  "p.settings.sdks": {
+    "en": "For code instead of a shell, see the [SDKs](/docs/sdks).",
+    "text": "إذا كنت تحتاج إلى شيفرة بدل الصدفة، فراجع [حزم SDK](/docs/sdks)."
+  },
+  "cmd.ledger.opt.type.off": {
+    "en": "topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "topup أو usage أو refund أو adjustment أو subscription_credit أو promo"
+  },
+  "cmd.export.opt.type.off": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "ledger: topup أو usage أو refund أو adjustment أو subscription_credit أو promo"
+  },
+  "cmd.recreate.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "تخطي التأكيد المكتوب (مطلوب عند التشغيل خارج الطرفية)"
+  },
+  "cmd.recycle.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "تخطي التأكيد المكتوب (مطلوب عند التشغيل خارج الطرفية)"
+  },
+  "cmd.clone.summary": {
+    "en": "Launch a copy of a server: same plan, template, disk, keys, variables and tags",
+    "text": "تشغيل نسخة من خادم: الخطة والقالب والقرص والمفاتيح والمتغيرات والوسوم نفسها"
+  },
+  "cmd.deployments.opt.label": {
+    "en": "again: a label for the new server (default: the same)",
+    "text": "again: اسم للخادم الجديد (الافتراضي: الاسم نفسه)"
+  },
+  "cmd.deployments.opt.idempotency-key": {
+    "en": "again: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "again: مفتاح Idempotency-Key الخاص بك (لا تتكرر إعادة المحاولة به أبدًا)"
+  },
+  "cmd.automation.opt.weeks": {
+    "en": "calendar: how many weeks ahead (1 to 12, default 4)",
+    "text": "calendar: كم أسبوعًا إلى الأمام (من 1 إلى 12، الافتراضي 4)"
+  },
+  "cmd.automation.opt.out": {
+    "en": "calendar: write to this file (default: print it)",
+    "text": "calendar: الكتابة في هذا الملف (الافتراضي: الطباعة)"
+  },
+  "cmd.clone.opt.label": {
+    "en": "Label of the copy (default: \"<label> copy\")",
+    "text": "اسم النسخة (الافتراضي: \"<label> copy\")"
+  },
+  "cmd.clone.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "مفتاح Idempotency-Key الخاص بك (لا تتكرر إعادة المحاولة به أبدًا)"
+  },
+  "cmd.usage.opt.by": {
+    "en": "Group by instance, day, gpu, member, template, tag (a server with several tags counts under each) or api-key (the key each server was launched with)",
+    "text": "التجميع حسب instance أو day أو gpu أو member أو template أو tag (الخادم ذو الوسوم المتعددة يُحسب تحت كل منها) أو api-key (المفتاح الذي شُغّل به كل خادم)"
+  },
+  "cmd.profile.summary": {
+    "en": "Show or change your display name, language and time zone",
+    "text": "عرض اسمك المعروض ولغتك ومنطقتك الزمنية أو تغييرها"
+  },
+  "cmd.org.opt.ssh-key": {
+    "en": "defaults: SSH key preselected on every launch, repeatable; none = no key, unset = not chosen",
+    "text": "defaults: مفتاح SSH محدد مسبقًا عند كل تشغيل، قابل للتكرار؛ none = دون مفتاح، unset = دون اختيار"
+  },
+  "cmd.org.opt.auto-stop": {
+    "en": "defaults: stop new servers after HOURS of running (1 to 720); none = no automatic stop, unset = not chosen",
+    "text": "defaults: إيقاف الخوادم الجديدة بعد HOURS ساعة من التشغيل (من 1 إلى 720)؛ none = دون إيقاف تلقائي، unset = دون اختيار"
+  },
+  "cmd.org.opt.region": {
+    "en": "defaults: preferred region for plan suggestions (na, eu, ap, other); any = no preference",
+    "text": "defaults: المنطقة المفضلة لاقتراح الخطط (na، eu، ap، other)؛ any = دون تفضيل"
+  },
+  "cmd.profile.opt.name": {
+    "en": "set: display name (1 to 80 characters)",
+    "text": "set: الاسم المعروض (من 1 إلى 80 حرفًا)"
+  },
+  "cmd.profile.opt.locale": {
+    "en": "set: language of mail, for example de or pt-BR",
+    "text": "set: لغة البريد، مثل de أو pt-BR"
+  },
+  "cmd.profile.opt.time-zone": {
+    "en": "set: IANA time zone for dates in mail (Europe/Berlin), or utc",
+    "text": "set: منطقة IANA الزمنية للتواريخ في البريد (Europe/Berlin)، أو utc"
+  },
+  "cmd.servers.opt.clear": {
+    "en": "note: remove the note",
+    "text": "note: إزالة الملاحظة"
+  },
+  "cmd.sub-accounts.summary": {
+    "en": "List, create, limit, pause, resume and close sub-accounts of your organization",
+    "text": "عرض الحسابات الفرعية لمؤسستك وإنشاؤها وتحديد حدها وإيقافها مؤقتًا واستئنافها وإغلاقها"
+  },
+  "cmd.credit-transfers.summary": {
+    "en": "Move paid credit between your organization and its sub-accounts",
+    "text": "نقل الرصيد المدفوع بين مؤسستك وحساباتها الفرعية"
+  },
+  "cmd.sign-ins.summary": {
+    "en": "Your recent sign-ins: time, method, network and device family (needs a full key)",
+    "text": "عمليات تسجيل دخولك الأخيرة: الوقت والطريقة والشبكة ونوع الجهاز (يتطلب مفتاحًا كاملًا)"
+  },
+  "cmd.networks.summary": {
+    "en": "Networks your organization was used from in the last 90 days",
+    "text": "الشبكات التي استُخدمت منها مؤسستك في آخر 90 يومًا"
+  },
+  "cmd.sub-accounts.opt.limit": {
+    "en": "create, set: monthly spending limit in US dollars, or none",
+    "text": "create، set: حد الإنفاق الشهري بالدولار الأمريكي، أو none"
+  },
+  "cmd.sub-accounts.opt.name": {
+    "en": "set: new name",
+    "text": "set: الاسم الجديد"
+  },
+  "cmd.credit-transfers.opt.note": {
+    "en": "to, from: note on both statements (up to 200 characters)",
+    "text": "to، from: ملاحظة تظهر في الكشفين (حتى 200 حرف)"
+  },
+  "cmd.sub-accounts.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.credit-transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.credit-transfers.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "مفتاح Idempotency-Key الخاص بك (إعادة المحاولة به لا تتكرر أبدًا)"
+  },
+  "cmd.webhooks.opt.format": {
+    "en": "json (signed envelope, default), slack, discord or teams (a short message posted to that app's incoming-webhook URL, no signature)",
+    "text": "json (مغلف موقّع، الافتراضي)، أو slack أو discord أو teams (رسالة قصيرة تُنشر على رابط الخطاف الوارد لذلك التطبيق، بلا توقيع)"
+  },
+  "cmd.promo.summary": {
+    "en": "Redeem a promo code (promotional credit, never refundable)",
+    "text": "استرداد رمز ترويجي (رصيد ترويجي غير قابل للاسترداد أبدًا)"
+  },
+  "cmd.run.summary": {
+    "en": "Run an open model by name: we pick the template, the GPU and the disk, show the price, then start it",
+    "text": "شغّل نموذجًا مفتوحًا باسمه: نختار القالب ووحدة GPU والقرص، ونعرض السعر، ثم نشغّله"
+  },
+  "cmd.run.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "أقصى مبلغ لكل ساعة تشغيل، بالدولار، شاملًا القرص (مثلًا 0.50)"
+  },
+  "cmd.run.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "المدة التي تحتاجه فيها: يُسعَّر مسبقًا ويُضبط الإيقاف التلقائي (الافتراضي 2، من 0.25 إلى 720)"
+  },
+  "cmd.run.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "عدم ضبط إيقاف تلقائي (يعمل حتى توقفه)"
+  },
+  "cmd.run.opt.label": {
+    "en": "Server label",
+    "text": "تسمية الخادم"
+  },
+  "cmd.run.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "عدم انتظار تشغيل الخادم"
+  },
+  "cmd.run.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "ثوانٍ لانتظار الخادم (الافتراضي 900)"
+  },
+  "cmd.run.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "لا يطلب تأكيدًا"
+  },
+  "cmd.endpoints.opt.session": {
+    "en": "invoke: sticky session; calls with the same ID reach the same worker (X-Session-Id)",
+    "text": "invoke: جلسة ثابتة؛ الطلبات التي تحمل المعرّف نفسه تصل إلى العامل نفسه (X-Session-Id)"
+  },
+  "cmd.deploy.opt.self-stop": {
+    "en": "Give the server a key (GPU_SERVER_KEY) that can only stop or destroy this server, so a script can end it when done",
+    "text": "امنح الخادم مفتاحًا (GPU_SERVER_KEY) لا يستطيع إلا إيقاف هذا الخادم أو حذفه، حتى يتمكن سكربت من إنهائه عند الانتهاء"
+  },
+  "cmd.endpoints.opt.keep-env": {
+    "en": "update: keep this stored variable as it is, repeatable (its value is never shown again); variables not kept and not in --env are removed",
+    "text": "update: أبقِ هذا المتغير المخزَّن كما هو، قابل للتكرار (لا تُعرض قيمته مرة أخرى)؛ تُحذف المتغيرات غير المُبقاة وغير الموجودة في --env"
+  },
+  "cmd.endpoints.opt.keep-other-env": {
+    "en": "update: keep every stored variable not named in --env/--env-file, so you change one value without sending the others",
+    "text": "update: أبقِ كل متغير مخزَّن غير مذكور في --env/--env-file، لتغيّر قيمة واحدة دون إرسال الباقي"
+  },
+  "cmd.api-keys.opt.name": {
+    "en": "update: the new name",
+    "text": "update: الاسم الجديد"
+  },
+  "cmd.api-keys.opt.any-ip": {
+    "en": "update: remove the IP allowlist",
+    "text": "update: إزالة قائمة عناوين IP المسموح بها"
+  },
+  "cmd.api-keys.opt.grace": {
+    "en": "rotate: how long the old secret keeps working: 0 (default, revoked at once), 30m, 1h ... up to 24h",
+    "text": "rotate: المدة التي يظل فيها السر القديم يعمل: 0 (الافتراضي، يُلغى فورًا)، 30m، 1h ... حتى 24h"
+  },
+  "cmd.api-keys.opt.monthly-limit": {
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
+    "text": "create, limit: حد إنفاق شهري بالدولار الأمريكي على الخوادم ونقاط النهاية التي شُغّلت بالمفتاح (none يزيله). عند بلوغ الحد تُرفض عمليات التشغيل الجديدة بالمفتاح؛ ولا تتوقف الخوادم العاملة"
+  },
+  "cmd.endpoints.opt.model": {
+    "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",
+    "text": "create: معرّف نموذج (معرّف Hub أو عنوان صفحة النموذج أو اسمها المختصر) بدلًا من --plan/--template/--disk؛ يختارها الخادم"
+  },
+  "cmd.endpoints.opt.hf-token-secret": {
+    "en": "create --model: name of a stored secret holding a Hub access token, for a gated model",
+    "text": "create --model: اسم سر محفوظ يحمل رمز وصول إلى Hub، لنموذج مقيَّد الوصول"
+  },
+  "cmd.endpoints.opt.dry-run": {
+    "en": "create --model: show the GPU, disk and hourly price that would be chosen, without creating anything",
+    "text": "create --model: يعرض وحدة GPU والقرص والسعر بالساعة التي ستُختار، دون إنشاء أي شيء"
+  },
+  "cmd.schedule.summary": {
+    "en": "Schedule one action for a set time: start, stop or delete a server, or launch a saved request again",
+    "text": "جدولة إجراء واحد لوقت محدد: تشغيل خادم أو إيقافه أو حذفه، أو تشغيل طلب محفوظ مرة أخرى"
+  },
+  "cmd.scoped-secrets.summary": {
+    "en": "List, set or delete secrets that only one template or endpoint can use (values are write-only)",
+    "text": "عرض أو تعيين أو حذف أسرار لا يستخدمها إلا قالب واحد أو نقطة نهاية واحدة (القيم للكتابة فقط)"
+  },
+  "cmd.schedule.opt.at": {
+    "en": "When: an ISO 8601 time with a zone, or +30m, +3h, +2d from now",
+    "text": "متى: وقت ISO 8601 مع المنطقة، أو +30m أو +3h أو +2d من الآن"
+  },
+  "cmd.schedule.opt.tz": {
+    "en": "Time zone the console shows the time in (default: this computer's)",
+    "text": "المنطقة الزمنية التي تعرض بها وحدة التحكم الوقت (الافتراضي: منطقة هذا الحاسوب)"
+  },
+  "cmd.schedule.opt.label": {
+    "en": "launch: name of the new server",
+    "text": "launch: اسم الخادم الجديد"
+  },
+  "cmd.schedule.opt.server": {
+    "en": "ls: only this server",
+    "text": "ls: هذا الخادم فقط"
+  },
+  "cmd.schedule.opt.status": {
+    "en": "ls: only this status",
+    "text": "ls: هذه الحالة فقط"
+  },
+  "cmd.scoped-secrets.opt.template": {
+    "en": "Only launches of this template can use it",
+    "text": "لا يستخدمه إلا تشغيلات هذا القالب"
+  },
+  "cmd.scoped-secrets.opt.endpoint": {
+    "en": "Only workers of this endpoint can use it",
+    "text": "لا يستخدمه إلا عمّال نقطة النهاية هذه"
+  },
+  "cmd.schedule.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.scoped-secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.schedule.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "مفتاح Idempotency-Key الخاص بك (إعادة المحاولة به لا تتكرر أبدًا)"
+  },
+  "cmd.alerts.summary": {
+    "en": "Notify-only alerts: GPU idle, disk or GPU memory full, server stopped, spend today",
+    "text": "تنبيهات للإشعار فقط: وحدة GPU خاملة، امتلاء القرص أو ذاكرة GPU، توقف الخادم، إنفاق اليوم"
+  },
+  "cmd.alerts.opt.server": {
+    "en": "One server (default: every server of the organization)",
+    "text": "خادم واحد (الافتراضي: كل خوادم المؤسسة)"
+  },
+  "cmd.alerts.opt.percent": {
+    "en": "gpu_idle: under this (1-50); disk_full, gpu_memory: at or above (50-99)",
+    "text": "gpu_idle: أقل من هذه القيمة (1-50)؛ disk_full وgpu_memory: عندها أو أعلى (50-99)"
+  },
+  "cmd.alerts.opt.minutes": {
+    "en": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 or 1440",
+    "text": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 أو 1440"
+  },
+  "cmd.alerts.opt.amount": {
+    "en": "spend_today: US dollars",
+    "text": "spend_today: بالدولار الأمريكي"
+  },
+  "cmd.alerts.opt.enabled": {
+    "en": "on or off",
+    "text": "on أو off"
+  },
+  "cmd.alerts.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.plan.summary": {
+    "en": "Show what `apidly apply` would create, change or leave for an apidly.yaml file, and the price; changes nothing",
+    "text": "عرض ما سيُنشئه `apidly apply` أو يغيّره أو يتركه لملف apidly.yaml، والسعر؛ لا يغيّر شيئًا"
+  },
+  "cmd.apply.summary": {
+    "en": "Create and change what an apidly.yaml file describes, after showing the plan and asking",
+    "text": "إنشاء ما يصفه ملف apidly.yaml وتغييره، بعد عرض الخطة والسؤال"
+  },
+  "cmd.plan.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "الملف (الافتراضي apidly.yaml في هذا المجلد؛ - للإدخال القياسي stdin)"
+  },
+  "cmd.apply.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "الملف (الافتراضي apidly.yaml في هذا المجلد؛ - للإدخال القياسي stdin)"
+  },
+  "cmd.plan.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "الرفض إذا كانت تكلفة ما سيُنشأ أكثر من هذا العدد من الدولارات الأمريكية في الساعة"
+  },
+  "cmd.apply.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "الرفض إذا كانت تكلفة ما سيُنشأ أكثر من هذا العدد من الدولارات الأمريكية في الساعة"
+  },
+  "cmd.plan.opt.prune": {
+    "en": "Show the servers of this stack that are no longer in the file as deleted",
+    "text": "عرض خوادم هذه المجموعة التي لم تعد في الملف على أنها محذوفة"
+  },
+  "cmd.plan.opt.detailed-exitcode": {
+    "en": "Exit with code 3 when apply would change something, 0 when it has nothing to do (1 is a failure, 2 a typing mistake)",
+    "text": "الخروج بالرمز 3 عندما يغيّر apply شيئًا، و0 عندما لا يكون لديه ما يفعله (1 الفشل، و2 خطأ كتابي)"
+  },
+  "cmd.apply.opt.prune": {
+    "en": "Also destroy the servers that carry this stack's tag but are no longer in the file",
+    "text": "إتلاف الخوادم التي تحمل وسم هذه المجموعة ولم تعد في الملف أيضًا"
+  },
+  "cmd.apply.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.export.opt.stack": {
+    "en": "stack: the stack name to write (default main); servers of other stacks are left out",
+    "text": "stack: اسم المجموعة المراد كتابتها (الافتراضي main)؛ تُستبعد خوادم المجموعات الأخرى"
+  },
+  "cmd.volumes.opt.url": {
+    "en": "import: a public https:// address to download",
+    "text": "import: عنوان https:// عام للتنزيل"
+  },
+  "cmd.volumes.opt.file-name": {
+    "en": "import --url: file name in the volume",
+    "text": "import --url: اسم الملف في وحدة التخزين"
+  },
+  "cmd.volumes.opt.sha256": {
+    "en": "import --url: expected SHA-256 of the file",
+    "text": "import --url: قيمة SHA-256 المتوقعة للملف"
+  },
+  "cmd.volumes.opt.hf": {
+    "en": "import: a Hugging Face repository id (owner/name)",
+    "text": "import: معرّف مستودع Hugging Face (المالك/الاسم)"
+  },
+  "cmd.volumes.opt.dataset": {
+    "en": "import --hf: the repository is a dataset",
+    "text": "import --hf: المستودع مجموعة بيانات"
+  },
+  "cmd.volumes.opt.revision": {
+    "en": "import --hf: branch, tag or commit (default main)",
+    "text": "import --hf: الفرع أو الوسم أو الالتزام (الافتراضي main)"
+  },
+  "cmd.volumes.opt.bucket": {
+    "en": "import: id of the connection to your bucket",
+    "text": "import: معرّف الاتصال بحاويتك"
+  },
+  "cmd.volumes.opt.path": {
+    "en": "import --bucket: folder inside the bucket",
+    "text": "import --bucket: المجلد داخل الحاوية"
+  },
+  "cmd.volumes.opt.folder": {
+    "en": "import: folder inside the volume (default its root)",
+    "text": "import: المجلد داخل وحدة التخزين (الافتراضي جذرها)"
+  },
+  "cmd.volumes.opt.expected-gb": {
+    "en": "import: expected size in GB, for the estimate",
+    "text": "import: الحجم المتوقع بالـ GB للتقدير"
+  },
+  "cmd.volumes.opt.max-minutes": {
+    "en": "import: the import machine is destroyed after this many minutes (10 to 360, default 60)",
+    "text": "import: يُحذف جهاز الاستيراد بعد هذا العدد من الدقائق (من 10 إلى 360، الافتراضي 60)"
+  },
+  "cmd.volumes.opt.token-secret": {
+    "en": "import --hf: name of a secret holding an access token (gated or private repositories)",
+    "text": "import --hf: اسم سرّ يحتوي على رمز وصول (للمستودعات المقيدة أو الخاصة)"
+  },
+  "cmd.credit-transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "يعيد N عنصرًا على الأكثر (الافتراضي 50)"
+  },
+  "cmd.credit-transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "يتابع من nextCursor"
+  },
+  "cmd.deploy.opt.dry-run": {
+    "en": "Check the request and show its price per hour (and anything that would refuse it, such as a low balance); creates nothing",
+    "text": "يفحص الطلب ويعرض سعره في الساعة (وأي سبب قد يؤدي إلى رفضه، مثل رصيد منخفض)؛ لا ينشئ شيئًا"
+  },
+  "cmd.ssh-config.summary": {
+    "en": "Print SSH config entries for your running servers, or keep them in ~/.ssh/config (then `ssh ID` just works)",
+    "text": "يطبع إدخالات إعداد SSH لخوادمك العاملة، أو يحفظها في ~/.ssh/config (بعدها يعمل `ssh ID` مباشرة)"
+  },
+  "cmd.ssh-config.opt.identity": {
+    "en": "Private key file to add as IdentityFile",
+    "text": "ملف المفتاح الخاص الذي يُضاف كـ IdentityFile"
+  },
+  "cmd.ssh-config.opt.write": {
+    "en": "Keep the entries in a marked block of the SSH config file; a later run replaces only that block",
+    "text": "يحفظ الإدخالات في كتلة مميّزة داخل ملف إعداد SSH؛ التشغيل اللاحق يستبدل تلك الكتلة فقط"
+  },
+  "cmd.ssh-config.opt.file": {
+    "en": "--write: config file to update (default ~/.ssh/config)",
+    "text": "--write: ملف الإعداد المراد تحديثه (الافتراضي ~/.ssh/config)"
+  },
+  "cmd.servers.opt.watch": {
+    "en": "List: redraw the list every 5 seconds until Ctrl-C",
+    "text": "القائمة: يعيد رسم القائمة كل 5 ثوانٍ حتى Ctrl-C"
+  },
+  "cmd.templates.opt.search": {
+    "en": "List: only templates whose name, slug, summary, image or category contains this text",
+    "text": "القائمة: القوالب التي يحتوي اسمها أو الـ slug أو الملخص أو الصورة أو الفئة على هذا النص فقط"
+  },
+  "cmd.templates.opt.category": {
+    "en": "List: only this category (base, llm, image, notebook, training or custom)",
+    "text": "القائمة: هذه الفئة فقط (base أو llm أو image أو notebook أو training أو custom)"
+  },
+  "cmd.templates.opt.own": {
+    "en": "List: only your organization's own templates",
+    "text": "القائمة: قوالب مؤسستك الخاصة فقط"
+  },
+  "cmd.templates.opt.builtin": {
+    "en": "List: only the public catalogue",
+    "text": "القائمة: الكتالوج العام فقط"
+  },
+  "cmd.templates.opt.vram": {
+    "en": "List: only templates that run on a GPU with this much memory (GB)",
+    "text": "القائمة: القوالب التي تعمل على وحدة GPU بهذه الذاكرة فقط (GB)"
+  },
+  "cmd.usage.opt.server": {
+    "en": "Only this server's compute and disk charges (with --by instance or day)",
+    "text": "رسوم الحوسبة والقرص لهذا الخادم فقط (مع --by instance أو day)"
+  },
+  "cmd.balance.opt.below": {
+    "en": "Exit with code 3 when the balance is below this many US dollars (scripts, cron); with --watch, stop at the first reading below it",
+    "text": "الخروج بالرمز 3 عندما يكون الرصيد أقل من هذا المبلغ بالدولار الأمريكي (السكربتات، cron)؛ ومع --watch التوقف عند أول قراءة أقل منه"
+  },
+  "cmd.balance.opt.watch": {
+    "en": "Read the balance again every 60 seconds (or --interval) until Ctrl-C",
+    "text": "قراءة الرصيد مجددًا كل 60 ثانية (أو --interval) حتى Ctrl-C"
+  },
+  "cmd.balance.opt.interval": {
+    "en": "--watch: seconds between readings, 10 to 3600",
+    "text": "--watch: الثواني بين القراءات، من 10 إلى 3600"
+  },
+  "cmd.billing.opt.yes": {
+    "en": "Do not ask",
+    "text": "عدم السؤال"
+  },
+  "cmd.avoided-machines.summary": {
+    "en": "Never place your servers on a machine again: mark one by its server, list, remove",
+    "text": "عدم وضع خوادمك على جهاز مرة أخرى: حدّده عبر خادمه، اعرض القائمة، أزل إدخالاً"
+  },
+  "cmd.avoided-machines.opt.reason": {
+    "en": "Why you avoid it, for your own list (up to 200 characters)",
+    "text": "سبب تجنّبه، لقائمتك الخاصة (حتى 200 حرف)"
+  },
+  "cmd.ssh-keys.opt.site": {
+    "en": "Where `import` reads the public keys: github (default) or gitlab",
+    "text": "من أين يقرأ `import` المفاتيح العامة: github (الافتراضي) أو gitlab"
+  },
+  "cmd.avoided-machines.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.endpoints.opt.keep-request": {
+    "en": "submit: keep the request after the job ends, so retry-job can send it again",
+    "text": "submit: الاحتفاظ بالطلب بعد انتهاء المهمة، كي يستطيع retry-job إرساله مرة أخرى"
+  },
+  "cmd.endpoints.opt.wait": {
+    "en": "job: wait until the job has ended (each call waits up to 60 seconds on the server)",
+    "text": "job: الانتظار حتى تنتهي المهمة (كل استدعاء ينتظر حتى 60 ثانية على الخادم)"
+  },
+  "cmd.endpoints.opt.wait-timeout": {
+    "en": "job --wait: give up after this many seconds, 1 to 86400 (default 600)",
+    "text": "job --wait: التوقف بعد هذا العدد من الثواني، من 1 إلى 86400 (الافتراضي 600)"
+  },
+  "cmd.endpoints.opt.older-than": {
+    "en": "purge: only jobs that have waited at least this many seconds, 0 to 3600",
+    "text": "purge: المهام التي انتظرت هذا العدد من الثواني على الأقل فقط، من 0 إلى 3600"
+  },
+  "cmd.endpoints.opt.idempotency-key": {
+    "en": "retry-job: repeat with the same key to get the same new job instead of a second one",
+    "text": "retry-job: كرّر بالمفتاح نفسه لتحصل على المهمة الجديدة نفسها بدلًا من مهمة ثانية"
+  },
+  "cmd.servers.opt.file": {
+    "en": "export: write the launch file to FILE (default: print it; - also prints)",
+    "text": "export: اكتب ملف التشغيل في FILE (الافتراضي: اطبعه؛ - يطبعه أيضًا)"
+  },
+  "cmd.deploy.opt.file": {
+    "en": "Launch file (a `POST /servers` body, such as the one `apidly servers export ID` writes; - for stdin); options given as well win",
+    "text": "ملف تشغيل (جسم `POST /servers`، مثل الذي يكتبه `apidly servers export ID`؛ - للإدخال القياسي)؛ الخيارات المعطاة أيضًا لها الأولوية"
+  },
+  "cmd.gateway.opt.clear": {
+    "en": "With allow: remove the IP allowlist (anyone may reach the address again)",
+    "text": "مع allow: أزل قائمة عناوين IP المسموح بها (يمكن لأي أحد الوصول إلى العنوان مجددًا)"
+  },
+  "cmd.team.opt.clear": {
+    "en": "limit: remove the member's spending limit",
+    "text": "limit: أزل حد إنفاق العضو"
+  },
+  "cmd.endpoints.opt.window": {
+    "en": "metrics: time window, 1h, 24h or 7d (default 24h; same as --range)",
+    "text": "metrics: النافذة الزمنية، 1h أو 24h أو 7d (الافتراضي 24h؛ مثل --range)"
+  },
+  "cmd.endpoints.opt.worker": {
+    "en": "logs: only this worker (its server id)",
+    "text": "logs: هذا العامل فقط (معرّف خادمه)"
+  },
+  "cmd.endpoints.opt.monthly-cap": {
+    "en": "Hard monthly spending cap in USD (the endpoint pauses itself at it), or none",
+    "text": "حد إنفاق شهري صارم بالدولار الأمريكي (تتوقف نقطة النهاية عنده تلقائيًا)، أو none"
+  },
+  "cmd.update.summary": {
+    "en": "Check for a newer CLI and install it (checksum verified)",
+    "text": "يتحقق من وجود إصدار أحدث من CLI ويثبّته (مع التحقق من المجموع الاختباري)"
+  },
+  "cmd.config.opt.yes": {
+    "en": "Do not ask before removing a profile",
+    "text": "لا تسأل قبل حذف ملف تعريف"
+  },
+  "cmd.update.opt.check": {
+    "en": "Only say whether a newer version is out (exit 3 if so)",
+    "text": "يكتفي بالإخبار إن كان هناك إصدار أحدث (رمز الخروج 3 إن وُجد)"
+  },
+  "cmd.update.opt.print": {
+    "en": "Print the download and install commands, run nothing",
+    "text": "يطبع أوامر التنزيل والتثبيت دون تشغيل أي شيء"
+  },
+  "cmd.update.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.servers.opt.for": {
+    "en": "wait: the state to wait for, running (default), stopped or destroyed",
+    "text": "wait: الحالة المنتظرة: running (الافتراضي) أو stopped أو destroyed"
+  },
+  "cmd.servers.opt.timeout": {
+    "en": "wait: give up after this many seconds (default 600)",
+    "text": "wait: يتوقف عن الانتظار بعد هذا العدد من الثواني (الافتراضي 600)"
+  },
+  "cmd.plans.opt.query": {
+    "en": "All filters as one line, for example 'vram>=24 gpus>=2 price<1.5' (keys: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)",
+    "text": "كل المرشحات في سطر واحد، مثل 'vram>=24 gpus>=2 price<1.5' (المفاتيح: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)"
+  },
+  "cmd.endpoints.opt.resume-at-new-month": {
+    "en": "on: an endpoint paused by its monthly cap resumes by itself when a new month starts below the cap; off (default): it stays paused",
+    "text": "on: نقطة النهاية التي أوقفها حدها الشهري تُستأنف من تلقاء نفسها عند بدء شهر جديد دون الحد؛ off (الافتراضي): تبقى متوقفة مؤقتًا"
+  },
+  "cmd.endpoints.opt.release-stopped-at-cap": {
+    "en": "on: a stopped endpoint releases its stopped workers at the monthly cap, so their disks stop billing; off (default): they are kept",
+    "text": "on: نقطة النهاية المتوقفة تحرّر عمّالها المتوقفين عند بلوغ الحد الشهري فيتوقف احتساب أقراصهم؛ off (الافتراضي): يُحتفظ بهم"
+  },
+  "cmd.variable-sets.summary": {
+    "en": "Save named sets of environment variables (secret values included) and attach them to a launch (values are write-only)",
+    "text": "يحفظ مجموعات مسماة من متغيرات البيئة (بما فيها القيم السرية) ويرفقها بتشغيل (القيم للكتابة فقط)"
+  },
+  "cmd.__complete.summary": {
+    "en": "Words for shell completion (used by the completion scripts)",
+    "text": "كلمات للإكمال التلقائي في الصدفة (تستخدمها نصوص الإكمال)"
+  },
+  "cmd.deploy.opt.var-set": {
+    "en": "Attach a saved variable set (id or name, `apidly variable-sets`), repeatable up to 5; a later one wins, --env wins over all",
+    "text": "يرفق مجموعة متغيرات محفوظة (معرّف أو اسم، `apidly variable-sets`)، تتكرر حتى 5؛ اللاحقة تغلب، و--env يغلب الجميع"
+  },
+  "cmd.logs.opt.since": {
+    "en": "Only lines timed at or after TIME: 2026-11-24T10:00:00Z or 15m, 2h, 1d back (applies to lines that start with a date-time and its zone)",
+    "text": "الأسطر المؤرخة من TIME فصاعدًا فقط: 2026-11-24T10:00:00Z أو 15m أو 2h أو 1d إلى الوراء (ينطبق على الأسطر التي تبدأ بتاريخ ووقت ومنطقة زمنية)"
+  },
+  "cmd.logs.opt.until": {
+    "en": "Only lines timed before TIME (same forms as --since)",
+    "text": "الأسطر المؤرخة قبل TIME فقط (الصيغ نفسها كما في --since)"
+  },
+  "cmd.volumes.opt.dest": {
+    "en": "upload: folder inside the volume (default its root)",
+    "text": "upload: المجلد داخل وحدة التخزين (الافتراضي جذرها)"
+  },
+  "cmd.volumes.opt.template": {
+    "en": "upload: template of the short-lived server (default ubuntu-cuda)",
+    "text": "upload: قالب الخادم المؤقت (الافتراضي ubuntu-cuda)"
+  },
+  "cmd.volumes.opt.ssh-key": {
+    "en": "upload: SSH key id for the short-lived server (default: the organization's default keys, or your only key)",
+    "text": "upload: معرّف مفتاح SSH للخادم المؤقت (الافتراضي مفاتيح المؤسسة الافتراضية، أو مفتاحك الوحيد)"
+  },
+  "cmd.volumes.opt.identity": {
+    "en": "upload: private key file passed to scp -i",
+    "text": "upload: ملف المفتاح الخاص الذي يُمرَّر إلى scp -i"
+  },
+  "cmd.volumes.opt.recursive": {
+    "en": "upload: copy a directory",
+    "text": "upload: ينسخ مجلدًا"
+  },
+  "cmd.volumes.opt.timeout": {
+    "en": "upload: seconds to wait for the short-lived server to start (default 600)",
+    "text": "upload: عدد الثواني لانتظار بدء الخادم المؤقت (الافتراضي 600)"
+  },
+  "cmd.variable-sets.opt.env-file": {
+    "en": "create, update: file of KEY=VALUE lines (- reads stdin); values are never taken from arguments",
+    "text": "create, update: ملف أسطر KEY=VALUE (- يقرأ stdin)؛ لا تؤخذ القيم من الوسائط أبدًا"
+  },
+  "cmd.variable-sets.opt.unset": {
+    "en": "update: remove this variable from the set",
+    "text": "update: يزيل هذا المتغير من المجموعة"
+  },
+  "cmd.variable-sets.opt.name": {
+    "en": "update: rename the set",
+    "text": "update: يعيد تسمية المجموعة"
+  },
+  "cmd.variable-sets.opt.yes": {
+    "en": "Do not ask",
+    "text": "لا تسأل"
+  },
+  "cmd.plans.opt.max-vram": {
+    "en": "Maximum VRAM of each GPU in GB (filtered by the API)",
+    "text": "الحد الأقصى لذاكرة VRAM لكل GPU بالجيجابايت (تُرشّحه الواجهة)"
+  },
+  "cmd.plans.opt.min-gpus": {
+    "en": "At least N GPUs per server (filtered by the API)",
+    "text": "N من وحدات GPU على الأقل لكل خادم (تُرشّحه الواجهة)"
+  },
+  "cmd.plans.opt.max-gpus": {
+    "en": "At most N GPUs per server (filtered by the API)",
+    "text": "N من وحدات GPU على الأكثر لكل خادم (تُرشّحه الواجهة)"
+  },
+  "cmd.servers.opt.budget": {
+    "en": "benchmark: seconds the tests may take, 60 to 900 (default 240)",
+    "text": "benchmark: عدد الثواني المسموح بها للاختبارات، من 60 إلى 900 (الافتراضي 240)"
+  },
+  "cmd.servers.opt.identity": {
+    "en": "benchmark: private key file passed to ssh -i",
+    "text": "benchmark: ملف المفتاح الخاص الذي يُمرَّر إلى ssh -i"
+  },
+  "cmd.servers.opt.no-save": {
+    "en": "benchmark: print the result without recording it",
+    "text": "benchmark: اطبع النتيجة دون تسجيلها"
+  },
+  "cmd.servers.opt.print": {
+    "en": "benchmark: print the ssh command instead of running it",
+    "text": "benchmark: اطبع أمر ssh بدلًا من تشغيله"
+  },
+  "cmd.servers.opt.preview": {
+    "en": "bulk --tag: list the servers the tags select and change nothing",
+    "text": "bulk --tag: اعرض الخوادم التي تختارها الوسوم دون تغيير أي شيء"
+  },
+  "cmd.deployments.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "قيمة جديدة لمتغير حُذفت قيمته المحفوظة (secret_values_cleared)، KEY=VALUE، قابل للتكرار"
+  },
+  "cmd.deployments.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "قراءة أسطر KEY=VALUE هذه من FILE (- لـ stdin)؛ --env له الأولوية"
+  },
+  "cmd.clone.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "قيمة جديدة لمتغير حُذفت قيمته المحفوظة (secret_values_cleared)، KEY=VALUE، قابل للتكرار"
+  },
+  "cmd.clone.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "قراءة أسطر KEY=VALUE هذه من FILE (- لـ stdin)؛ --env له الأولوية"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "@apidly/mcp",
+  "version": "0.1.26",
+  "description": "Model Context Protocol server for Apidly Cloud: lets an AI assistant list plans, deploy and manage GPU servers, read logs, usage and balance. No dependencies.",
+  "keywords": [
+    "gpu",
+    "cloud",
+    "mcp",
+    "model-context-protocol",
+    "apidly"
+  ],
+  "homepage": "https://apidly.com/docs",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "main": "./src/index.js",
+  "bin": {
+    "apidly-mcp": "./bin/apidly-mcp.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "!src/**/*.test.js",
+    "vendor",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:node": "node --test --test-reporter=tap node-test/smoke.test.mjs",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/idimetrix/apidly-tools.git",
+    "directory": "mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/idimetrix/apidly-tools/issues"
+  }
+}

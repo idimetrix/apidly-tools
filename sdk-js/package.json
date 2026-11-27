@@ -1,0 +1,82 @@
+{
+  "name": "@apidly/sdk",
+  "version": "0.1.35",
+  "description": "JavaScript client for the Apidly Cloud API: servers, templates, SSH keys, billing, webhooks and groups. No dependencies.",
+  "keywords": [
+    "gpu",
+    "cloud",
+    "sdk",
+    "api",
+    "apidly"
+  ],
+  "homepage": "https://apidly.com/docs",
+  "license": "MIT",
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "node": {
+        "import": {
+          "types": "./types/index.d.ts",
+          "default": "./dist/node/index.mjs"
+        },
+        "require": {
+          "types": "./dist/cjs/index.d.cts",
+          "default": "./dist/cjs/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./types/index.d.ts",
+        "default": "./src/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.cts",
+        "default": "./dist/cjs/index.cjs"
+      },
+      "default": {
+        "types": "./types/index.d.ts",
+        "default": "./src/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/cjs/index.cjs",
+  "module": "./src/index.js",
+  "types": "./types/index.d.ts",
+  "files": [
+    "src",
+    "!src/**/*.test.js",
+    "types",
+    "dist/cjs",
+    "dist/node",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "pnpm run build:types && pnpm run build:cjs",
+    "build:cjs": "node scripts/build-cjs.mjs",
+    "build:types": "tsc -p tsconfig.build.json",
+    "openapi:check": "node scripts/export-openapi.mjs --check",
+    "openapi:refresh": "node scripts/export-openapi.mjs",
+    "prepack": "pnpm run build",
+    "test": "vitest run",
+    "test:cjs": "node scripts/build-cjs.mjs --no-types && vitest run -c vitest.cjs.config.ts",
+    "test:node": "node --test --test-reporter=tap node-test/smoke.test.mjs",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/idimetrix/apidly-tools.git",
+    "directory": "sdk-js"
+  },
+  "bugs": {
+    "url": "https://github.com/idimetrix/apidly-tools/issues"
+  }
+}

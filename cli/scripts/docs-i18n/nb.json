@@ -1,0 +1,2622 @@
+{
+  "page.title": {
+    "en": "Command-line tool",
+    "text": "Kommandolinjeverktøy"
+  },
+  "page.description": {
+    "en": "Install the apidly command, sign in with an API key and manage servers, endpoints, storage, keys, billing and teams from your terminal or scripts.",
+    "text": "Installer kommandoen apidly, logg inn med en API-nøkkel og administrer servere, endepunkter, lagring, nøkler, fakturering og team fra terminalen eller skriptene dine."
+  },
+  "p.intro": {
+    "en": "The `apidly` command does from a terminal what the console does: list prices, deploy servers, open SSH sessions, read logs, run serverless endpoints, manage storage, keys, budget and billing. It uses the [public API](/docs/api-reference) and an [API key](/docs/api-keys), and covers every operation in the API. It needs Node 18 or newer and has no other dependencies.",
+    "text": "Kommandoen `apidly` gjør fra en terminal det konsollen gjør: vise priser, rulle ut servere, åpne SSH-økter, lese logger, kjøre serverless-endepunkter og administrere lagring, nøkler, budsjett og fakturering. Den bruker det [offentlige API-et](/docs/api-reference) og en [API-nøkkel](/docs/api-keys) og dekker alle operasjoner i API-et. Den krever Node 18 eller nyere og har ingen andre avhengigheter."
+  },
+  "h.install": {
+    "en": "Install and sign in",
+    "text": "Installer og logg inn"
+  },
+  "p.install.download": {
+    "en": "The CLI is not on the npm registry yet. Download it from this site, check it against the checksum list and install the file. You need Node 18 or newer.",
+    "text": "CLI-et er ennå ikke i npm-registeret. Last det ned fra dette nettstedet, kontroller det mot sjekksumlisten og installer filen. Du trenger Node 18 eller nyere."
+  },
+  "p.install.checksum": {
+    "en": "The checksum catches a damaged or truncated download. The file and the list come from the same site, so it is not a defence against that site itself being compromised. `https://apidly.com/downloads/latest.json` lists the current version and the hash of every file; to update, repeat the commands with the new file name.",
+    "text": "Sjekksummen fanger opp en skadet eller avbrutt nedlasting. Filen og listen kommer fra samme nettsted, så den beskytter ikke mot at selve nettstedet er kompromittert. `https://apidly.com/downloads/latest.json` viser gjeldende versjon og hashen til hver fil; for å oppdatere gjentar du kommandoene med det nye filnavnet."
+  },
+  "p.install.npm": {
+    "en": "npm 11 and older can also install straight from the address that always points at the newest release; npm 12 refuses remote addresses unless you add `--allow-remote=root`:",
+    "text": "npm 11 og eldre kan også installere direkte fra adressen som alltid peker til den nyeste utgivelsen; npm 12 avviser eksterne adresser med mindre du legger til `--allow-remote=root`:"
+  },
+  "p.install.planned": {
+    "en": "Packages on the npm registry (`@apidly/cli`) and on PyPI are planned; this page will change when they exist.",
+    "text": "Pakker i npm-registeret (`@apidly/cli`) og på PyPI er planlagt; denne siden endres når de finnes."
+  },
+  "p.install.init": {
+    "en": "`apidly init` is the guided first run. It says where to create a key in the console (API keys), asks for it (the text is hidden), checks it, and saves it in `~/.config/apidly/config.json`, readable only by you. If you have no SSH key registered yet it offers to upload `~/.ssh/id_ed25519.pub` (or the file you name with `--ssh-key-file`), then shows your balance and the cheapest server in stock. When stdin is not a terminal it asks nothing: pass `--key KEY` (or set `APIDLY_API_KEY`) and `--upload-ssh-key` if you want the key uploaded; without a key it stops with exit code 1. `apidly login` only saves a key. For CI, set the `APIDLY_API_KEY` environment variable instead. `apidly logout` removes the saved key.",
+    "text": "`apidly init` er den veiledede første kjøringen. Den forteller hvor du lager en nøkkel i konsollen (API-nøkler), ber om den (teksten skjules), sjekker den og lagrer den i `~/.config/apidly/config.json`, som bare du kan lese. Har du ingen SSH-nøkkel registrert ennå, tilbyr den å laste opp `~/.ssh/id_ed25519.pub` (eller filen du oppgir med `--ssh-key-file`), og viser så saldoen din og den billigste ledige serveren. Når stdin ikke er en terminal, spør den ikke om noe: oppgi `--key KEY` (eller sett `APIDLY_API_KEY`) og `--upload-ssh-key` hvis nøkkelen skal lastes opp; uten nøkkel stopper den med avslutningskode 1. `apidly login` lagrer bare en nøkkel. For CI setter du i stedet miljøvariabelen `APIDLY_API_KEY`. `apidly logout` fjerner den lagrede nøkkelen."
+  },
+  "p.install.scopes": {
+    "en": "What a command may do depends on the scope of the key: `read` lists and shows, `servers` also starts, stops and deploys, `full` does everything its creator may do. See [API keys](/docs/api-keys).",
+    "text": "Hva en kommando kan gjøre, avhenger av nøkkelens omfang: `read` lister og viser, `servers` starter, stopper og ruller også ut, `full` gjør alt skaperen kan gjøre. Se [API-nøkler](/docs/api-keys)."
+  },
+  "p.install.doctor": {
+    "en": "Something not working? Run `apidly doctor`. It checks the version, your saved key, the connection to the API, your balance and your SSH keys, and says how to fix what is wrong. `apidly doctor --offline` skips the checks that need the network.",
+    "text": "Fungerer noe ikke? Kjør `apidly doctor`. Den sjekker versjonen, den lagrede nøkkelen din, tilkoblingen til API-et, saldoen og SSH-nøklene dine, og forteller hvordan du retter det som er feil. `apidly doctor --offline` hopper over sjekkene som trenger nettverk."
+  },
+  "h.up": {
+    "en": "From a goal to a running server",
+    "text": "Fra et mål til en kjørende server"
+  },
+  "p.up.goal": {
+    "en": "`apidly up GOAL` chooses the app and the server the same way Quick start in the console does: the goals are `chat`, `images`, `notebook`, `train` and `api` (also `transcribe` and `server`). It prints the server, the price per hour while it runs, the cost for the hours you asked for (`--hours`, default 2) and what the disk costs while the server is stopped, and asks before it starts anything (`--yes` skips the question). `--budget` is the most you want to pay per running hour, disk included; when nothing fits within it, the cheapest server that fits is shown and marked as over the budget.",
+    "text": "`apidly up GOAL` velger app og server på samme måte som Hurtigstart i konsollen: målene er `chat`, `images`, `notebook`, `train` og `api` (også `transcribe` og `server`). Den viser serveren, prisen per time mens den kjører, kostnaden for timene du ba om (`--hours`, standard 2) og hva disken koster mens serveren er stoppet, og spør før den starter noe (`--yes` hopper over spørsmålet). `--budget` er det meste du vil betale per kjørende time, disk inkludert; passer ingenting, vises den billigste passende serveren, merket som over budsjettet."
+  },
+  "p.up.autostop": {
+    "en": "The server gets an automatic stop after `--hours` of running (`--no-auto-stop` leaves it off; the disk is kept when it stops). The command then waits with one progress line and prints the address to open and the sign-in. Ctrl-C ends the waiting only: the server keeps starting, and the command prints how to stop it. `--detach` does not wait at all.",
+    "text": "Serveren får automatisk stopp etter `--hours` kjøring (`--no-auto-stop` slår det av; disken beholdes når den stopper). Kommandoen venter så med én fremdriftslinje og skriver ut adressen som skal åpnes og innloggingen. Ctrl-C avslutter bare ventingen: serveren fortsetter å starte, og kommandoen viser hvordan du stopper den. `--detach` venter ikke i det hele tatt."
+  },
+  "p.up.status": {
+    "en": "`apidly status` is one screen: balance and how long it lasts, every server with its cost so far and when it stops by itself, and what needs you: a low balance, a running server without an automatic stop, a launch that failed with \"Try instead\" commands for servers that are in stock.",
+    "text": "`apidly status` er én skjerm: saldoen og hvor lenge den varer, hver server med kostnaden så langt og når den stopper av seg selv, og hva som trenger deg: lav saldo, en kjørende server uten automatisk stopp, en mislykket oppstart med \"Try instead\"-kommandoer for ledige servere."
+  },
+  "p.up.all": {
+    "en": "`apidly stop --all` and `apidly destroy --all` list the servers they would touch and what keeps costing money (a stopped server still pays for its disk) before they ask. `--older-than 2h` keeps only servers created at least that long ago.",
+    "text": "`apidly stop --all` og `apidly destroy --all` viser serverne de ville berøre og hva som fortsatt koster penger (en stoppet server betaler fortsatt for disken), før de spør. `--older-than 2h` beholder bare servere som ble opprettet minst så lenge siden."
+  },
+  "h.deploy": {
+    "en": "Deploy a server",
+    "text": "Rull ut en server"
+  },
+  "p.deploy.confirm": {
+    "en": "Before it sends anything, `deploy` shows the hourly price and the storage price and asks you to confirm. Add `--yes` to skip the question in scripts. If your organization [requires approval](/docs/why-was-my-request-reviewed) for new servers, the command says the request is waiting; nothing is charged until an owner or admin approves it.",
+    "text": "Før noe sendes, viser `deploy` timeprisen og lagringsprisen og ber om bekreftelse. Legg til `--yes` for å hoppe over spørsmålet i skript. Hvis organisasjonen din [krever godkjenning](/docs/why-was-my-request-reviewed) for nye servere, sier kommandoen at forespørselen venter; ingenting belastes før en eier eller administrator godkjenner den."
+  },
+  "p.deploy.env": {
+    "en": "`--env-file FILE` reads `KEY=VALUE` lines (comments, `export` and quotes are understood); `--env K=V` overrides single values. Placement flags (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) narrow which machines may be used. `--wait` (also on `start` and `stop`) polls until the server is `running` or `stopped`; it stops with an error if the server fails or if `--timeout` seconds (default 600) pass. Progress goes to stderr, so a script can still read stdout.",
+    "text": "`--env-file FILE` leser `KEY=VALUE`-linjer (kommentarer, `export` og anførselstegn forstås); `--env K=V` overstyrer enkeltverdier. Plasseringsflagg (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) begrenser hvilke maskiner som kan brukes. `--wait` (også på `start` og `stop`) poller til serveren er `running` eller `stopped`; den stopper med en feil hvis serveren feiler eller hvis `--timeout` sekunder (standard 600) går. Fremdrift går til stderr, så et skript fortsatt kan lese stdout."
+  },
+  "p.deploy.idempotency": {
+    "en": "`deploy` and `topup` send an `Idempotency-Key` so a retry cannot create a second server or checkout. The command makes one up; pass `--idempotency-key KEY` to reuse your own.",
+    "text": "`deploy` og `topup` sender en `Idempotency-Key` slik at et nytt forsøk ikke kan opprette en andre server eller kasse. Kommandoen lager en; oppgi `--idempotency-key KEY` for å gjenbruke din egen."
+  },
+  "p.deploy.filters": {
+    "en": "The plan catalogue is filtered in two places. The API applies `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` and `--availability`, and orders by `recommended`, `price`, `perf`, `perf-per-dollar` or `vram`. `plans` applies `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` and the remaining sort keys (`price-desc`, `ram`, `cpu`, `gpus`, `name`) itself on what comes back.",
+    "text": "Plankatalogen filtreres to steder. API-et bruker `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` og `--availability` og sorterer etter `recommended`, `price`, `perf`, `perf-per-dollar` eller `vram`. `plans` bruker selv `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` og de øvrige sorteringsnøklene (`price-desc`, `ram`, `cpu`, `gpus`, `name`) på det som kommer tilbake."
+  },
+  "h.bulk": {
+    "en": "Several servers at once",
+    "text": "Flere servere samtidig"
+  },
+  "p.bulk.ids": {
+    "en": "`start`, `stop`, `restart`, `reboot`, `recreate` and `destroy` take any number of ids. They run in order, a failure does not stop the rest, and the exit code is `1` if any id failed. `apidly servers start|stop|...` is the same command; `servers` also routes `create`, `logs`, `exec`, `ssh`, `scp` and `automation`.",
+    "text": "`start`, `stop`, `restart`, `reboot`, `recreate` og `destroy` tar et hvilket som helst antall id-er. De kjøres i rekkefølge, en feil stopper ikke resten, og avslutningskoden er `1` hvis en id feilet. `apidly servers start|stop|...` er den samme kommandoen; `servers` ruter også `create`, `logs`, `exec`, `ssh`, `scp` og `automation`."
+  },
+  "p.bulk.reboot": {
+    "en": "`reboot` is `restart`: the API has one restart action.",
+    "text": "`reboot` er `restart`: API-et har én omstartshandling."
+  },
+  "h.secrets": {
+    "en": "Secrets are never arguments",
+    "text": "Hemmeligheter er aldri argumenter"
+  },
+  "p.secrets.intro": {
+    "en": "Values for secrets and registry tokens are read from a hidden prompt or from stdin, never from an argument, because arguments end up in shell history and the process list:",
+    "text": "Verdier for hemmeligheter og register-tokener leses fra en skjult prompt eller fra stdin, aldri fra et argument, fordi argumenter havner i shell-historikken og prosesslisten:"
+  },
+  "p.secrets.printed": {
+    "en": "The only secrets the CLI ever prints are the ones the API returns once, when you create them: a new API key (`api-keys create`) and a webhook signing secret (`webhooks add`). Store them then.",
+    "text": "De eneste hemmelighetene CLI-et noen gang skriver ut, er de API-et returnerer én gang, når du oppretter dem: en ny API-nøkkel (`api-keys create`) og en webhook-signeringshemmelighet (`webhooks add`). Lagre dem da."
+  },
+  "h.reference": {
+    "en": "Command reference",
+    "text": "Kommandoreferanse"
+  },
+  "label.command": {
+    "en": "Command",
+    "text": "Kommando"
+  },
+  "label.commandDoes": {
+    "en": "What it does",
+    "text": "Hva den gjør"
+  },
+  "cmd.login.summary": {
+    "en": "Save your API key",
+    "text": "Lagre API-nøkkelen din"
+  },
+  "cmd.logout.summary": {
+    "en": "Remove the saved API key",
+    "text": "Fjerne den lagrede API-nøkkelen"
+  },
+  "cmd.whoami.summary": {
+    "en": "Show the organization, balance and runway",
+    "text": "Vise organisasjonen, saldoen og rekkevidden"
+  },
+  "cmd.plans.summary": {
+    "en": "List GPU plans with price and availability, or one plan's price history",
+    "text": "Liste GPU-planer med pris og tilgjengelighet, eller prishistorikken til én plan"
+  },
+  "cmd.templates.summary": {
+    "en": "List, show, create, update or delete templates",
+    "text": "Liste, vise, opprette, oppdatere eller slette maler"
+  },
+  "cmd.ssh-keys.summary": {
+    "en": "List, add, rename or remove SSH keys",
+    "text": "Liste, legge til, gi nytt navn til eller fjerne SSH-nøkler"
+  },
+  "cmd.servers.summary": {
+    "en": "List servers, show one, rename it or read its events",
+    "text": "Liste servere, vise én, gi den nytt navn eller lese hendelsene dens"
+  },
+  "cmd.deploy.summary": {
+    "en": "Request a new server",
+    "text": "Be om en ny server"
+  },
+  "cmd.start.summary": {
+    "en": "Start stopped servers",
+    "text": "Starte stoppede servere"
+  },
+  "cmd.stop.summary": {
+    "en": "Stop running servers (the disk is kept and still billed)",
+    "text": "Stoppe kjørende servere (disken beholdes og faktureres fortsatt)"
+  },
+  "cmd.restart.summary": {
+    "en": "Restart servers",
+    "text": "Starte servere på nytt"
+  },
+  "cmd.reboot.summary": {
+    "en": "Reboot servers (same as restart; --hard stops them first and starts them again)",
+    "text": "Starte servere på nytt (samme som restart; --hard stopper dem først og starter dem igjen)"
+  },
+  "cmd.recreate.summary": {
+    "en": "Erase every file on servers, /workspace included, and recreate them from a freshly pulled image (asks first)",
+    "text": "Slett alle filer på servere, også /workspace, og gjenskap dem fra et nyhentet image (spør først)"
+  },
+  "cmd.recycle.summary": {
+    "en": "Deprecated name of `apidly recreate`: erase every file on servers and recreate them (asks first)",
+    "text": "Utfaset navn på `apidly recreate`: sletter alle filer på servere og oppretter dem på nytt (spør først)"
+  },
+  "cmd.destroy.summary": {
+    "en": "Delete servers and their disks (cannot be undone)",
+    "text": "Slette servere og diskene deres (kan ikke angres)"
+  },
+  "cmd.logs.summary": {
+    "en": "Show server logs",
+    "text": "Vise serverlogger"
+  },
+  "cmd.ssh.summary": {
+    "en": "Open an SSH session to a running server",
+    "text": "Åpne en SSH-økt til en kjørende server"
+  },
+  "cmd.usage.summary": {
+    "en": "What you were charged",
+    "text": "Hva du er blitt belastet"
+  },
+  "cmd.init.summary": {
+    "en": "First run: save an API key, add your SSH key, see balance and prices",
+    "text": "Første kjøring: lagre en API-nøkkel, legg til SSH-nøkkelen din, se saldo og priser"
+  },
+  "cmd.up.summary": {
+    "en": "One command from a goal to a running server (chat, images, notebook, train, api)",
+    "text": "Én kommando fra et mål til en kjørende server (chat, images, notebook, train, api)"
+  },
+  "cmd.status.summary": {
+    "en": "One screen: balance and runway, running servers and their cost, anything that needs you",
+    "text": "Én skjerm: saldo og rekkevidde, kjørende servere og kostnaden deres, alt som trenger deg"
+  },
+  "cmd.deployments.summary": {
+    "en": "List server requests, show one, cancel one, or launch one again",
+    "text": "Liste serverforespørsler, vise én, avbryte én eller starte én igjen"
+  },
+  "cmd.balance.summary": {
+    "en": "Show the prepaid balance, burn rate and runway",
+    "text": "Vise den forhåndsbetalte saldoen, forbrukstakten og rekkevidden"
+  },
+  "cmd.ledger.summary": {
+    "en": "List credits and charges, newest first",
+    "text": "Liste kreditter og belastninger, nyeste først"
+  },
+  "cmd.invoices.summary": {
+    "en": "List invoices, receipts and statements",
+    "text": "Liste fakturaer, kvitteringer og kontoutskrifter"
+  },
+  "cmd.statements.summary": {
+    "en": "List monthly statements, or show one month (totals, servers, volumes)",
+    "text": "Liste månedlige kontoutskrifter, eller vise én måned (totaler, servere, volumer)"
+  },
+  "cmd.topup.summary": {
+    "en": "Start a checkout to add credit (prints the payment link)",
+    "text": "Starte en betaling for å legge til kreditt (skriver ut betalingslenken)"
+  },
+  "cmd.team.summary": {
+    "en": "List the members and roles of your organization",
+    "text": "Liste medlemmene og rollene i organisasjonen din"
+  },
+  "cmd.benchmarks.summary": {
+    "en": "Measured performance per GPU class (our own benchmark runs)",
+    "text": "Målt ytelse per GPU-klasse (våre egne benchmarkkjøringer)"
+  },
+  "cmd.gpus.summary": {
+    "en": "List GPU models with the lowest price and availability",
+    "text": "Liste GPU-modeller med laveste pris og tilgjengelighet"
+  },
+  "cmd.regions.summary": {
+    "en": "List the regions your servers run in",
+    "text": "Liste regionene der serverne dine kjører"
+  },
+  "cmd.webhooks.summary": {
+    "en": "List, add or remove webhook endpoints and read their deliveries",
+    "text": "Liste, legge til eller fjerne webhook-endepunkter og lese leveransene deres"
+  },
+  "cmd.support.summary": {
+    "en": "Open, read, reply to and close support tickets",
+    "text": "Åpne, lese, svare på og lukke støttesaker"
+  },
+  "cmd.groups.summary": {
+    "en": "Manage server groups (a desired number of identical servers)",
+    "text": "Administrere servergrupper (et ønsket antall identiske servere)"
+  },
+  "cmd.exec.summary": {
+    "en": "Run a command on a server: over your own ssh when it runs, ls/du/rm through the API when it is stopped",
+    "text": "Kjøre en kommando på en server: via din egen ssh når den kjører, ls/du/rm via API-et når den er stoppet"
+  },
+  "cmd.terminal.summary": {
+    "en": "Address and password of a running server's browser terminal (deploy with --web-terminal)",
+    "text": "Adresse og passord til nettleserterminalen på en kjørende server (rull ut med --web-terminal)"
+  },
+  "cmd.save-image.summary": {
+    "en": "Script that saves a running server as an image in your own registry (you run it on the server)",
+    "text": "Skript som lagrer en kjørende server som et image i ditt eget register (du kjører det på serveren)"
+  },
+  "cmd.secrets.summary": {
+    "en": "List, set or delete organization secrets (values are write-only)",
+    "text": "Liste, angi eller slette organisasjonens hemmeligheter (verdier kan bare skrives)"
+  },
+  "cmd.scp.summary": {
+    "en": "Copy files to or from a running server with scp",
+    "text": "Kopiere filer til eller fra en kjørende server med scp"
+  },
+  "cmd.openapi.summary": {
+    "en": "Print the address of the OpenAPI document, or download it",
+    "text": "Skrive ut adressen til OpenAPI-dokumentet, eller laste det ned"
+  },
+  "cmd.config.summary": {
+    "en": "Read or change saved settings (api-url) and switch between saved profiles",
+    "text": "Lese eller endre lagrede innstillinger (api-url) og bytte mellom lagrede profiler"
+  },
+  "cmd.automation.summary": {
+    "en": "Read, set or clear a server's automation rules",
+    "text": "Lese, angi eller fjerne en servers automatiseringsregler"
+  },
+  "cmd.volumes.summary": {
+    "en": "List, show, create, price, rename or delete persistent volumes",
+    "text": "List opp, vis, opprett, prissett, gi nytt navn til eller slett vedvarende volumer"
+  },
+  "cmd.transfers.summary": {
+    "en": "Copy data between servers",
+    "text": "Kopiere data mellom servere, eller sikkerhetskopiere til og gjenopprette fra skylagring"
+  },
+  "cmd.registries.summary": {
+    "en": "List, add or remove private image registry logins",
+    "text": "Liste, legge til eller fjerne innlogginger til private image-registre"
+  },
+  "cmd.api-keys.summary": {
+    "en": "List, create, edit, rotate or revoke API keys",
+    "text": "List opp, opprett, rediger, roter eller trekk tilbake API-nøkler"
+  },
+  "cmd.endpoints.summary": {
+    "en": "Serverless endpoints: create, scale, pause, read metrics and call them",
+    "text": "Serverless-endepunkter: opprette, skalere, pause, lese målinger og kalle dem"
+  },
+  "cmd.budget.summary": {
+    "en": "Show or change the monthly budget and alert levels",
+    "text": "Vise eller endre det månedlige budsjettet og varslingsnivåene"
+  },
+  "cmd.billing.summary": {
+    "en": "Balance, ledger, invoices, usage, top-up and billing details",
+    "text": "Saldo, hovedbok, fakturaer, forbruk, påfylling og faktureringsopplysninger"
+  },
+  "cmd.activity.summary": {
+    "en": "Read the organization's activity trail",
+    "text": "Lese organisasjonens aktivitetslogg"
+  },
+  "cmd.notifications.summary": {
+    "en": "Show or change notification switches",
+    "text": "Vise eller endre varslingsbrytere"
+  },
+  "cmd.filters.summary": {
+    "en": "List, save or delete saved plan filters (the deploy wizard's saved searches)",
+    "text": "Vis, lagre eller slett lagrede planfiltre (utrullingsveiviserens lagrede søk)"
+  },
+  "cmd.watch.summary": {
+    "en": "Get one email when an unavailable plan is back (14-day watch)",
+    "text": "Få én e-post når en utilgjengelig plan er tilbake (overvåking i 14 dager)"
+  },
+  "cmd.cost.summary": {
+    "en": "What one server has cost, since creation and this month",
+    "text": "Hva én server har kostet, siden den ble opprettet og denne måneden"
+  },
+  "cmd.ports.summary": {
+    "en": "Check whether each port of a running server answers",
+    "text": "Sjekk om hver port på en kjørende server svarer"
+  },
+  "cmd.invoice.summary": {
+    "en": "Save one invoice as its printable HTML page",
+    "text": "Lagre én faktura som utskrivbar HTML-side"
+  },
+  "cmd.export.summary": {
+    "en": "Write your servers, volumes and SSH keys as an apidly.yaml file, or download usage, ledger or activity as a CSV file",
+    "text": "Skriv serverne, volumene og SSH-nøklene dine som en apidly.yaml-fil, eller last ned bruk, hovedbok eller aktivitet som en CSV-fil"
+  },
+  "cmd.refund.summary": {
+    "en": "Ask for a refund (opens a billing ticket; no money moves until a person decides)",
+    "text": "Be om refusjon (åpner en faktureringssak; ingen penger flyttes før et menneske bestemmer)"
+  },
+  "cmd.org.summary": {
+    "en": "Rename the organization, change its billing email or country, or its launch defaults",
+    "text": "Gi organisasjonen nytt navn, endre fakturerings-e-post eller land, eller standardvalgene for nye servere"
+  },
+  "cmd.completion.summary": {
+    "en": "Print a shell completion script (bash, zsh or fish)",
+    "text": "Skrive ut et shell-fullføringsskript (bash, zsh eller fish)"
+  },
+  "cmd.doctor.summary": {
+    "en": "Check your setup (version, config, key, API, balance, SSH, completion) and say how to fix what is wrong",
+    "text": "Sjekk oppsettet ditt (versjon, konfigurasjon, nøkkel, API, saldo, SSH, autofullføring) og si hvordan du retter det som er feil"
+  },
+  "cmd.doctor.opt.offline": {
+    "en": "Skip the checks that need the network (version, API, key, balance, account SSH keys, servers)",
+    "text": "Hopp over sjekkene som trenger nettverk (versjon, API, nøkkel, saldo, kontoens SSH-nøkler, servere)"
+  },
+  "cmd.gateway.summary": {
+    "en": "HTTPS addresses of a server's ports: list, add, public or private, IP allowlist, domains",
+    "text": "HTTPS-adresser for portene til en server: list opp, legg til, offentlig eller privat, tillatte IP-er, domener"
+  },
+  "tpl.limited": {
+    "en": "{summary} (not available on every account yet)",
+    "text": "{summary} (ikke tilgjengelig på alle kontoer ennå)"
+  },
+  "cmd.quote.summary": {
+    "en": "Price the reserved terms (1, 3 or 6 months) for a running server",
+    "text": "Prise de reserverte periodene (1, 3 eller 6 måneder) for en kjørende server"
+  },
+  "cmd.reserve.summary": {
+    "en": "Reserve a running server for 1, 3 or 6 months at a lower hourly price",
+    "text": "Reservere en kjørende server i 1, 3 eller 6 måneder til lavere timepris"
+  },
+  "cmd.extend.summary": {
+    "en": "Add 1, 3 or 6 months to a server's active reservation (priced by `apidly quote ID`)",
+    "text": "Legge til 1, 3 eller 6 måneder i en servers aktive reservasjon (pris med `apidly quote ID`)"
+  },
+  "cmd.reservations.summary": {
+    "en": "List reserved terms, or end one early",
+    "text": "Liste reserverte perioder, eller avslutte én før tiden"
+  },
+  "cmd.cloud-connections.summary": {
+    "en": "List, add or remove cloud storage connections (S3-compatible or B2)",
+    "text": "Liste, legge til eller fjerne skylagringstilkoblinger (S3-kompatible eller B2)"
+  },
+  "cmd.referrals.summary": {
+    "en": "Show your referral code and statistics",
+    "text": "Vise henvisningskoden din og statistikk"
+  },
+  "p.reference.confirm": {
+    "en": "Commands that delete or revoke something ask you to confirm on a terminal and need `--yes` in a script. `apidly COMMAND --help` prints the same usage and options as below.",
+    "text": "Kommandoer som sletter eller trekker tilbake noe, ber om bekreftelse i en terminal og trenger `--yes` i et skript. `apidly COMMAND --help` skriver ut samme bruk og de samme alternativene som nedenfor."
+  },
+  "group.Account": {
+    "en": "Account",
+    "text": "Konto"
+  },
+  "tpl.summary": {
+    "en": "{summary}.",
+    "text": "{summary}."
+  },
+  "label.option": {
+    "en": "Option",
+    "text": "Alternativ"
+  },
+  "label.optionDoes": {
+    "en": "What it does",
+    "text": "Hva den gjør"
+  },
+  "cmd.login.opt.key": {
+    "en": "API key (otherwise asked, or read from piped stdin)",
+    "text": "API-nøkkel (ellers spørres det, eller den leses fra stdin via pipe)"
+  },
+  "tpl.listSep": {
+    "en": ", ",
+    "text": ", "
+  },
+  "tpl.alsoAvailable": {
+    "en": "Also available as {names}.",
+    "text": "Finnes også som {names}."
+  },
+  "cmd.init.opt.key": {
+    "en": "API key (asked on a terminal; required when stdin is not a terminal unless APIDLY_API_KEY is set)",
+    "text": "API-nøkkel (spørres om i en terminal; påkrevd når stdin ikke er en terminal, med mindre APIDLY_API_KEY er satt)"
+  },
+  "cmd.init.opt.ssh-key-file": {
+    "en": "SSH public key to offer (default ~/.ssh/id_ed25519.pub, id_ecdsa.pub or id_rsa.pub)",
+    "text": "Offentlig SSH-nøkkel som skal tilbys (standard ~/.ssh/id_ed25519.pub, id_ecdsa.pub eller id_rsa.pub)"
+  },
+  "cmd.init.opt.upload-ssh-key": {
+    "en": "Upload the SSH public key without asking when none is registered",
+    "text": "Last opp den offentlige SSH-nøkkelen uten å spørre når ingen er registrert"
+  },
+  "cmd.init.opt.skip-ssh-key": {
+    "en": "Do not offer to upload an SSH key",
+    "text": "Ikke tilby å laste opp en SSH-nøkkel"
+  },
+  "cmd.openapi.opt.fetch": {
+    "en": "Download the document and print it as JSON",
+    "text": "Laste ned dokumentet og skrive det ut som JSON"
+  },
+  "cmd.org.opt.name": {
+    "en": "New organization name",
+    "text": "Nytt navn på organisasjonen"
+  },
+  "cmd.org.opt.billing-email": {
+    "en": "Billing email, or none",
+    "text": "Faktura-e-post, eller none"
+  },
+  "cmd.org.opt.country": {
+    "en": "Two-letter country code, or none",
+    "text": "Landkode på to bokstaver, eller none"
+  },
+  "group.Servers": {
+    "en": "Servers",
+    "text": "Servere"
+  },
+  "tpl.shortcut": {
+    "en": "{from} runs {to}",
+    "text": "{from} kjører {to}"
+  },
+  "tpl.shortcutSep": {
+    "en": "; ",
+    "text": "; "
+  },
+  "tpl.shortcuts": {
+    "en": "Shortcuts: {list}.",
+    "text": "Snarveier: {list}."
+  },
+  "tpl.shortcutsMore": {
+    "en": "{list}.",
+    "text": "{list}."
+  },
+  "cmd.servers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.servers.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.servers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.servers.opt.from": {
+    "en": "usage: first day (YYYY-MM-DD)",
+    "text": "usage: første dag (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.to": {
+    "en": "usage: last day (YYYY-MM-DD)",
+    "text": "usage: siste dag (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.include-destroyed": {
+    "en": "Include destroyed servers",
+    "text": "Ta med ødelagte servere"
+  },
+  "cmd.servers.opt.status": {
+    "en": "Only these statuses, comma-separated (running, stopped, interrupted, error, ...); destroyed also lists destroyed servers",
+    "text": "Bare disse statusene, kommaseparert (running, stopped, interrupted, error, ...); destroyed lister også ødelagte servere"
+  },
+  "cmd.servers.opt.pricing": {
+    "en": "Only on_demand or interruptible servers",
+    "text": "Bare on_demand- eller interruptible-servere"
+  },
+  "cmd.servers.opt.search": {
+    "en": "Only servers whose ID, label, GPU model, note or a tag contains TEXT",
+    "text": "Bare servere der ID, navn, GPU-modell, notat eller en tagg inneholder TEXT"
+  },
+  "cmd.servers.opt.force": {
+    "en": "bulk: stop, restart or destroy even while a copy or backup on the server is unfinished",
+    "text": "bulk: stopp, start på nytt eller slett selv om en kopiering eller sikkerhetskopi på serveren ikke er ferdig"
+  },
+  "cmd.servers.opt.range": {
+    "en": "metrics: 1h (default), 6h, 24h or 48h",
+    "text": "metrics: 1h (standard), 6h, 24h eller 48h"
+  },
+  "tpl.repeatable": {
+    "en": "{flag} (repeatable)",
+    "text": "{flag} (kan gjentas)"
+  },
+  "cmd.servers.opt.tag": {
+    "en": "Only servers that carry every one of these tags (repeat or comma-separate)",
+    "text": "Bare servere som har alle disse taggene (gjenta eller kommaseparer)"
+  },
+  "cmd.servers.opt.add": {
+    "en": "tag: add this tag, repeatable (up to 10 tags per server)",
+    "text": "tag: legg til denne taggen, kan gjentas (opptil 10 tagger per server)"
+  },
+  "cmd.servers.opt.remove": {
+    "en": "tag: remove this tag, repeatable",
+    "text": "tag: fjern denne taggen, kan gjentas"
+  },
+  "cmd.servers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.deploy.opt.plan": {
+    "en": "Plan slug or id (see `apidly plans`)",
+    "text": "Plan-slug eller -id (se `apidly plans`)"
+  },
+  "cmd.deploy.opt.template": {
+    "en": "Template slug or id (see `apidly templates`)",
+    "text": "Mal-slug eller -id (se `apidly templates`)"
+  },
+  "cmd.deploy.opt.disk": {
+    "en": "Disk in GB (default: the larger of plan minimum and template default)",
+    "text": "Disk i GB (standard: det største av planens minimum og malens standard)"
+  },
+  "cmd.deploy.opt.ssh-key": {
+    "en": "SSH key id, repeatable (see `apidly ssh-keys`)",
+    "text": "SSH-nøkkel-id, kan gjentas (se `apidly ssh-keys`)"
+  },
+  "cmd.deploy.opt.label": {
+    "en": "Server label, up to 60 characters",
+    "text": "Serveretikett, opptil 60 tegn"
+  },
+  "cmd.deploy.opt.tag": {
+    "en": "Tag for the new server, repeatable (up to 10)",
+    "text": "Tagg for den nye serveren, kan gjentas (opptil 10)"
+  },
+  "cmd.deploy.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable",
+    "text": "Miljøvariabel KEY=VALUE, kan gjentas"
+  },
+  "cmd.deploy.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Les KEY=VALUE-linjer fra FILE (- for stdin); --env vinner"
+  },
+  "cmd.deploy.opt.interruptible": {
+    "en": "Cheaper price; the server can be paused when demand rises",
+    "text": "Billigere pris; serveren kan settes på pause når etterspørselen øker"
+  },
+  "cmd.deploy.opt.on-demand": {
+    "en": "Fixed price, never paused (the default)",
+    "text": "Fast pris, settes aldri på pause (standard)"
+  },
+  "cmd.deploy.opt.web-terminal": {
+    "en": "Also run a browser terminal on the server (only where the platform offers it; read it with `apidly terminal ID`)",
+    "text": "Kjør også en nettleserterminal på serveren (bare der plattformen tilbyr det; les den med `apidly terminal ID`)"
+  },
+  "cmd.deploy.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap eller other"
+  },
+  "cmd.deploy.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter eller independent"
+  },
+  "cmd.deploy.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Sett til high for å bare bruke maskiner med høy pålitelighet"
+  },
+  "cmd.deploy.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "Minste antall CPU-kjerner, 1 til 512"
+  },
+  "cmd.deploy.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "Minste RAM i GB, 1 til 4096"
+  },
+  "cmd.deploy.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Minste nedlasting i Mbps"
+  },
+  "cmd.deploy.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Minste opplasting i Mbps"
+  },
+  "cmd.deploy.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "Laveste CUDA-hovedversjon, 11 til 30"
+  },
+  "cmd.deploy.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Bare maskiner med direkte tilgjengelige porter"
+  },
+  "cmd.deploy.opt.fallback-plan": {
+    "en": "Plan slug or id to try when the main plan has no machine, repeatable (up to 2)",
+    "text": "Plan-slug eller -id som prøves når hovedplanen ikke har en maskin, kan gjentas (opptil 2)"
+  },
+  "cmd.deploy.opt.volume": {
+    "en": "Persistent volume id to mount",
+    "text": "Id for det vedvarende volumet som skal monteres"
+  },
+  "cmd.deploy.opt.mount": {
+    "en": "Mount path for --volume",
+    "text": "Monteringsbane for --volume"
+  },
+  "cmd.deploy.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Gjenbruk for å gjøre et nytt forsøk trygt (standard: tilfeldig)"
+  },
+  "cmd.deploy.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Vent til serveren når måltilstanden"
+  },
+  "cmd.deploy.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Sekunder å vente med --wait (standard 600)"
+  },
+  "cmd.deploy.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Ikke be om bekreftelse"
+  },
+  "cmd.start.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Vent til serveren når måltilstanden"
+  },
+  "cmd.start.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Sekunder å vente med --wait (standard 600)"
+  },
+  "cmd.stop.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Vent til serveren når måltilstanden"
+  },
+  "cmd.stop.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Sekunder å vente med --wait (standard 600)"
+  },
+  "cmd.stop.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Alle servere (stop: de som kjører); viser dem og spør først"
+  },
+  "cmd.stop.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "Med --all: bare servere opprettet minst så lenge siden (30m, 2h, 1d)"
+  },
+  "cmd.stop.opt.yes": {
+    "en": "With --all: do not ask first",
+    "text": "Med --all: ikke spør først"
+  },
+  "cmd.reboot.opt.hard": {
+    "en": "Stop the server and start it again (the next minute job starts it), a cleaner restart; files, /workspace included, are kept",
+    "text": "Stopp serveren og start den igjen (neste minuttjobb starter den), en renere omstart; filer, også /workspace, beholdes"
+  },
+  "cmd.destroy.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Alle servere (stop: de som kjører); viser dem og spør først"
+  },
+  "cmd.destroy.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "Med --all: bare servere opprettet minst så lenge siden (30m, 2h, 1d)"
+  },
+  "cmd.destroy.opt.yes": {
+    "en": "Skip the typed confirmation",
+    "text": "Hoppe over den innskrevne bekreftelsen"
+  },
+  "cmd.logs.opt.download": {
+    "en": "Save the last 1000 lines to a text file instead of printing",
+    "text": "Lagre de siste 1000 linjene i en tekstfil i stedet for å skrive dem ut"
+  },
+  "cmd.logs.opt.out": {
+    "en": "--download: file name (default ID-logs.txt)",
+    "text": "--download: filnavn (standard ID-logs.txt)"
+  },
+  "cmd.logs.opt.tail": {
+    "en": "Number of lines, 1 to 1000 (default 200)",
+    "text": "Antall linjer, 1 til 1000 (standard 200)"
+  },
+  "cmd.logs.opt.follow": {
+    "en": "Keep printing new lines until Ctrl-C (with --since, older lines stay hidden)",
+    "text": "Fortsett å skrive ut nye linjer til Ctrl-C (med --since forblir eldre linjer skjult)"
+  },
+  "cmd.up.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "Det meste å betale per kjørende time, USD, disk inkludert (for eksempel 0.50)"
+  },
+  "cmd.up.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Hvor lenge du trenger den: priset på forhånd og automatisk stopp (standard 2, 0.25 til 720)"
+  },
+  "cmd.up.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Ikke sett automatisk stopp (den kjører til du stopper den)"
+  },
+  "cmd.up.opt.ssh-key": {
+    "en": "SSH key id for templates used over SSH (default: your only key)",
+    "text": "SSH-nøkkel-ID for maler som brukes over SSH (standard: din eneste nøkkel)"
+  },
+  "cmd.up.opt.label": {
+    "en": "Server label",
+    "text": "Serveretikett"
+  },
+  "cmd.up.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Ikke vent på at serveren kjører"
+  },
+  "cmd.up.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Sekunder å vente på serveren (standard 900)"
+  },
+  "cmd.up.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Ikke be om bekreftelse"
+  },
+  "cmd.deployments.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.deployments.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.deployments.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.deployments.opt.status": {
+    "en": "pending_approval, approved, provisioning, active, rejected, failed or cancelled",
+    "text": "pending_approval, approved, provisioning, active, rejected, failed eller cancelled"
+  },
+  "cmd.exec.opt.identity": {
+    "en": "Private key file passed to ssh -i (running server)",
+    "text": "Privat nøkkelfil som sendes til ssh -i (kjørende server)"
+  },
+  "cmd.exec.opt.print": {
+    "en": "Print the ssh command instead of running it (running server)",
+    "text": "Skriv ut ssh-kommandoen i stedet for å kjøre den (kjørende server)"
+  },
+  "cmd.terminal.opt.show-password": {
+    "en": "Print the password in the table output (JSON output always includes it)",
+    "text": "Skriv ut passordet i tabellutdata (JSON-utdata inneholder det alltid)"
+  },
+  "cmd.save-image.opt.registry": {
+    "en": "Registry login to push to (`apidly registries` lists them)",
+    "text": "Registerinnlogging det skal pushes til (`apidly registries` viser dem)"
+  },
+  "cmd.save-image.opt.name": {
+    "en": "Image name on that registry, without the host (for example myteam/my-model)",
+    "text": "Imagenavn i det registeret, uten vert (for eksempel myteam/my-model)"
+  },
+  "cmd.save-image.opt.tag": {
+    "en": "Image tag (default latest)",
+    "text": "Image-tagg (standard latest)"
+  },
+  "cmd.save-image.opt.include-workspace": {
+    "en": "Also save the /workspace folder (usually large data; anyone who can pull the image can read it)",
+    "text": "Lagre også mappen /workspace (som regel store data; alle som kan hente imaget, kan lese dem)"
+  },
+  "cmd.save-image.opt.script": {
+    "en": "Print only the script (to read it or keep it)",
+    "text": "Skriv bare ut skriptet (for å lese eller ta vare på det)"
+  },
+  "cmd.automation.opt.max-runtime-hours": {
+    "en": "Stop after this many hours (0.25 to 2160)",
+    "text": "Stopp etter så mange timer (0.25 til 2160)"
+  },
+  "cmd.automation.opt.idle-threshold": {
+    "en": "GPU use below this percent (1 to 50) counts as idle",
+    "text": "GPU-bruk under denne prosenten (1 til 50) regnes som inaktiv"
+  },
+  "cmd.automation.opt.idle-minutes": {
+    "en": "Minutes idle before stopping (10 to 1440)",
+    "text": "Minutter inaktiv før stopp (10 til 1440)"
+  },
+  "cmd.automation.opt.destroy-at": {
+    "en": "Destroy at this time (ISO timestamp ending in Z)",
+    "text": "Ødelegg på dette tidspunktet (ISO-tidsstempel som ender på Z)"
+  },
+  "cmd.automation.opt.stop-at": {
+    "en": "Stop the server at this time (ISO timestamp ending in Z; it must be at least a minute ahead)",
+    "text": "Stopp serveren på dette tidspunktet (ISO-tidsstempel som ender på Z; må ligge minst ett minutt fram i tid)"
+  },
+  "cmd.automation.opt.stop-after-hours": {
+    "en": "Stop the server this many hours from now (same rule as --stop-at)",
+    "text": "Stopp serveren om så mange timer fra nå (samme regel som --stop-at)"
+  },
+  "cmd.automation.opt.spend-cap": {
+    "en": "Stop after this much spend in USD (0.10 and up)",
+    "text": "Stopp etter så mye forbruk i USD (fra 0.10)"
+  },
+  "cmd.automation.opt.schedule-file": {
+    "en": "JSON {timezone, windows:[{days,start,stop,count?}]} (- for stdin)",
+    "text": "JSON-tidsplan {timezone, windows:[{days,start,stop,count?}]} (- for stdin)"
+  },
+  "cmd.automation.opt.clear": {
+    "en": "Remove a rule: max-runtime, idle, destroy-at, stop-at, spend-cap or schedule",
+    "text": "Fjern en regel: max-runtime, idle, destroy-at, stop-at, spend-cap eller schedule"
+  },
+  "cmd.automation.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "group.SSH": {
+    "en": "SSH",
+    "text": "SSH"
+  },
+  "cmd.ssh-keys.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.ssh-keys.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.ssh-keys.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.ssh-keys.opt.name": {
+    "en": "Name for the new key (default: the key comment or file name)",
+    "text": "Navn på den nye nøkkelen (standard: nøkkelens kommentar eller filnavnet)"
+  },
+  "cmd.ssh-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.ssh.opt.print": {
+    "en": "Print the ssh command instead of running it",
+    "text": "Skriv ut ssh-kommandoen i stedet for å kjøre den"
+  },
+  "cmd.ssh.opt.identity": {
+    "en": "Private key file passed to ssh -i",
+    "text": "Privat nøkkelfil som sendes til ssh -i"
+  },
+  "cmd.scp.opt.print": {
+    "en": "Print the scp command instead of running it",
+    "text": "Skriv ut scp-kommandoen i stedet for å kjøre den"
+  },
+  "cmd.scp.opt.identity": {
+    "en": "Private key file passed to scp -i",
+    "text": "Privat nøkkelfil som sendes til scp -i"
+  },
+  "cmd.scp.opt.recursive": {
+    "en": "Copy directories",
+    "text": "Kopier kataloger"
+  },
+  "group.HTTPS addresses": {
+    "en": "HTTPS addresses",
+    "text": "HTTPS-adresser"
+  },
+  "cmd.gateway.opt.public": {
+    "en": "With add: make the new address public (default: private)",
+    "text": "Med add: gjør den nye adressen offentlig (standard: privat)"
+  },
+  "cmd.gateway.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "group.Plans and templates": {
+    "en": "Plans and templates",
+    "text": "Planer og maler"
+  },
+  "cmd.plans.opt.gpu": {
+    "en": "GPU model contains NAME (case-insensitive)",
+    "text": "GPU-modellen inneholder NAME (ikke skiller mellom store og små bokstaver)"
+  },
+  "cmd.plans.opt.gpus": {
+    "en": "Exactly N GPUs per server",
+    "text": "Nøyaktig N GPU-er per server"
+  },
+  "cmd.plans.opt.tier": {
+    "en": "standard, performance or enterprise",
+    "text": "standard, performance eller enterprise"
+  },
+  "cmd.plans.opt.min-vram": {
+    "en": "Minimum VRAM of each GPU in GB (filtered by the API)",
+    "text": "Minste VRAM per GPU i GB (filtrert av API-et)"
+  },
+  "cmd.plans.opt.min-ram": {
+    "en": "Minimum system RAM in GB (filtered by the API)",
+    "text": "Minste system-RAM i GB (filtrert av API-et)"
+  },
+  "cmd.plans.opt.min-cpu": {
+    "en": "Minimum vCPUs (filtered by the API)",
+    "text": "Minste antall vCPU-er (filtrert av API-et)"
+  },
+  "cmd.plans.opt.min-disk": {
+    "en": "Minimum disk in GB",
+    "text": "Minste disk i GB"
+  },
+  "cmd.plans.opt.max-price": {
+    "en": "Maximum price per hour in USD (filtered by the API)",
+    "text": "Høyeste pris per time i USD (filtrert av API-et)"
+  },
+  "cmd.plans.opt.region": {
+    "en": "na, eu, ap or other (filtered by the API)",
+    "text": "na, eu, ap eller other (filtrert av API-et)"
+  },
+  "cmd.plans.opt.hosting": {
+    "en": "datacenter, independent or any (filtered by the API)",
+    "text": "datacenter, independent eller any (filtrert av API-et)"
+  },
+  "cmd.plans.opt.min-perf": {
+    "en": "Minimum Apidly performance index, reference GPU = 100 (filtered by the API)",
+    "text": "Minste Apidly-ytelsesindeks, referanse-GPU = 100 (filtrert av API-et)"
+  },
+  "cmd.plans.opt.availability": {
+    "en": "available, limited or unavailable (filtered by the API)",
+    "text": "available, limited eller unavailable (filtrert av API-et)"
+  },
+  "cmd.plans.opt.available": {
+    "en": "Only plans that can be requested now",
+    "text": "Bare planer som kan etterspørres nå"
+  },
+  "cmd.plans.opt.sort": {
+    "en": "recommended (default), price (cheapest first), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus or name",
+    "text": "recommended (standard), price (billigst først), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus eller name"
+  },
+  "cmd.plans.opt.limit": {
+    "en": "Show at most N plans",
+    "text": "Vise høyst N planer"
+  },
+  "cmd.templates.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.templates.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.templates.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.templates.opt.reason": {
+    "en": "report: malware, illegal, secrets or other",
+    "text": "report: malware, illegal, secrets eller other"
+  },
+  "cmd.templates.opt.details": {
+    "en": "report: what you saw",
+    "text": "report: hva du så"
+  },
+  "cmd.templates.opt.file": {
+    "en": "JSON body for create/update (- for stdin)",
+    "text": "JSON-body for create/update (- for stdin)"
+  },
+  "cmd.templates.opt.name": {
+    "en": "Display name on a share link; save: the new template's name (default: the server's label)",
+    "text": "Visningsnavn på en delingslenke; save: navnet på den nye malen (standard: serverens etikett)"
+  },
+  "cmd.templates.opt.summary": {
+    "en": "save: a short summary of the new template",
+    "text": "save: et kort sammendrag av den nye malen"
+  },
+  "cmd.templates.opt.idempotency-key": {
+    "en": "save: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "save: Din egen Idempotency-Key (et nytt forsøk med den gjentas aldri)"
+  },
+  "cmd.templates.opt.include-start-script": {
+    "en": "Let people who open the share link see the start script",
+    "text": "La personer som åpner delingslenken se startskriptet"
+  },
+  "cmd.templates.opt.expires-days": {
+    "en": "Share link lifetime in days, 1 to 365 (default: no expiry)",
+    "text": "Delingslenkens levetid i dager, 1 til 365 (standard: ingen utløp)"
+  },
+  "cmd.templates.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.benchmarks.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.benchmarks.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.benchmarks.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.benchmarks.opt.gpu": {
+    "en": "Only this GPU model (exact name)",
+    "text": "Bare denne GPU-modellen (nøyaktig navn)"
+  },
+  "cmd.gpus.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.gpus.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.gpus.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.regions.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.regions.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.regions.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.filters.opt.file": {
+    "en": "Filter set as JSON (- for stdin)",
+    "text": "Filtersett som JSON (- for stdin)"
+  },
+  "cmd.filters.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Din egen Idempotency-Key (et nytt forsøk med den gjentas aldri)"
+  },
+  "cmd.filters.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.watch.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "group.Reservations": {
+    "en": "Reservations",
+    "text": "Reservasjoner"
+  },
+  "cmd.reserve.opt.months": {
+    "en": "Term length: 1, 3 or 6",
+    "text": "Periodelengde: 1, 3 eller 6"
+  },
+  "cmd.reserve.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Bekrefte at du har lest reservasjonsvilkårene i konsollen"
+  },
+  "cmd.reserve.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Godta en periode som slutter etter maskinens tilgjengelighet"
+  },
+  "cmd.reserve.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Avvis hvis totalen avviker fra dette beløpet i USD (standard: den tilbudte totalen)"
+  },
+  "cmd.reserve.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Gjenbruk for å gjøre et nytt forsøk trygt (standard: tilfeldig)"
+  },
+  "cmd.reserve.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Ikke be om bekreftelse"
+  },
+  "cmd.extend.opt.months": {
+    "en": "Term to add: 1, 3 or 6",
+    "text": "Periode som skal legges til: 1, 3 eller 6"
+  },
+  "cmd.extend.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Bekrefte at du har lest reservasjonsvilkårene i konsollen"
+  },
+  "cmd.extend.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Godta en periode som slutter etter maskinens tilgjengelighet"
+  },
+  "cmd.extend.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Avvis hvis totalen avviker fra dette beløpet i USD (standard: den tilbudte totalen)"
+  },
+  "cmd.extend.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Gjenbruk for å gjøre et nytt forsøk trygt (standard: tilfeldig)"
+  },
+  "cmd.extend.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Ikke be om bekreftelse"
+  },
+  "cmd.reservations.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.reservations.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.reservations.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.reservations.opt.idempotency-key": {
+    "en": "cancel: reuse a key to make a retry safe",
+    "text": "cancel: gjenbruk en nøkkel for å gjøre et nytt forsøk trygt"
+  },
+  "cmd.reservations.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.reservations.opt.status": {
+    "en": "pending, active, expired, ended_early, machine_failed or failed",
+    "text": "pending, active, expired, ended_early, machine_failed eller failed"
+  },
+  "group.Server groups": {
+    "en": "Server groups",
+    "text": "Servergrupper"
+  },
+  "cmd.groups.opt.file": {
+    "en": "JSON body for create (- for stdin)",
+    "text": "JSON-body for create (- for stdin)"
+  },
+  "cmd.groups.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "group.Serverless endpoints": {
+    "en": "Serverless endpoints",
+    "text": "Serverless-endepunkter"
+  },
+  "cmd.endpoints.opt.file": {
+    "en": "JSON body for create/update; flags override it (- for stdin)",
+    "text": "JSON-body for create/update; flagg overstyrer den (- for stdin)"
+  },
+  "cmd.endpoints.opt.name": {
+    "en": "Endpoint name, up to 40 characters",
+    "text": "Endepunktnavn, opptil 40 tegn"
+  },
+  "cmd.endpoints.opt.plan": {
+    "en": "Plan slug or id (create)",
+    "text": "Plan-slug eller -id (create)"
+  },
+  "cmd.endpoints.opt.template": {
+    "en": "Template slug or id (create; update starts a rolling update)",
+    "text": "Mal-slug eller -id (create)"
+  },
+  "cmd.endpoints.opt.disk": {
+    "en": "Disk in GB (create; default: the larger of plan minimum and template default; update starts a rolling update)",
+    "text": "Disk i GB (create; standard: det største av planens minimum og malens standard)"
+  },
+  "cmd.endpoints.opt.clear": {
+    "en": "set-groups: remove all groups (one implicit group again)",
+    "text": "set-groups: fjern alle grupper (igjen én implisitt gruppe)"
+  },
+  "cmd.endpoints.opt.tail": {
+    "en": "Log lines per worker for `logs` (1-500, default 100)",
+    "text": "Loggliner per worker for `logs` (1-500, standard 100)"
+  },
+  "cmd.endpoints.opt.health-path": {
+    "en": "Health check path",
+    "text": "Bane for helsesjekken"
+  },
+  "cmd.endpoints.opt.cold-start-note": {
+    "en": "Note shown while a worker starts",
+    "text": "Merknad som vises mens en worker starter"
+  },
+  "cmd.endpoints.opt.max-spend": {
+    "en": "Hourly spend cap in USD, or none",
+    "text": "Timeforbrukstak i USD, eller none"
+  },
+  "cmd.endpoints.opt.rate-limit": {
+    "en": "Proxy requests per minute for the endpoint, all keys together (1 to 1200), or none for the platform limit of 1200",
+    "text": "Proxy-forespørsler per minutt for endepunktet, alle nøkler samlet (1 til 1200), eller none for plattformens grense på 1200"
+  },
+  "cmd.endpoints.opt.auto-rollback": {
+    "en": "on: roll back by itself when a new worker fails its health check during a rolling update; off (default): the update pauses",
+    "text": "on: tilbakestill automatisk når en ny worker ikke består helsesjekken under en rullerende oppdatering; off (standard): oppdateringen settes på pause"
+  },
+  "cmd.endpoints.opt.fallback-plan": {
+    "en": "Alternative plan slug or id, repeatable (up to 2)",
+    "text": "Alternativ plan-slug eller -id, kan gjentas (opptil 2)"
+  },
+  "cmd.endpoints.opt.job-mode": {
+    "en": "sync or kit",
+    "text": "sync eller kit"
+  },
+  "cmd.endpoints.opt.model-cache": {
+    "en": "Model cache: GB (10 to 1000) added to each worker's disk, billed as disk, with HF_HOME and MODEL_CACHE_DIR pointing there; off removes it (update starts a rolling update)",
+    "text": "Modellbuffer: GB (10 til 1000) i tillegg til disken til hver worker, fakturert som disk, med HF_HOME og MODEL_CACHE_DIR som peker dit; off fjerner den (update starter en rullerende oppdatering)"
+  },
+  "cmd.endpoints.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable (create; on update it replaces all variables and starts a rolling update)",
+    "text": "Miljøvariabel KEY=VALUE, kan gjentas (create)"
+  },
+  "cmd.endpoints.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (create, update)",
+    "text": "Les KEY=VALUE-linjer fra FILE (create)"
+  },
+  "cmd.endpoints.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap eller other"
+  },
+  "cmd.endpoints.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter eller independent"
+  },
+  "cmd.endpoints.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Sett til high for å bare bruke maskiner med høy pålitelighet"
+  },
+  "cmd.endpoints.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "Minste antall CPU-kjerner, 1 til 512"
+  },
+  "cmd.endpoints.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "Minste RAM i GB, 1 til 4096"
+  },
+  "cmd.endpoints.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Minste nedlasting i Mbps"
+  },
+  "cmd.endpoints.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Minste opplasting i Mbps"
+  },
+  "cmd.endpoints.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "Laveste CUDA-hovedversjon, 11 til 30"
+  },
+  "cmd.endpoints.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Bare maskiner med direkte tilgjengelige porter"
+  },
+  "cmd.endpoints.opt.http-port": {
+    "en": "Port the worker listens on (1 to 65535)",
+    "text": "Port workeren lytter på (1 til 65535)"
+  },
+  "cmd.endpoints.opt.min-workers": {
+    "en": "Workers kept running (0 to 10)",
+    "text": "Workere som holdes kjørende (0 til 10)"
+  },
+  "cmd.endpoints.opt.max-workers": {
+    "en": "Most workers at once (1 to 20)",
+    "text": "Flest workere samtidig (1 til 20)"
+  },
+  "cmd.endpoints.opt.idle-seconds": {
+    "en": "Idle seconds before a worker is released (60 to 86400)",
+    "text": "Sekunder inaktivitet før en worker frigis (60 til 86400)"
+  },
+  "cmd.endpoints.opt.target-concurrency": {
+    "en": "Requests one worker handles at once (1 to 256)",
+    "text": "Forespørsler en worker håndterer samtidig (1 til 256)"
+  },
+  "cmd.endpoints.opt.startup-seconds": {
+    "en": "Seconds a worker may take to become ready (120 to 7200)",
+    "text": "Sekunder en worker kan bruke på å bli klar (120 til 7200)"
+  },
+  "cmd.endpoints.opt.min-warm-workers": {
+    "en": "Workers kept warm (0 to 10)",
+    "text": "Workere som holdes varme (0 til 10)"
+  },
+  "cmd.endpoints.opt.warm-percent": {
+    "en": "Extra warm capacity in percent (0 to 500)",
+    "text": "Ekstra varm kapasitet i prosent (0 til 500)"
+  },
+  "cmd.endpoints.opt.max-queue-seconds": {
+    "en": "Longest a request may queue (0 to 120)",
+    "text": "Lengste tid en forespørsel kan stå i kø (0 til 120)"
+  },
+  "cmd.endpoints.opt.target-queue-seconds": {
+    "en": "Queue time the scaler aims for (1 to 120)",
+    "text": "Køtid skaleringen sikter mot (1 til 120)"
+  },
+  "cmd.endpoints.opt.job-timeout-seconds": {
+    "en": "Job timeout (10 to 3600)",
+    "text": "Jobb-tidsavbrudd (10 til 3600)"
+  },
+  "cmd.endpoints.opt.max-surge": {
+    "en": "New workers started above the wanted count during a rolling update (1 to 5)",
+    "text": "Nye workers som startes over ønsket antall under en rullerende oppdatering (1 til 5)"
+  },
+  "cmd.endpoints.opt.range": {
+    "en": "Metrics window: 1h, 24h or 7d (default 24h)",
+    "text": "Målingsvindu: 1h, 24h eller 7d (standard 24h)"
+  },
+  "cmd.endpoints.opt.method": {
+    "en": "HTTP method for invoke (GET or POST)",
+    "text": "HTTP-metode for invoke (GET eller POST)"
+  },
+  "cmd.endpoints.opt.data": {
+    "en": "Request body for invoke: text, @FILE or - for stdin",
+    "text": "Forespørselens body for invoke: tekst, @FILE eller - for stdin"
+  },
+  "cmd.endpoints.opt.content-type": {
+    "en": "Content type of the body (default application/json)",
+    "text": "Innholdstype for bodyen (standard application/json)"
+  },
+  "cmd.endpoints.opt.openai": {
+    "en": "Send through the OpenAI-style base URL: PATH is relative to the worker's /v1",
+    "text": "Send via basis-URL-en i OpenAI-stil: PATH er relativ til workerens /v1"
+  },
+  "cmd.endpoints.opt.query": {
+    "en": "Query string for submit (without ?)",
+    "text": "Spørrestreng for submit (uten ?)"
+  },
+  "cmd.endpoints.opt.webhook": {
+    "en": "Send an endpoint.job.completed webhook when the job ends",
+    "text": "Send en endpoint.job.completed-webhook når jobben slutter"
+  },
+  "cmd.endpoints.opt.cost": {
+    "en": "Load units of a job, 1 to 100",
+    "text": "Belastningsenheter for en jobb, 1 til 100"
+  },
+  "cmd.endpoints.opt.priority": {
+    "en": "submit: priority -10 to 10 (default 0); waiting jobs with a higher priority go to a worker first. Write a negative value as --priority=-5",
+    "text": "submit: prioritet -10 til 10 (standard 0); ventende jobber med høyere prioritet går først til en worker. Skriv en negativ verdi som --priority=-5"
+  },
+  "cmd.endpoints.opt.queue-ttl": {
+    "en": "submit: seconds the job may wait for a worker before it expires, 60 to 3600 (default 3600)",
+    "text": "submit: sekunder jobben kan vente på en worker før den utløper, 60 til 3600 (standard 3600)"
+  },
+  "cmd.endpoints.opt.result-ttl": {
+    "en": "submit: seconds the answer is kept, 60 to 86400 (default 86400)",
+    "text": "submit: sekunder svaret beholdes, 60 til 86400 (standard 86400)"
+  },
+  "cmd.endpoints.opt.status": {
+    "en": "Request log filter: all, 2xx, 4xx, 5xx or queued_out",
+    "text": "Filter for forespørselsloggen: all, 2xx, 4xx, 5xx eller queued_out"
+  },
+  "cmd.endpoints.opt.kind": {
+    "en": "Request log filter: all, proxy or job",
+    "text": "Filter for forespørselsloggen: all, proxy eller job"
+  },
+  "cmd.endpoints.opt.limit": {
+    "en": "Rows to return (jobs, requests)",
+    "text": "Rader som skal returneres (jobs, requests)"
+  },
+  "cmd.endpoints.opt.before": {
+    "en": "Request log: rows older than this cursor",
+    "text": "Forespørselslogg: rader eldre enn denne markøren"
+  },
+  "cmd.endpoints.opt.csv": {
+    "en": "Request log as CSV text",
+    "text": "Forespørselslogg som CSV-tekst"
+  },
+  "cmd.endpoints.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "group.Storage": {
+    "en": "Storage",
+    "text": "Lagring"
+  },
+  "cmd.secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.volumes.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.volumes.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.volumes.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.volumes.opt.size": {
+    "en": "Size in GB, 10 to 2000",
+    "text": "Størrelse i GB, 10 til 2000"
+  },
+  "cmd.volumes.opt.plan": {
+    "en": "GPU plan (id or slug) the volume is for: it is created on a machine that offers this plan, and servers with it run there",
+    "text": "GPU-plan (id eller slug) volumet er for: det opprettes på en maskin som tilbyr denne planen, og servere med det kjører der"
+  },
+  "cmd.volumes.opt.region": {
+    "en": "No longer used for create (a volume is placed by --plan)",
+    "text": "Brukes ikke lenger ved oppretting (et volum plasseres via --plan)"
+  },
+  "cmd.volumes.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.transfers.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.transfers.opt.frequency": {
+    "en": "schedule: hourly, daily (default) or weekly",
+    "text": "schedule: hourly, daily (standard) eller weekly"
+  },
+  "cmd.transfers.opt.weekday": {
+    "en": "schedule, weekly: sunday to saturday (or 0 to 6, 0 = Sunday), UTC",
+    "text": "schedule, weekly: sunday til saturday (eller 0 til 6, 0 = søndag), UTC"
+  },
+  "cmd.transfers.opt.hour": {
+    "en": "schedule, daily and weekly: hour of the day 0-23, UTC (daily without it: 24 hours after the last backup)",
+    "text": "schedule, daily og weekly: time på døgnet 0-23, UTC (daily uten: 24 timer etter forrige sikkerhetskopi)"
+  },
+  "cmd.transfers.opt.ends": {
+    "en": "schedule: no backup starts after this date and time (such as 2026-12-31T23:59:59Z)",
+    "text": "schedule: ingen sikkerhetskopi starter etter denne datoen og tiden (som 2026-12-31T23:59:59Z)"
+  },
+  "cmd.transfers.opt.target": {
+    "en": "restore-backup: restore onto this server instead of the backup's own",
+    "text": "restore-backup: gjenopprett på denne serveren i stedet for sikkerhetskopiens egen"
+  },
+  "cmd.transfers.opt.acknowledge-insecure-host": {
+    "en": "backup, restore: confirm that your cloud credentials may reach a server that is not on a data-centre host (needed only when the platform requires it)",
+    "text": "backup, restore: bekreft at skylegitimasjonen din kan nå en server som ikke står på en datasentervert (trengs bare når plattformen krever det)"
+  },
+  "cmd.cloud-connections.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.cloud-connections.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.cloud-connections.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.cloud-connections.opt.kind": {
+    "en": "s3 or b2",
+    "text": "s3 eller b2"
+  },
+  "cmd.cloud-connections.opt.bucket": {
+    "en": "Bucket name",
+    "text": "Bucket-navn"
+  },
+  "cmd.cloud-connections.opt.access-key-id": {
+    "en": "Access key id",
+    "text": "Tilgangsnøkkel-id"
+  },
+  "cmd.cloud-connections.opt.endpoint": {
+    "en": "S3 endpoint URL (s3 only, required)",
+    "text": "S3-endepunkt-URL (bare s3, obligatorisk)"
+  },
+  "cmd.cloud-connections.opt.region": {
+    "en": "S3 region (s3 only)",
+    "text": "S3-region (bare s3)"
+  },
+  "cmd.cloud-connections.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.registries.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.registries.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.registries.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.registries.opt.username": {
+    "en": "Registry user name",
+    "text": "Brukernavn for registeret"
+  },
+  "cmd.registries.opt.rotate-token": {
+    "en": "update: read a new token from stdin",
+    "text": "update: les et nytt token fra stdin"
+  },
+  "cmd.registries.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "group.Access": {
+    "en": "Access",
+    "text": "Tilgang"
+  },
+  "cmd.team.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.team.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.team.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.team.opt.permissions": {
+    "en": "role-create, role-update: comma-separated permission names (see `team roles`)",
+    "text": "role-create, role-update: kommaseparerte tillatelsesnavn (se `team roles`)"
+  },
+  "cmd.team.opt.description": {
+    "en": "role-create, role-update: short note, up to 200 characters",
+    "text": "role-create, role-update: kort merknad, opptil 200 tegn"
+  },
+  "cmd.team.opt.role": {
+    "en": "invite: admin, member (default) or a custom role id",
+    "text": "invite: admin, member (standard) eller id for en egendefinert rolle"
+  },
+  "cmd.team.opt.idempotency-key": {
+    "en": "invite: reuse a key to make a retry safe",
+    "text": "invite: gjenbruk en nøkkel for å gjøre et nytt forsøk trygt"
+  },
+  "cmd.team.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.webhooks.opt.url": {
+    "en": "update: the new HTTPS address",
+    "text": "update: den nye HTTPS-adressen"
+  },
+  "cmd.webhooks.opt.active": {
+    "en": "update: on or off (off pauses deliveries)",
+    "text": "update: on eller off (off setter leveranser på pause)"
+  },
+  "cmd.webhooks.opt.events": {
+    "en": "Comma-separated event types (see `webhooks list`)",
+    "text": "Kommaseparerte hendelsestyper (se `webhooks list`)"
+  },
+  "cmd.webhooks.opt.description": {
+    "en": "Short note, up to 120 characters",
+    "text": "Kort merknad, opptil 120 tegn"
+  },
+  "cmd.webhooks.opt.limit": {
+    "en": "Deliveries to show, 1 to 100",
+    "text": "Leveranser som skal vises, 1 til 100"
+  },
+  "cmd.webhooks.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.support.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.support.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.support.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.support.opt.status": {
+    "en": "Only open, pending or closed tickets",
+    "text": "Bare åpne, ventende eller lukkede saker"
+  },
+  "cmd.support.opt.message": {
+    "en": "open: the text of the ticket (- reads stdin)",
+    "text": "open: sakens tekst (- leser stdin)"
+  },
+  "cmd.support.opt.category": {
+    "en": "open: ticket category",
+    "text": "open: sakskategori"
+  },
+  "cmd.support.opt.priority": {
+    "en": "open: low, normal or high",
+    "text": "open: low, normal eller high"
+  },
+  "cmd.support.opt.server": {
+    "en": "open: a related server ID",
+    "text": "open: en relatert server-id"
+  },
+  "cmd.support.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.api-keys.opt.scope": {
+    "en": "read, servers or full (default full)",
+    "text": "read, servers eller full (standard full)"
+  },
+  "cmd.api-keys.opt.expires": {
+    "en": "Expiry: 30d, 12h, a date (2027-01-31) or an ISO timestamp",
+    "text": "Utløp: 30d, 12h, en dato (2027-01-31) eller et ISO-tidsstempel"
+  },
+  "cmd.api-keys.opt.allowed-ip": {
+    "en": "Only accept the key from this IP or CIDR, repeatable (up to 20)",
+    "text": "Godta nøkkelen bare fra denne IP-en eller CIDR-en, kan gjentas (opptil 20)"
+  },
+  "cmd.api-keys.opt.permission": {
+    "en": "Limit the key to this permission (for example servers.view), repeatable",
+    "text": "Begrens nøkkelen til denne tillatelsen (for eksempel servers.view), kan gjentas"
+  },
+  "cmd.api-keys.opt.endpoint": {
+    "en": "Bind the key to one serverless endpoint (ID): it can then only call that endpoint",
+    "text": "Bind nøkkelen til ett serverless-endepunkt (ID): den kan da bare kalle det endepunktet"
+  },
+  "cmd.api-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.activity.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.activity.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.activity.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.activity.opt.category": {
+    "en": "signIn, team, keys, servers, billing or settings",
+    "text": "signIn, team, keys, servers, billing eller settings"
+  },
+  "cmd.activity.opt.actor": {
+    "en": "Only this actor (a member user id or an API key id)",
+    "text": "Bare denne aktøren (et medlems bruker-id eller en API-nøkkel-id)"
+  },
+  "cmd.activity.opt.from": {
+    "en": "Start (inclusive)",
+    "text": "Start (inkludert)"
+  },
+  "cmd.activity.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Slutt (ekskludert)"
+  },
+  "cmd.notifications.opt.limit": {
+    "en": "inbox: 1 to 100 (default 20)",
+    "text": "inbox: 1 til 100 (standard 20)"
+  },
+  "cmd.notifications.opt.email": {
+    "en": "Email for this category: on or off",
+    "text": "E-post for denne kategorien: on eller off"
+  },
+  "cmd.notifications.opt.in-app": {
+    "en": "In-app for this category: on or off",
+    "text": "I appen for denne kategorien: on eller off"
+  },
+  "cmd.notifications.opt.webhook": {
+    "en": "Organization webhook for this category: on or off",
+    "text": "Organisasjonens webhook for denne kategorien: on eller off"
+  },
+  "group.Billing": {
+    "en": "Billing",
+    "text": "Fakturering"
+  },
+  "cmd.usage.opt.from": {
+    "en": "Start (inclusive), 2026-11-01 or a timestamp",
+    "text": "Start (inkludert), 2026-11-01 eller et tidsstempel"
+  },
+  "cmd.usage.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Slutt (ekskludert)"
+  },
+  "cmd.usage.opt.by-day": {
+    "en": "Group by day instead of by server",
+    "text": "Grupper etter dag i stedet for etter server"
+  },
+  "cmd.usage.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.usage.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.usage.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.ledger.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.ledger.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.ledger.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.ledger.opt.type": {
+    "en": "topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "topup, usage, refund, adjustment, subscription_credit, promo eller reservation"
+  },
+  "cmd.ledger.opt.server": {
+    "en": "Only the charges and credits of this server",
+    "text": "Bare belastningene og kredittene for denne serveren"
+  },
+  "cmd.ledger.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "Fra denne datoen eller dato og tid (inkludert), f.eks. 2026-11-01"
+  },
+  "cmd.ledger.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Før denne datoen eller dato og tid (ekskludert)"
+  },
+  "cmd.ledger.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "PDF-utdatafil (standard: apidly-statement-YYYY-MM.pdf eller apidly-receipt-ID.pdf)"
+  },
+  "cmd.ledger.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "Språk for PDF-etikettene (en språkkode som de; engelsk når PDF-skriften ikke kan tegne dem)"
+  },
+  "cmd.invoices.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.invoices.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.invoices.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.invoices.opt.kind": {
+    "en": "topup, subscription or statement",
+    "text": "topup, subscription eller statement"
+  },
+  "cmd.invoices.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "Fra denne datoen eller dato og tid (inkludert), f.eks. 2026-11-01"
+  },
+  "cmd.invoices.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Før denne datoen eller dato og tid (ekskludert)"
+  },
+  "cmd.statements.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.statements.opt.all": {
+    "en": "Follow every page",
+    "text": "Følge hver side"
+  },
+  "cmd.statements.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.statements.opt.csv": {
+    "en": "show: print the CSV download",
+    "text": "show: skriv ut CSV-nedlastingen"
+  },
+  "cmd.statements.opt.pdf": {
+    "en": "show: save the statement as a PDF file",
+    "text": "show: lagre kontoutskriften som en PDF-fil"
+  },
+  "cmd.statements.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "PDF-utdatafil (standard: apidly-statement-YYYY-MM.pdf eller apidly-receipt-ID.pdf)"
+  },
+  "cmd.statements.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "Språk for PDF-etikettene (en språkkode som de; engelsk når PDF-skriften ikke kan tegne dem)"
+  },
+  "cmd.topup.opt.accept-terms": {
+    "en": "Confirm the express request and acknowledgement the console asks for",
+    "text": "Bekrefte den uttrykkelige forespørselen og erkjennelsen konsollen ber om"
+  },
+  "cmd.topup.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Gjenbruk for å gjøre et nytt forsøk trygt (standard: tilfeldig)"
+  },
+  "cmd.budget.opt.monthly": {
+    "en": "Monthly budget in USD, or none",
+    "text": "Månedlig budsjett i USD, eller none"
+  },
+  "cmd.budget.opt.alert": {
+    "en": "Comma-separated percent levels from 50, 80, 100",
+    "text": "Kommaseparerte prosentnivåer fra 50, 80, 100"
+  },
+  "cmd.budget.opt.hard-stop": {
+    "en": "Stop servers when the budget is reached",
+    "text": "Stopp servere når budsjettet er nådd"
+  },
+  "cmd.budget.opt.no-hard-stop": {
+    "en": "Only alert at the budget",
+    "text": "Varsle bare ved budsjettet"
+  },
+  "cmd.budget.opt.confirm-hard-stop": {
+    "en": "Acknowledge that a hard stop stops running servers",
+    "text": "Erkjenn at et hardt stopp stopper kjørende servere"
+  },
+  "cmd.budget.opt.low-balance": {
+    "en": "Warn when the balance falls below this many USD, or none",
+    "text": "Varsle når saldoen faller under så mange USD, eller none"
+  },
+  "cmd.billing-details.summary": {
+    "en": "Show or change the billing name, address and tax ID",
+    "text": "Vise eller endre faktureringsnavn, adresse og skatte-id"
+  },
+  "cmd.billing-details.opt.name": {
+    "en": "Billing name",
+    "text": "Faktureringsnavn"
+  },
+  "cmd.billing-details.opt.line1": {
+    "en": "Address line 1",
+    "text": "Adresselinje 1"
+  },
+  "cmd.billing-details.opt.line2": {
+    "en": "Address line 2",
+    "text": "Adresselinje 2"
+  },
+  "cmd.billing-details.opt.city": {
+    "en": "City",
+    "text": "By"
+  },
+  "cmd.billing-details.opt.state": {
+    "en": "State or region",
+    "text": "Delstat eller region"
+  },
+  "cmd.billing-details.opt.postal-code": {
+    "en": "Postal code",
+    "text": "Postnummer"
+  },
+  "cmd.billing-details.opt.country": {
+    "en": "Country code",
+    "text": "Landskode"
+  },
+  "cmd.billing-details.opt.tax-id": {
+    "en": "Tax or VAT id",
+    "text": "Skatte- eller mva-id"
+  },
+  "cmd.billing-details.opt.file": {
+    "en": "JSON with the fields to change (- for stdin)",
+    "text": "JSON med feltene som skal endres (- for stdin)"
+  },
+  "cmd.invoice.opt.out": {
+    "en": "Output file (default: apidly-invoice-ID.html; - prints it)",
+    "text": "Utdatafil (standard: apidly-invoice-ID.html; - skriver den ut)"
+  },
+  "cmd.invoice.opt.lang": {
+    "en": "Label language (a locale code such as de)",
+    "text": "Språk for etiketter (en språkkode som de)"
+  },
+  "cmd.export.opt.group-by": {
+    "en": "usage: how rows are grouped (default instance)",
+    "text": "usage: hvordan radene grupperes (standard instance)"
+  },
+  "cmd.export.opt.type": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "ledger: topup, usage, refund, adjustment, subscription_credit, promo eller reservation"
+  },
+  "cmd.export.opt.category": {
+    "en": "activity: signIn, team, keys, servers, billing or settings",
+    "text": "activity: signIn, team, keys, servers, billing eller settings"
+  },
+  "cmd.export.opt.actor": {
+    "en": "activity: a member user id or an API key id",
+    "text": "activity: et medlems bruker-ID eller en API-nøkkel-ID"
+  },
+  "cmd.export.opt.from": {
+    "en": "Start (inclusive), e.g. 2026-11-01",
+    "text": "Start (inkludert), f.eks. 2026-11-01"
+  },
+  "cmd.export.opt.to": {
+    "en": "End (usage and ledger: exclusive; activity: last day)",
+    "text": "Slutt (usage og ledger: ikke inkludert; activity: siste dag)"
+  },
+  "cmd.export.opt.out": {
+    "en": "Output file (default: prints the file)",
+    "text": "Utdatafil (standard: skriver ut filen)"
+  },
+  "cmd.refund.opt.reason": {
+    "en": "Why, 10 to 2000 characters",
+    "text": "Hvorfor, 10 til 2000 tegn"
+  },
+  "cmd.refund.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Din egen Idempotency-Key (et nytt forsøk med den gjentas aldri)"
+  },
+  "cmd.refund.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "h.output": {
+    "en": "Lists, pages and output",
+    "text": "Lister, sider og utdata"
+  },
+  "p.output.pages": {
+    "en": "Every list command takes `--limit N` (default 50), `--all` to follow every page, and `--cursor C` to continue from a `nextCursor`. When a list is cut short the command says so on stderr.",
+    "text": "Hver listekommando tar `--limit N` (standard 50), `--all` for å følge hver side og `--cursor C` for å fortsette fra en `nextCursor`. Når en liste kuttes, sier kommandoen det på stderr."
+  },
+  "p.output.formats": {
+    "en": "`--output table` is the default. `--output json` (or `--json`) prints the API's own JSON, including `nextCursor`. `--output yaml` prints the same data as YAML. Errors go to stderr, as JSON when the output is not a table. Exit code `0` is success, `1` a failure, `2` a typing mistake, `3` from `apidly plan --detailed-exitcode` when applying would change something, and `130` when Ctrl-C interrupted a wait (the server is left as it is).",
+    "text": "`--output table` er standard. `--output json` (eller `--json`) skriver ut API-ets egen JSON, inkludert `nextCursor`. `--output yaml` skriver ut de samme dataene som YAML. Feil går til stderr, som JSON når utdataene ikke er en tabell. Avslutningskode `0` er suksess, `1` en feil, `2` en skrivefeil, `3` fra `apidly plan --detailed-exitcode` når en anvendelse ville endre noe, og `130` når Ctrl-C avbrøt en venting (serveren blir stående som den er)."
+  },
+  "h.completion": {
+    "en": "Shell completion",
+    "text": "Shell-fullføring"
+  },
+  "p.completion": {
+    "en": "Generated from the same command table, so new commands and flags appear without any change to the scripts.",
+    "text": "Generert fra den samme kommandotabellen, så nye kommandoer og flagg dukker opp uten endringer i skriptene."
+  },
+  "h.errors": {
+    "en": "Errors",
+    "text": "Feil"
+  },
+  "p.errors.intro": {
+    "en": "Every API error prints the API's own sentence, the error code, a `Next:` line with the command to run where there is one, a help link when the API sends one, and the request id to quote to support. `--debug` also prints the raw response (address, status, headers and body). An unknown command suggests the closest one.",
+    "text": "Hver API-feil skriver ut API-ets egen setning, feilkoden, en `Next:`-linje med kommandoen som skal kjøres der det finnes en, en hjelpelenke når API-et sender en, og forespørsels-ID-en du oppgir til support. `--debug` skriver også ut råsvaret (adresse, status, hoder og body). En ukjent kommando foreslår den nærmeste."
+  },
+  "li.errors.key": {
+    "en": "Key missing or rejected: run `apidly init`.",
+    "text": "Nøkkel mangler eller avvises: kjør `apidly init`."
+  },
+  "li.errors.balance": {
+    "en": "Balance too low: the message links to the billing page in the console. See [billing and balance](/docs/billing-and-balance).",
+    "text": "Saldoen er for lav: meldingen lenker til faktureringssiden i konsollen. Se [fakturering og saldo](/docs/billing-and-balance)."
+  },
+  "li.errors.rate": {
+    "en": "Too many requests: the message says how many seconds to wait. Limits are in the [API reference](/docs/api-reference#rate-limits).",
+    "text": "For mange forespørsler: meldingen sier hvor mange sekunder du må vente. Grensene står i [API-referansen](/docs/api-reference#hastighetsgrenser)."
+  },
+  "p.errors.delete": {
+    "en": "Deleting a server needs a key created by an owner or admin.",
+    "text": "Sletting av en server krever en nøkkel opprettet av en eier eller administrator."
+  },
+  "h.settings": {
+    "en": "Settings",
+    "text": "Innstillinger"
+  },
+  "p.settings": {
+    "en": "`APIDLY_API_KEY` overrides the saved key. `--api-url`, `APIDLY_API_URL` or `apidly config set api-url URL` sets the address of the service, for example when you use your own domain.",
+    "text": "`APIDLY_API_KEY` overstyrer den lagrede nøkkelen. `--api-url`, `APIDLY_API_URL` eller `apidly config set api-url URL` angir tjenestens adresse, for eksempel når du bruker ditt eget domene."
+  },
+  "p.settings.sdks": {
+    "en": "For code instead of a shell, see the [SDKs](/docs/sdks).",
+    "text": "For kode i stedet for et shell, se [SDK-ene](/docs/sdks)."
+  },
+  "cmd.ledger.opt.type.off": {
+    "en": "topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "topup, usage, refund, adjustment, subscription_credit eller promo"
+  },
+  "cmd.export.opt.type.off": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "ledger: topup, usage, refund, adjustment, subscription_credit eller promo"
+  },
+  "cmd.recreate.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "Hopp over den innskrevne bekreftelsen (nødvendig utenfor en terminal)"
+  },
+  "cmd.recycle.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "Hopp over den innskrevne bekreftelsen (nødvendig utenfor en terminal)"
+  },
+  "cmd.clone.summary": {
+    "en": "Launch a copy of a server: same plan, template, disk, keys, variables and tags",
+    "text": "Start en kopi av en server: samme plan, mal, disk, nøkler, variabler og tagger"
+  },
+  "cmd.deployments.opt.label": {
+    "en": "again: a label for the new server (default: the same)",
+    "text": "again: en etikett for den nye serveren (standard: den samme)"
+  },
+  "cmd.deployments.opt.idempotency-key": {
+    "en": "again: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "again: din egen Idempotency-Key (et nytt forsøk med den gjentas aldri)"
+  },
+  "cmd.automation.opt.weeks": {
+    "en": "calendar: how many weeks ahead (1 to 12, default 4)",
+    "text": "calendar: hvor mange uker frem (1 til 12, standard 4)"
+  },
+  "cmd.automation.opt.out": {
+    "en": "calendar: write to this file (default: print it)",
+    "text": "calendar: skriv til denne filen (standard: skriv ut)"
+  },
+  "cmd.clone.opt.label": {
+    "en": "Label of the copy (default: \"<label> copy\")",
+    "text": "Kopiens etikett (standard: \"<label> copy\")"
+  },
+  "cmd.clone.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Din egen Idempotency-Key (et nytt forsøk med den gjentas aldri)"
+  },
+  "cmd.usage.opt.by": {
+    "en": "Group by instance, day, gpu, member, template, tag (a server with several tags counts under each) or api-key (the key each server was launched with)",
+    "text": "Grupper etter instance, day, gpu, member, template, tag (en server med flere tagger telles under hver) eller api-key (nøkkelen hver server ble startet med)"
+  },
+  "cmd.profile.summary": {
+    "en": "Show or change your display name, language and time zone",
+    "text": "Vis eller endre visningsnavn, språk og tidssone"
+  },
+  "cmd.org.opt.ssh-key": {
+    "en": "defaults: SSH key preselected on every launch, repeatable; none = no key, unset = not chosen",
+    "text": "defaults: SSH-nøkkel som er forhåndsvalgt ved hver oppstart, kan gjentas; none = ingen nøkkel, unset = ikke valgt"
+  },
+  "cmd.org.opt.auto-stop": {
+    "en": "defaults: stop new servers after HOURS of running (1 to 720); none = no automatic stop, unset = not chosen",
+    "text": "defaults: stopp nye servere etter HOURS kjøring (1 til 720); none = ingen automatisk stopp, unset = ikke valgt"
+  },
+  "cmd.org.opt.region": {
+    "en": "defaults: preferred region for plan suggestions (na, eu, ap, other); any = no preference",
+    "text": "defaults: foretrukket region for planforslag (na, eu, ap, other); any = ingen preferanse"
+  },
+  "cmd.profile.opt.name": {
+    "en": "set: display name (1 to 80 characters)",
+    "text": "set: visningsnavn (1 til 80 tegn)"
+  },
+  "cmd.profile.opt.locale": {
+    "en": "set: language of mail, for example de or pt-BR",
+    "text": "set: språk for e-post, for eksempel de eller pt-BR"
+  },
+  "cmd.profile.opt.time-zone": {
+    "en": "set: IANA time zone for dates in mail (Europe/Berlin), or utc",
+    "text": "set: IANA-tidssone for datoer i e-post (Europe/Berlin), eller utc"
+  },
+  "cmd.servers.opt.clear": {
+    "en": "note: remove the note",
+    "text": "note: fjern notatet"
+  },
+  "cmd.sub-accounts.summary": {
+    "en": "List, create, limit, pause, resume and close sub-accounts of your organization",
+    "text": "List opp, opprett, begrens, sett på pause, gjenoppta og lukk underkontoer i organisasjonen din"
+  },
+  "cmd.credit-transfers.summary": {
+    "en": "Move paid credit between your organization and its sub-accounts",
+    "text": "Flytt betalt kreditt mellom organisasjonen din og underkontoene dens"
+  },
+  "cmd.sign-ins.summary": {
+    "en": "Your recent sign-ins: time, method, network and device family (needs a full key)",
+    "text": "Dine siste pålogginger: tidspunkt, metode, nettverk og enhetstype (krever en full-nøkkel)"
+  },
+  "cmd.networks.summary": {
+    "en": "Networks your organization was used from in the last 90 days",
+    "text": "Nettverk organisasjonen din er brukt fra de siste 90 dagene"
+  },
+  "cmd.sub-accounts.opt.limit": {
+    "en": "create, set: monthly spending limit in US dollars, or none",
+    "text": "create, set: månedlig forbruksgrense i amerikanske dollar, eller none"
+  },
+  "cmd.sub-accounts.opt.name": {
+    "en": "set: new name",
+    "text": "set: nytt navn"
+  },
+  "cmd.credit-transfers.opt.note": {
+    "en": "to, from: note on both statements (up to 200 characters)",
+    "text": "to, from: notat på begge kontoutskriftene (opptil 200 tegn)"
+  },
+  "cmd.sub-accounts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.credit-transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.credit-transfers.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Din egen Idempotency-Key (et nytt forsøk med den gjentas aldri)"
+  },
+  "cmd.webhooks.opt.format": {
+    "en": "json (signed envelope, default), slack, discord or teams (a short message posted to that app's incoming-webhook URL, no signature)",
+    "text": "json (signert konvolutt, standard), slack, discord eller teams (en kort melding til appens URL for innkommende webhook, uten signatur)"
+  },
+  "cmd.promo.summary": {
+    "en": "Redeem a promo code (promotional credit, never refundable)",
+    "text": "Løs inn en kampanjekode (kampanjekreditt, kan aldri refunderes)"
+  },
+  "cmd.run.summary": {
+    "en": "Run an open model by name: we pick the template, the GPU and the disk, show the price, then start it",
+    "text": "Kjør en åpen modell etter navn: vi velger mal, GPU og disk, viser prisen og starter den"
+  },
+  "cmd.run.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "Det meste å betale per kjørende time, USD, disk inkludert (for eksempel 0.50)"
+  },
+  "cmd.run.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Hvor lenge du trenger den: priset på forhånd og automatisk stopp (standard 2, 0.25 til 720)"
+  },
+  "cmd.run.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Ikke sett automatisk stopp (den kjører til du stopper den)"
+  },
+  "cmd.run.opt.label": {
+    "en": "Server label",
+    "text": "Serveretikett"
+  },
+  "cmd.run.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Ikke vent på at serveren kjører"
+  },
+  "cmd.run.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Sekunder å vente på serveren (standard 900)"
+  },
+  "cmd.run.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Ikke be om bekreftelse"
+  },
+  "cmd.endpoints.opt.session": {
+    "en": "invoke: sticky session; calls with the same ID reach the same worker (X-Session-Id)",
+    "text": "invoke: fast økt; kall med samme ID når samme worker (X-Session-Id)"
+  },
+  "cmd.deploy.opt.self-stop": {
+    "en": "Give the server a key (GPU_SERVER_KEY) that can only stop or destroy this server, so a script can end it when done",
+    "text": "Gi serveren en nøkkel (GPU_SERVER_KEY) som bare kan stoppe eller slette denne serveren, slik at et skript kan avslutte den når det er ferdig"
+  },
+  "cmd.endpoints.opt.keep-env": {
+    "en": "update: keep this stored variable as it is, repeatable (its value is never shown again); variables not kept and not in --env are removed",
+    "text": "update: behold denne lagrede variabelen som den er, kan gjentas (verdien vises aldri igjen); variabler som verken beholdes eller står i --env, fjernes"
+  },
+  "cmd.endpoints.opt.keep-other-env": {
+    "en": "update: keep every stored variable not named in --env/--env-file, so you change one value without sending the others",
+    "text": "update: behold alle lagrede variabler som ikke er nevnt i --env/--env-file, så du endrer én verdi uten å sende de andre"
+  },
+  "cmd.api-keys.opt.name": {
+    "en": "update: the new name",
+    "text": "update: det nye navnet"
+  },
+  "cmd.api-keys.opt.any-ip": {
+    "en": "update: remove the IP allowlist",
+    "text": "update: fjern listen over tillatte IP-adresser"
+  },
+  "cmd.api-keys.opt.grace": {
+    "en": "rotate: how long the old secret keeps working: 0 (default, revoked at once), 30m, 1h ... up to 24h",
+    "text": "rotate: hvor lenge den gamle hemmeligheten fortsatt virker: 0 (standard, tilbakekalt med en gang), 30m, 1h ... opptil 24h"
+  },
+  "cmd.api-keys.opt.monthly-limit": {
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
+    "text": "create, limit: månedlig kostnadsgrense i USD for servere og endepunkter startet med nøkkelen (none fjerner den). Ved grensen avvises nye starter med nøkkelen; servere som kjører, stoppes ikke"
+  },
+  "cmd.endpoints.opt.model": {
+    "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",
+    "text": "create: en modell-ID (Hub-ID, adresse eller slug for en modellside) i stedet for --plan/--template/--disk; serveren velger dem"
+  },
+  "cmd.endpoints.opt.hf-token-secret": {
+    "en": "create --model: name of a stored secret holding a Hub access token, for a gated model",
+    "text": "create --model: navnet på en lagret secret med et Hub-tilgangstoken, for en modell med begrenset tilgang"
+  },
+  "cmd.endpoints.opt.dry-run": {
+    "en": "create --model: show the GPU, disk and hourly price that would be chosen, without creating anything",
+    "text": "create --model: vis GPU, disk og timepris som ville blitt valgt, uten å opprette noe"
+  },
+  "cmd.schedule.summary": {
+    "en": "Schedule one action for a set time: start, stop or delete a server, or launch a saved request again",
+    "text": "Planlegg én handling til et bestemt tidspunkt: start, stopp eller slett en server, eller start en lagret forespørsel på nytt"
+  },
+  "cmd.scoped-secrets.summary": {
+    "en": "List, set or delete secrets that only one template or endpoint can use (values are write-only)",
+    "text": "List, angi eller slett hemmeligheter som bare én mal eller ett endepunkt kan bruke (verdier kan bare skrives)"
+  },
+  "cmd.schedule.opt.at": {
+    "en": "When: an ISO 8601 time with a zone, or +30m, +3h, +2d from now",
+    "text": "Når: et ISO 8601-tidspunkt med sone, eller +30m, +3h, +2d fra nå"
+  },
+  "cmd.schedule.opt.tz": {
+    "en": "Time zone the console shows the time in (default: this computer's)",
+    "text": "Tidssone konsollen viser tiden i (standard: denne datamaskinens)"
+  },
+  "cmd.schedule.opt.label": {
+    "en": "launch: name of the new server",
+    "text": "launch: navnet på den nye serveren"
+  },
+  "cmd.schedule.opt.server": {
+    "en": "ls: only this server",
+    "text": "ls: bare denne serveren"
+  },
+  "cmd.schedule.opt.status": {
+    "en": "ls: only this status",
+    "text": "ls: bare denne statusen"
+  },
+  "cmd.scoped-secrets.opt.template": {
+    "en": "Only launches of this template can use it",
+    "text": "Bare oppstarter av denne malen kan bruke den"
+  },
+  "cmd.scoped-secrets.opt.endpoint": {
+    "en": "Only workers of this endpoint can use it",
+    "text": "Bare workers på dette endepunktet kan bruke den"
+  },
+  "cmd.schedule.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.scoped-secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.schedule.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Din egen Idempotency-Key (et nytt forsøk med den gjentas aldri)"
+  },
+  "cmd.alerts.summary": {
+    "en": "Notify-only alerts: GPU idle, disk or GPU memory full, server stopped, spend today",
+    "text": "Varsler som bare gir beskjed: GPU i tomgang, full disk eller GPU-minne, stoppet server, forbruk i dag"
+  },
+  "cmd.alerts.opt.server": {
+    "en": "One server (default: every server of the organization)",
+    "text": "Én server (standard: alle organisasjonens servere)"
+  },
+  "cmd.alerts.opt.percent": {
+    "en": "gpu_idle: under this (1-50); disk_full, gpu_memory: at or above (50-99)",
+    "text": "gpu_idle: under denne verdien (1-50); disk_full, gpu_memory: på eller over (50-99)"
+  },
+  "cmd.alerts.opt.minutes": {
+    "en": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 or 1440",
+    "text": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 eller 1440"
+  },
+  "cmd.alerts.opt.amount": {
+    "en": "spend_today: US dollars",
+    "text": "spend_today: amerikanske dollar"
+  },
+  "cmd.alerts.opt.enabled": {
+    "en": "on or off",
+    "text": "on eller off"
+  },
+  "cmd.alerts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.plan.summary": {
+    "en": "Show what `apidly apply` would create, change or leave for an apidly.yaml file, and the price; changes nothing",
+    "text": "Vis hva `apidly apply` ville opprette, endre eller la være for en apidly.yaml-fil, og prisen; endrer ingenting"
+  },
+  "cmd.apply.summary": {
+    "en": "Create and change what an apidly.yaml file describes, after showing the plan and asking",
+    "text": "Opprett og endre det en apidly.yaml-fil beskriver, etter at planen er vist og du er spurt"
+  },
+  "cmd.plan.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "Filen (standard apidly.yaml i denne mappen; - for stdin)"
+  },
+  "cmd.apply.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "Filen (standard apidly.yaml i denne mappen; - for stdin)"
+  },
+  "cmd.plan.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Avvis når det som ville blitt opprettet koster mer enn så mange amerikanske dollar per time"
+  },
+  "cmd.apply.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Avvis når det som ville blitt opprettet koster mer enn så mange amerikanske dollar per time"
+  },
+  "cmd.plan.opt.prune": {
+    "en": "Show the servers of this stack that are no longer in the file as deleted",
+    "text": "Vis servere i denne stacken som ikke lenger står i filen, som slettet"
+  },
+  "cmd.plan.opt.detailed-exitcode": {
+    "en": "Exit with code 3 when apply would change something, 0 when it has nothing to do (1 is a failure, 2 a typing mistake)",
+    "text": "Avslutt med kode 3 når apply ville endret noe, og 0 når det ikke er noe å gjøre (1 er en feil, 2 en skrivefeil)"
+  },
+  "cmd.apply.opt.prune": {
+    "en": "Also destroy the servers that carry this stack's tag but are no longer in the file",
+    "text": "Ødelegg også servere som har taggen til denne stacken, men ikke lenger står i filen"
+  },
+  "cmd.apply.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.export.opt.stack": {
+    "en": "stack: the stack name to write (default main); servers of other stacks are left out",
+    "text": "stack: navnet på stacken som skrives (standard main); servere i andre stacker utelates"
+  },
+  "cmd.volumes.opt.url": {
+    "en": "import: a public https:// address to download",
+    "text": "import: en offentlig https://-adresse som skal lastes ned"
+  },
+  "cmd.volumes.opt.file-name": {
+    "en": "import --url: file name in the volume",
+    "text": "import --url: filnavn på volumet"
+  },
+  "cmd.volumes.opt.sha256": {
+    "en": "import --url: expected SHA-256 of the file",
+    "text": "import --url: forventet SHA-256 for filen"
+  },
+  "cmd.volumes.opt.hf": {
+    "en": "import: a Hugging Face repository id (owner/name)",
+    "text": "import: et Hugging Face-repository-id (eier/navn)"
+  },
+  "cmd.volumes.opt.dataset": {
+    "en": "import --hf: the repository is a dataset",
+    "text": "import --hf: repositoryet er et datasett"
+  },
+  "cmd.volumes.opt.revision": {
+    "en": "import --hf: branch, tag or commit (default main)",
+    "text": "import --hf: branch, tagg eller commit (standard main)"
+  },
+  "cmd.volumes.opt.bucket": {
+    "en": "import: id of the connection to your bucket",
+    "text": "import: id for tilkoblingen til bucketen din"
+  },
+  "cmd.volumes.opt.path": {
+    "en": "import --bucket: folder inside the bucket",
+    "text": "import --bucket: mappe i bucketen"
+  },
+  "cmd.volumes.opt.folder": {
+    "en": "import: folder inside the volume (default its root)",
+    "text": "import: mappe på volumet (standard: roten)"
+  },
+  "cmd.volumes.opt.expected-gb": {
+    "en": "import: expected size in GB, for the estimate",
+    "text": "import: forventet størrelse i GB, for anslaget"
+  },
+  "cmd.volumes.opt.max-minutes": {
+    "en": "import: the import machine is destroyed after this many minutes (10 to 360, default 60)",
+    "text": "import: importmaskinen slettes etter så mange minutter (10 til 360, standard 60)"
+  },
+  "cmd.volumes.opt.token-secret": {
+    "en": "import --hf: name of a secret holding an access token (gated or private repositories)",
+    "text": "import --hf: navnet på en hemmelighet med et tilgangstoken (beskyttede eller private repositoryer)"
+  },
+  "cmd.credit-transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Returnere høyst N elementer (standard 50)"
+  },
+  "cmd.credit-transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Fortsette fra en nextCursor"
+  },
+  "cmd.deploy.opt.dry-run": {
+    "en": "Check the request and show its price per hour (and anything that would refuse it, such as a low balance); creates nothing",
+    "text": "Sjekk forespørselen og vis prisen per time (og alt som ville avvist den, for eksempel lav saldo); oppretter ingenting"
+  },
+  "cmd.ssh-config.summary": {
+    "en": "Print SSH config entries for your running servers, or keep them in ~/.ssh/config (then `ssh ID` just works)",
+    "text": "Skriv ut SSH-konfigurasjonsoppføringer for serverne dine som kjører, eller hold dem i ~/.ssh/config (da virker `ssh ID` rett og slett)"
+  },
+  "cmd.ssh-config.opt.identity": {
+    "en": "Private key file to add as IdentityFile",
+    "text": "Privat nøkkelfil som legges til som IdentityFile"
+  },
+  "cmd.ssh-config.opt.write": {
+    "en": "Keep the entries in a marked block of the SSH config file; a later run replaces only that block",
+    "text": "Hold oppføringene i en merket blokk i SSH-konfigurasjonsfilen; en senere kjøring erstatter bare den blokken"
+  },
+  "cmd.ssh-config.opt.file": {
+    "en": "--write: config file to update (default ~/.ssh/config)",
+    "text": "--write: konfigurasjonsfil som skal oppdateres (standard ~/.ssh/config)"
+  },
+  "cmd.servers.opt.watch": {
+    "en": "List: redraw the list every 5 seconds until Ctrl-C",
+    "text": "Liste: tegn listen på nytt hvert 5. sekund til Ctrl-C"
+  },
+  "cmd.templates.opt.search": {
+    "en": "List: only templates whose name, slug, summary, image or category contains this text",
+    "text": "Liste: bare maler der navn, slug, sammendrag, image eller kategori inneholder denne teksten"
+  },
+  "cmd.templates.opt.category": {
+    "en": "List: only this category (base, llm, image, notebook, training or custom)",
+    "text": "Liste: bare denne kategorien (base, llm, image, notebook, training eller custom)"
+  },
+  "cmd.templates.opt.own": {
+    "en": "List: only your organization's own templates",
+    "text": "Liste: bare organisasjonens egne maler"
+  },
+  "cmd.templates.opt.builtin": {
+    "en": "List: only the public catalogue",
+    "text": "Liste: bare den offentlige katalogen"
+  },
+  "cmd.templates.opt.vram": {
+    "en": "List: only templates that run on a GPU with this much memory (GB)",
+    "text": "Liste: bare maler som kjører på en GPU med så mye minne (GB)"
+  },
+  "cmd.usage.opt.server": {
+    "en": "Only this server's compute and disk charges (with --by instance or day)",
+    "text": "Bare denne serverens beregnings- og diskkostnader (med --by instance eller day)"
+  },
+  "cmd.balance.opt.below": {
+    "en": "Exit with code 3 when the balance is below this many US dollars (scripts, cron); with --watch, stop at the first reading below it",
+    "text": "Avslutt med kode 3 når saldoen er under så mange amerikanske dollar (skript, cron); med --watch stopp ved første avlesning under"
+  },
+  "cmd.balance.opt.watch": {
+    "en": "Read the balance again every 60 seconds (or --interval) until Ctrl-C",
+    "text": "Les saldoen på nytt hvert 60. sekund (eller --interval) til Ctrl-C"
+  },
+  "cmd.balance.opt.interval": {
+    "en": "--watch: seconds between readings, 10 to 3600",
+    "text": "--watch: sekunder mellom avlesninger, 10 til 3600"
+  },
+  "cmd.billing.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.avoided-machines.summary": {
+    "en": "Never place your servers on a machine again: mark one by its server, list, remove",
+    "text": "Plasser aldri serverne dine på en maskin igjen: merk den via serveren, vis, fjern"
+  },
+  "cmd.avoided-machines.opt.reason": {
+    "en": "Why you avoid it, for your own list (up to 200 characters)",
+    "text": "Hvorfor du unngår den, for din egen liste (opptil 200 tegn)"
+  },
+  "cmd.ssh-keys.opt.site": {
+    "en": "Where `import` reads the public keys: github (default) or gitlab",
+    "text": "Hvor `import` leser de offentlige nøklene: github (standard) eller gitlab"
+  },
+  "cmd.avoided-machines.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.endpoints.opt.keep-request": {
+    "en": "submit: keep the request after the job ends, so retry-job can send it again",
+    "text": "submit: behold forespørselen etter at jobben er ferdig, slik at retry-job kan sende den på nytt"
+  },
+  "cmd.endpoints.opt.wait": {
+    "en": "job: wait until the job has ended (each call waits up to 60 seconds on the server)",
+    "text": "job: vent til jobben er ferdig (hvert kall venter opptil 60 sekunder på serveren)"
+  },
+  "cmd.endpoints.opt.wait-timeout": {
+    "en": "job --wait: give up after this many seconds, 1 to 86400 (default 600)",
+    "text": "job --wait: gi opp etter så mange sekunder, 1 til 86400 (standard 600)"
+  },
+  "cmd.endpoints.opt.older-than": {
+    "en": "purge: only jobs that have waited at least this many seconds, 0 to 3600",
+    "text": "purge: bare jobber som har ventet minst så mange sekunder, 0 til 3600"
+  },
+  "cmd.endpoints.opt.idempotency-key": {
+    "en": "retry-job: repeat with the same key to get the same new job instead of a second one",
+    "text": "retry-job: gjenta med samme nøkkel for å få den samme nye jobben i stedet for en til"
+  },
+  "cmd.servers.opt.file": {
+    "en": "export: write the launch file to FILE (default: print it; - also prints)",
+    "text": "export: skriv startfilen til FILE (standard: skriv den ut; - skriver også ut)"
+  },
+  "cmd.deploy.opt.file": {
+    "en": "Launch file (a `POST /servers` body, such as the one `apidly servers export ID` writes; - for stdin); options given as well win",
+    "text": "Startfil (en `POST /servers`-body, som den `apidly servers export ID` skriver; - for stdin); alternativer som også oppgis, vinner"
+  },
+  "cmd.gateway.opt.clear": {
+    "en": "With allow: remove the IP allowlist (anyone may reach the address again)",
+    "text": "Med allow: fjern listen over tillatte IP-er (alle kan nå adressen igjen)"
+  },
+  "cmd.team.opt.clear": {
+    "en": "limit: remove the member's spending limit",
+    "text": "limit: fjern medlemmets forbruksgrense"
+  },
+  "cmd.endpoints.opt.window": {
+    "en": "metrics: time window, 1h, 24h or 7d (default 24h; same as --range)",
+    "text": "metrics: tidsvindu, 1h, 24h eller 7d (standard 24h; det samme som --range)"
+  },
+  "cmd.endpoints.opt.worker": {
+    "en": "logs: only this worker (its server id)",
+    "text": "logs: bare denne workeren (server-ID-en)"
+  },
+  "cmd.endpoints.opt.monthly-cap": {
+    "en": "Hard monthly spending cap in USD (the endpoint pauses itself at it), or none",
+    "text": "Fast månedlig utgiftstak i USD (endepunktet setter seg selv på pause der), eller none"
+  },
+  "cmd.update.summary": {
+    "en": "Check for a newer CLI and install it (checksum verified)",
+    "text": "Se etter en nyere CLI og installere den (kontrollsum sjekket)"
+  },
+  "cmd.config.opt.yes": {
+    "en": "Do not ask before removing a profile",
+    "text": "Ikke spør før en profil fjernes"
+  },
+  "cmd.update.opt.check": {
+    "en": "Only say whether a newer version is out (exit 3 if so)",
+    "text": "Bare si om en nyere versjon er ute (avslutter med kode 3 i så fall)"
+  },
+  "cmd.update.opt.print": {
+    "en": "Print the download and install commands, run nothing",
+    "text": "Skrive ut nedlastings- og installasjonskommandoene uten å kjøre noe"
+  },
+  "cmd.update.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.servers.opt.for": {
+    "en": "wait: the state to wait for, running (default), stopped or destroyed",
+    "text": "wait: tilstanden det ventes på: running (standard), stopped eller destroyed"
+  },
+  "cmd.servers.opt.timeout": {
+    "en": "wait: give up after this many seconds (default 600)",
+    "text": "wait: gi opp etter så mange sekunder (standard 600)"
+  },
+  "cmd.plans.opt.query": {
+    "en": "All filters as one line, for example 'vram>=24 gpus>=2 price<1.5' (keys: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)",
+    "text": "Alle filtre på én linje, for eksempel 'vram>=24 gpus>=2 price<1.5' (nøkler: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)"
+  },
+  "cmd.endpoints.opt.resume-at-new-month": {
+    "en": "on: an endpoint paused by its monthly cap resumes by itself when a new month starts below the cap; off (default): it stays paused",
+    "text": "on: et endepunkt som månedstaket har satt på pause, gjenopptas av seg selv når en ny måned starter under taket; off (standard): det blir på pause"
+  },
+  "cmd.endpoints.opt.release-stopped-at-cap": {
+    "en": "on: a stopped endpoint releases its stopped workers at the monthly cap, so their disks stop billing; off (default): they are kept",
+    "text": "on: et stoppet endepunkt frigir de stoppede workerne ved månedstaket, så diskene deres ikke koster mer; off (standard): de beholdes"
+  },
+  "cmd.variable-sets.summary": {
+    "en": "Save named sets of environment variables (secret values included) and attach them to a launch (values are write-only)",
+    "text": "Lagre navngitte sett med miljøvariabler (hemmelige verdier inkludert) og knytt dem til en oppstart (verdiene kan bare skrives)"
+  },
+  "cmd.__complete.summary": {
+    "en": "Words for shell completion (used by the completion scripts)",
+    "text": "Ord for skallfullføring (brukes av fullføringsskriptene)"
+  },
+  "cmd.deploy.opt.var-set": {
+    "en": "Attach a saved variable set (id or name, `apidly variable-sets`), repeatable up to 5; a later one wins, --env wins over all",
+    "text": "Knytt til et lagret variabelsett (id eller navn, `apidly variable-sets`), kan gjentas opptil 5; et senere vinner, --env vinner over alle"
+  },
+  "cmd.logs.opt.since": {
+    "en": "Only lines timed at or after TIME: 2026-11-24T10:00:00Z or 15m, 2h, 1d back (applies to lines that start with a date-time and its zone)",
+    "text": "Bare linjer med tid fra TIME: 2026-11-24T10:00:00Z eller 15m, 2h, 1d tilbake (gjelder linjer som starter med dato, klokkeslett og tidssone)"
+  },
+  "cmd.logs.opt.until": {
+    "en": "Only lines timed before TIME (same forms as --since)",
+    "text": "Bare linjer med tid før TIME (samme former som --since)"
+  },
+  "cmd.volumes.opt.dest": {
+    "en": "upload: folder inside the volume (default its root)",
+    "text": "upload: mappe i volumet (standard er roten)"
+  },
+  "cmd.volumes.opt.template": {
+    "en": "upload: template of the short-lived server (default ubuntu-cuda)",
+    "text": "upload: mal for den kortlivede serveren (standard ubuntu-cuda)"
+  },
+  "cmd.volumes.opt.ssh-key": {
+    "en": "upload: SSH key id for the short-lived server (default: the organization's default keys, or your only key)",
+    "text": "upload: SSH-nøkkel-id for den kortlivede serveren (standard er organisasjonens standardnøkler eller den eneste nøkkelen din)"
+  },
+  "cmd.volumes.opt.identity": {
+    "en": "upload: private key file passed to scp -i",
+    "text": "upload: privatnøkkelfil som sendes til scp -i"
+  },
+  "cmd.volumes.opt.recursive": {
+    "en": "upload: copy a directory",
+    "text": "upload: kopier en mappe"
+  },
+  "cmd.volumes.opt.timeout": {
+    "en": "upload: seconds to wait for the short-lived server to start (default 600)",
+    "text": "upload: sekunder å vente på at den kortlivede serveren starter (standard 600)"
+  },
+  "cmd.variable-sets.opt.env-file": {
+    "en": "create, update: file of KEY=VALUE lines (- reads stdin); values are never taken from arguments",
+    "text": "create, update: fil med KEY=VALUE-linjer (- leser stdin); verdier hentes aldri fra argumenter"
+  },
+  "cmd.variable-sets.opt.unset": {
+    "en": "update: remove this variable from the set",
+    "text": "update: fjern denne variabelen fra settet"
+  },
+  "cmd.variable-sets.opt.name": {
+    "en": "update: rename the set",
+    "text": "update: gi settet nytt navn"
+  },
+  "cmd.variable-sets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ikke spør"
+  },
+  "cmd.plans.opt.max-vram": {
+    "en": "Maximum VRAM of each GPU in GB (filtered by the API)",
+    "text": "Høyeste VRAM per GPU i GB (filtrert av API-et)"
+  },
+  "cmd.plans.opt.min-gpus": {
+    "en": "At least N GPUs per server (filtered by the API)",
+    "text": "Minst N GPU-er per server (filtrert av API-et)"
+  },
+  "cmd.plans.opt.max-gpus": {
+    "en": "At most N GPUs per server (filtered by the API)",
+    "text": "Høyst N GPU-er per server (filtrert av API-et)"
+  },
+  "cmd.servers.opt.budget": {
+    "en": "benchmark: seconds the tests may take, 60 to 900 (default 240)",
+    "text": "benchmark: sekunder testene kan ta, 60 til 900 (standard 240)"
+  },
+  "cmd.servers.opt.identity": {
+    "en": "benchmark: private key file passed to ssh -i",
+    "text": "benchmark: privat nøkkelfil som sendes til ssh -i"
+  },
+  "cmd.servers.opt.no-save": {
+    "en": "benchmark: print the result without recording it",
+    "text": "benchmark: skriv ut resultatet uten å lagre det"
+  },
+  "cmd.servers.opt.print": {
+    "en": "benchmark: print the ssh command instead of running it",
+    "text": "benchmark: skriv ut ssh-kommandoen i stedet for å kjøre den"
+  },
+  "cmd.servers.opt.preview": {
+    "en": "bulk --tag: list the servers the tags select and change nothing",
+    "text": "bulk --tag: vis serverne taggene velger, og endre ingenting"
+  },
+  "cmd.deployments.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Verdi som oppgis på nytt, for en variabel der den lagrede verdien er slettet (secret_values_cleared), KEY=VALUE, kan gjentas"
+  },
+  "cmd.deployments.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Les disse KEY=VALUE-linjene fra FILE (- for stdin); --env vinner"
+  },
+  "cmd.clone.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Verdi som oppgis på nytt, for en variabel der den lagrede verdien er slettet (secret_values_cleared), KEY=VALUE, kan gjentas"
+  },
+  "cmd.clone.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Les disse KEY=VALUE-linjene fra FILE (- for stdin); --env vinner"
+  }
+}

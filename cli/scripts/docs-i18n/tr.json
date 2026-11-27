@@ -1,0 +1,2622 @@
+{
+  "page.title": {
+    "en": "Command-line tool",
+    "text": "Komut satırı aracı"
+  },
+  "page.description": {
+    "en": "Install the apidly command, sign in with an API key and manage servers, endpoints, storage, keys, billing and teams from your terminal or scripts.",
+    "text": "apidly komutunu kurun, API anahtarıyla giriş yapın ve sunucuları, uç noktaları, depolamayı, anahtarları, faturalamayı ve ekipleri terminalden veya betiklerden yönetin."
+  },
+  "p.intro": {
+    "en": "The `apidly` command does from a terminal what the console does: list prices, deploy servers, open SSH sessions, read logs, run serverless endpoints, manage storage, keys, budget and billing. It uses the [public API](/docs/api-reference) and an [API key](/docs/api-keys), and covers every operation in the API. It needs Node 18 or newer and has no other dependencies.",
+    "text": "`apidly` komutu, konsolun yaptığını terminalde yapar: fiyatları listeler, sunucu dağıtır, SSH oturumları açar, günlükleri okur, serverless uç noktaları çalıştırır, depolamayı, anahtarları, bütçeyi ve faturalamayı yönetir. [Genel API](/docs/api-reference) ve bir [API anahtarı](/docs/api-keys) kullanır ve API'nin her işlemini kapsar. Node 18 veya daha yenisini gerektirir, başka bağımlılığı yoktur."
+  },
+  "h.install": {
+    "en": "Install and sign in",
+    "text": "Kurulum ve giriş"
+  },
+  "p.install.download": {
+    "en": "The CLI is not on the npm registry yet. Download it from this site, check it against the checksum list and install the file. You need Node 18 or newer.",
+    "text": "CLI henüz npm kayıt defterinde değil. Bu siteden indirin, sağlama toplamı listesiyle doğrulayın ve dosyayı kurun. Node 18 veya daha yenisi gerekir."
+  },
+  "p.install.checksum": {
+    "en": "The checksum catches a damaged or truncated download. The file and the list come from the same site, so it is not a defence against that site itself being compromised. `https://apidly.com/downloads/latest.json` lists the current version and the hash of every file; to update, repeat the commands with the new file name.",
+    "text": "Sağlama toplamı bozuk veya yarım kalmış bir indirmeyi yakalar. Dosya ve liste aynı siteden geldiği için sitenin kendisinin ele geçirilmesine karşı koruma sağlamaz. `https://apidly.com/downloads/latest.json` güncel sürümü ve her dosyanın özetini listeler; güncellemek için komutları yeni dosya adıyla tekrarlayın."
+  },
+  "p.install.npm": {
+    "en": "npm 11 and older can also install straight from the address that always points at the newest release; npm 12 refuses remote addresses unless you add `--allow-remote=root`:",
+    "text": "npm 11 ve eski sürümler, her zaman en son sürümü gösteren bir adresten doğrudan da kurabilir; npm 12, `--allow-remote=root` eklemediğiniz sürece uzak adresleri reddeder:"
+  },
+  "p.install.planned": {
+    "en": "Packages on the npm registry (`@apidly/cli`) and on PyPI are planned; this page will change when they exist.",
+    "text": "npm kayıt defterinde (`@apidly/cli`) ve PyPI'de paketler planlanıyor; bunlar çıktığında bu sayfa değişecek."
+  },
+  "p.install.init": {
+    "en": "`apidly init` is the guided first run. It says where to create a key in the console (API keys), asks for it (the text is hidden), checks it, and saves it in `~/.config/apidly/config.json`, readable only by you. If you have no SSH key registered yet it offers to upload `~/.ssh/id_ed25519.pub` (or the file you name with `--ssh-key-file`), then shows your balance and the cheapest server in stock. When stdin is not a terminal it asks nothing: pass `--key KEY` (or set `APIDLY_API_KEY`) and `--upload-ssh-key` if you want the key uploaded; without a key it stops with exit code 1. `apidly login` only saves a key. For CI, set the `APIDLY_API_KEY` environment variable instead. `apidly logout` removes the saved key.",
+    "text": "`apidly init` rehberli ilk çalıştırmadır. Konsolda anahtarın nerede oluşturulacağını söyler (API anahtarları), anahtarı ister (metin gizlenir), doğrular ve yalnızca sizin okuyabildiğiniz `~/.config/apidly/config.json` dosyasına kaydeder. Henüz kayıtlı bir SSH anahtarınız yoksa `~/.ssh/id_ed25519.pub` dosyasını (ya da `--ssh-key-file` ile verdiğiniz dosyayı) yüklemeyi önerir, ardından bakiyenizi ve stoktaki en ucuz sunucuyu gösterir. stdin bir terminal değilse hiçbir şey sormaz: anahtarın yüklenmesini istiyorsanız `--key KEY` (ya da `APIDLY_API_KEY`) ve `--upload-ssh-key` verin; anahtar olmadan çıkış kodu 1 ile durur. `apidly login` yalnızca bir anahtarı kaydeder. CI için bunun yerine `APIDLY_API_KEY` ortam değişkenini ayarlayın. `apidly logout` kayıtlı anahtarı siler."
+  },
+  "p.install.scopes": {
+    "en": "What a command may do depends on the scope of the key: `read` lists and shows, `servers` also starts, stops and deploys, `full` does everything its creator may do. See [API keys](/docs/api-keys).",
+    "text": "Bir komutun neler yapabileceği anahtarın kapsamına bağlıdır: `read` listeler ve gösterir, `servers` ayrıca başlatır, durdurur ve dağıtır, `full` oluşturanın yapabildiği her şeyi yapar. Bkz. [API anahtarları](/docs/api-keys)."
+  },
+  "p.install.doctor": {
+    "en": "Something not working? Run `apidly doctor`. It checks the version, your saved key, the connection to the API, your balance and your SSH keys, and says how to fix what is wrong. `apidly doctor --offline` skips the checks that need the network.",
+    "text": "Bir şey çalışmıyor mu? `apidly doctor` çalıştırın. Sürümü, kayıtlı anahtarınızı, API bağlantısını, bakiyenizi ve SSH anahtarlarınızı denetler ve sorunu nasıl düzelteceğinizi söyler. `apidly doctor --offline` ağ gerektiren denetimleri atlar."
+  },
+  "h.up": {
+    "en": "From a goal to a running server",
+    "text": "Bir hedeften çalışan bir sunucuya"
+  },
+  "p.up.goal": {
+    "en": "`apidly up GOAL` chooses the app and the server the same way Quick start in the console does: the goals are `chat`, `images`, `notebook`, `train` and `api` (also `transcribe` and `server`). It prints the server, the price per hour while it runs, the cost for the hours you asked for (`--hours`, default 2) and what the disk costs while the server is stopped, and asks before it starts anything (`--yes` skips the question). `--budget` is the most you want to pay per running hour, disk included; when nothing fits within it, the cheapest server that fits is shown and marked as over the budget.",
+    "text": "`apidly up GOAL`, uygulamayı ve sunucuyu konsoldaki Hızlı başlangıç gibi seçer: hedefler `chat`, `images`, `notebook`, `train` ve `api`'dir (ayrıca `transcribe` ve `server`). Sunucuyu, çalışırken saatlik fiyatı, istediğiniz saatlerin maliyetini (`--hours`, varsayılan 2) ve sunucu dururken diskin maliyetini gösterir, bir şey başlatmadan önce sorar (`--yes` soruyu atlar). `--budget`, disk dahil çalışılan saat başına ödemek istediğiniz en yüksek tutardır; hiçbir şey sığmazsa uyan en ucuz sunucu bütçe üstü olarak işaretlenip gösterilir."
+  },
+  "p.up.autostop": {
+    "en": "The server gets an automatic stop after `--hours` of running (`--no-auto-stop` leaves it off; the disk is kept when it stops). The command then waits with one progress line and prints the address to open and the sign-in. Ctrl-C ends the waiting only: the server keeps starting, and the command prints how to stop it. `--detach` does not wait at all.",
+    "text": "Sunucuya `--hours` çalıştıktan sonra otomatik durdurma eklenir (`--no-auto-stop` bunu kapatır; durduğunda disk korunur). Komut ardından tek bir ilerleme satırıyla bekler ve açılacak adresi ve giriş bilgilerini yazdırır. Ctrl-C yalnızca beklemeyi bitirir: sunucu başlamaya devam eder ve komut onu nasıl durduracağınızı söyler. `--detach` hiç beklemez."
+  },
+  "p.up.status": {
+    "en": "`apidly status` is one screen: balance and how long it lasts, every server with its cost so far and when it stops by itself, and what needs you: a low balance, a running server without an automatic stop, a launch that failed with \"Try instead\" commands for servers that are in stock.",
+    "text": "`apidly status` tek bir ekrandır: bakiye ve ne kadar yeteceği, her sunucu şimdiye kadarki maliyeti ve kendiliğinden ne zaman duracağıyla, ve ilgilenmeniz gerekenler: düşük bakiye, otomatik durdurması olmayan çalışan bir sunucu, stoktaki sunucular için \"Try instead\" komutlarıyla başarısız bir başlatma."
+  },
+  "p.up.all": {
+    "en": "`apidly stop --all` and `apidly destroy --all` list the servers they would touch and what keeps costing money (a stopped server still pays for its disk) before they ask. `--older-than 2h` keeps only servers created at least that long ago.",
+    "text": "`apidly stop --all` ve `apidly destroy --all`, sormadan önce etkileyecekleri sunucuları ve para tutmaya devam eden şeyleri listeler (durdurulmuş bir sunucu diskinin parasını öder). `--older-than 2h` yalnızca en az o kadar önce oluşturulmuş sunucuları tutar."
+  },
+  "h.deploy": {
+    "en": "Deploy a server",
+    "text": "Sunucu dağıtma"
+  },
+  "p.deploy.confirm": {
+    "en": "Before it sends anything, `deploy` shows the hourly price and the storage price and asks you to confirm. Add `--yes` to skip the question in scripts. If your organization [requires approval](/docs/why-was-my-request-reviewed) for new servers, the command says the request is waiting; nothing is charged until an owner or admin approves it.",
+    "text": "Herhangi bir şey gönderilmeden önce `deploy` saatlik fiyatı ve depolama fiyatını gösterir ve onay ister. Betiklerde soruyu atlamak için `--yes` ekleyin. Kuruluşunuz yeni sunucular için [onay gerektiriyorsa](/docs/why-was-my-request-reviewed), komut isteğin beklediğini söyler; bir sahip veya yönetici onaylayana kadar hiçbir şey ücretlendirilmez."
+  },
+  "p.deploy.env": {
+    "en": "`--env-file FILE` reads `KEY=VALUE` lines (comments, `export` and quotes are understood); `--env K=V` overrides single values. Placement flags (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) narrow which machines may be used. `--wait` (also on `start` and `stop`) polls until the server is `running` or `stopped`; it stops with an error if the server fails or if `--timeout` seconds (default 600) pass. Progress goes to stderr, so a script can still read stdout.",
+    "text": "`--env-file FILE` `KEY=VALUE` satırlarını okur (yorumlar, `export` ve tırnaklar anlaşılır); `--env K=V` tek tek değerleri geçersiz kılar. Yerleştirme bayrakları (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) hangi makinelerin kullanılabileceğini daraltır. `--wait` (`start` ve `stop` ile de) sunucu `running` veya `stopped` olana kadar sorgular; sunucu başarısız olursa ya da `--timeout` saniye (varsayılan 600) dolarsa hatayla durur. İlerleme stderr'e gider, böylece bir betik stdout'u okumaya devam edebilir."
+  },
+  "p.deploy.idempotency": {
+    "en": "`deploy` and `topup` send an `Idempotency-Key` so a retry cannot create a second server or checkout. The command makes one up; pass `--idempotency-key KEY` to reuse your own.",
+    "text": "`deploy` ve `topup`, yeniden denemenin ikinci bir sunucu veya ödeme oluşturamaması için bir `Idempotency-Key` gönderir. Komut bir tane üretir; kendinizinkini yeniden kullanmak için `--idempotency-key KEY` verin."
+  },
+  "p.deploy.filters": {
+    "en": "The plan catalogue is filtered in two places. The API applies `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` and `--availability`, and orders by `recommended`, `price`, `perf`, `perf-per-dollar` or `vram`. `plans` applies `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` and the remaining sort keys (`price-desc`, `ram`, `cpu`, `gpus`, `name`) itself on what comes back.",
+    "text": "Plan kataloğu iki yerde filtrelenir. API `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` ve `--availability` bayraklarını uygular ve `recommended`, `price`, `perf`, `perf-per-dollar` veya `vram` ile sıralar. `plans` ise `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` bayraklarını ve diğer sıralama anahtarlarını (`price-desc`, `ram`, `cpu`, `gpus`, `name`) geri aldığı sonuca kendisi uygular."
+  },
+  "h.bulk": {
+    "en": "Several servers at once",
+    "text": "Aynı anda birden çok sunucu"
+  },
+  "p.bulk.ids": {
+    "en": "`start`, `stop`, `restart`, `reboot`, `recreate` and `destroy` take any number of ids. They run in order, a failure does not stop the rest, and the exit code is `1` if any id failed. `apidly servers start|stop|...` is the same command; `servers` also routes `create`, `logs`, `exec`, `ssh`, `scp` and `automation`.",
+    "text": "`start`, `stop`, `restart`, `reboot`, `recreate` ve `destroy` istenen sayıda kimlik alır. Sırayla çalışırlar, bir başarısızlık diğerlerini durdurmaz ve herhangi bir kimlik başarısız olduysa çıkış kodu `1` olur. `apidly servers start|stop|...` aynı komuttur; `servers` ayrıca `create`, `logs`, `exec`, `ssh`, `scp` ve `automation` komutlarını da yönlendirir."
+  },
+  "p.bulk.reboot": {
+    "en": "`reboot` is `restart`: the API has one restart action.",
+    "text": "`reboot` aslında `restart`'tır: API'de tek bir yeniden başlatma eylemi vardır."
+  },
+  "h.secrets": {
+    "en": "Secrets are never arguments",
+    "text": "Gizli değerler asla argüman değildir"
+  },
+  "p.secrets.intro": {
+    "en": "Values for secrets and registry tokens are read from a hidden prompt or from stdin, never from an argument, because arguments end up in shell history and the process list:",
+    "text": "Gizli değerlerin ve kayıt defteri belirteçlerinin değerleri gizli bir istemden veya stdin'den okunur, asla bir argümandan değil; çünkü argümanlar kabuk geçmişine ve işlem listesine düşer:"
+  },
+  "p.secrets.printed": {
+    "en": "The only secrets the CLI ever prints are the ones the API returns once, when you create them: a new API key (`api-keys create`) and a webhook signing secret (`webhooks add`). Store them then.",
+    "text": "CLI'nin yazdırdığı tek gizli değerler, API'nin oluşturma sırasında bir kez döndürdükleridir: yeni bir API anahtarı (`api-keys create`) ve bir webhook imza gizli anahtarı (`webhooks add`). Onları o zaman kaydedin."
+  },
+  "h.reference": {
+    "en": "Command reference",
+    "text": "Komut başvurusu"
+  },
+  "label.command": {
+    "en": "Command",
+    "text": "Komut"
+  },
+  "label.commandDoes": {
+    "en": "What it does",
+    "text": "Ne yapar"
+  },
+  "cmd.login.summary": {
+    "en": "Save your API key",
+    "text": "API anahtarınızı kaydeder"
+  },
+  "cmd.logout.summary": {
+    "en": "Remove the saved API key",
+    "text": "Kayıtlı API anahtarını kaldırır"
+  },
+  "cmd.whoami.summary": {
+    "en": "Show the organization, balance and runway",
+    "text": "Kuruluşu, bakiyeyi ve kalan çalışma süresini gösterir"
+  },
+  "cmd.plans.summary": {
+    "en": "List GPU plans with price and availability, or one plan's price history",
+    "text": "GPU planlarını fiyat ve kullanılabilirlikle listeler veya bir planın fiyat geçmişini gösterir"
+  },
+  "cmd.templates.summary": {
+    "en": "List, show, create, update or delete templates",
+    "text": "Şablonları listeler, gösterir, oluşturur, günceller veya siler"
+  },
+  "cmd.ssh-keys.summary": {
+    "en": "List, add, rename or remove SSH keys",
+    "text": "SSH anahtarlarını listeler, ekler, yeniden adlandırır veya kaldırır"
+  },
+  "cmd.servers.summary": {
+    "en": "List servers, show one, rename it or read its events",
+    "text": "Sunucuları listeler, birini gösterir, yeniden adlandırır veya olaylarını okur"
+  },
+  "cmd.deploy.summary": {
+    "en": "Request a new server",
+    "text": "Yeni bir sunucu ister"
+  },
+  "cmd.start.summary": {
+    "en": "Start stopped servers",
+    "text": "Durdurulmuş sunucuları başlatır"
+  },
+  "cmd.stop.summary": {
+    "en": "Stop running servers (the disk is kept and still billed)",
+    "text": "Çalışan sunucuları durdurur (disk korunur ve ücretlendirilmeye devam eder)"
+  },
+  "cmd.restart.summary": {
+    "en": "Restart servers",
+    "text": "Sunucuları yeniden başlatır"
+  },
+  "cmd.reboot.summary": {
+    "en": "Reboot servers (same as restart; --hard stops them first and starts them again)",
+    "text": "Sunucuları yeniden başlatır (restart gibi; --hard önce durdurur, sonra tekrar başlatır)"
+  },
+  "cmd.recreate.summary": {
+    "en": "Erase every file on servers, /workspace included, and recreate them from a freshly pulled image (asks first)",
+    "text": "Sunuculardaki tüm dosyaları, /workspace dahil, siler ve yeni çekilmiş bir imajdan yeniden oluşturur (önce sorar)"
+  },
+  "cmd.recycle.summary": {
+    "en": "Deprecated name of `apidly recreate`: erase every file on servers and recreate them (asks first)",
+    "text": "`apidly recreate` komutunun kullanımdan kalkmış eski adı: sunuculardaki tüm dosyaları siler ve sunucuları yeniden oluşturur (önce sorar)"
+  },
+  "cmd.destroy.summary": {
+    "en": "Delete servers and their disks (cannot be undone)",
+    "text": "Sunucuları ve disklerini siler (geri alınamaz)"
+  },
+  "cmd.logs.summary": {
+    "en": "Show server logs",
+    "text": "Bir sunucunun günlüklerini gösterir"
+  },
+  "cmd.ssh.summary": {
+    "en": "Open an SSH session to a running server",
+    "text": "Çalışan bir sunucuya SSH oturumu açar"
+  },
+  "cmd.usage.summary": {
+    "en": "What you were charged",
+    "text": "Size ne ücretlendirildi"
+  },
+  "cmd.init.summary": {
+    "en": "First run: save an API key, add your SSH key, see balance and prices",
+    "text": "İlk çalıştırma: bir API anahtarı kaydedin, SSH anahtarınızı ekleyin, bakiyeyi ve fiyatları görün"
+  },
+  "cmd.up.summary": {
+    "en": "One command from a goal to a running server (chat, images, notebook, train, api)",
+    "text": "Bir hedeften çalışan bir sunucuya tek komut (chat, images, notebook, train, api)"
+  },
+  "cmd.status.summary": {
+    "en": "One screen: balance and runway, running servers and their cost, anything that needs you",
+    "text": "Tek ekran: bakiye ve yeteceği süre, çalışan sunucular ve maliyetleri, ilgilenmeniz gereken her şey"
+  },
+  "cmd.deployments.summary": {
+    "en": "List server requests, show one, cancel one, or launch one again",
+    "text": "Sunucu isteklerini listeler, birini gösterir, birini iptal eder veya yeniden başlatır"
+  },
+  "cmd.balance.summary": {
+    "en": "Show the prepaid balance, burn rate and runway",
+    "text": "Ön ödemeli bakiyeyi, harcama hızını ve kalan çalışma süresini gösterir"
+  },
+  "cmd.ledger.summary": {
+    "en": "List credits and charges, newest first",
+    "text": "Kredileri ve ücretleri en yeniler önce listeler"
+  },
+  "cmd.invoices.summary": {
+    "en": "List invoices, receipts and statements",
+    "text": "Faturaları, makbuzları ve ekstreleri listeler"
+  },
+  "cmd.statements.summary": {
+    "en": "List monthly statements, or show one month (totals, servers, volumes)",
+    "text": "Aylık ekstreleri listeler veya bir ayı gösterir (toplamlar, sunucular, birimler)"
+  },
+  "cmd.topup.summary": {
+    "en": "Start a checkout to add credit (prints the payment link)",
+    "text": "Kredi eklemek için bir ödeme başlatır (ödeme bağlantısını yazdırır)"
+  },
+  "cmd.team.summary": {
+    "en": "List the members and roles of your organization",
+    "text": "Kuruluşunuzun üyelerini ve rollerini listeler"
+  },
+  "cmd.benchmarks.summary": {
+    "en": "Measured performance per GPU class (our own benchmark runs)",
+    "text": "GPU sınıfına göre ölçülen performans (kendi testlerimiz)"
+  },
+  "cmd.gpus.summary": {
+    "en": "List GPU models with the lowest price and availability",
+    "text": "GPU modellerini en düşük fiyat ve kullanılabilirlikle listeler"
+  },
+  "cmd.regions.summary": {
+    "en": "List the regions your servers run in",
+    "text": "Sunucularınızın çalıştığı bölgeleri listeler"
+  },
+  "cmd.webhooks.summary": {
+    "en": "List, add or remove webhook endpoints and read their deliveries",
+    "text": "Webhook uç noktalarını listeler, ekler veya kaldırır ve teslimatlarını okur"
+  },
+  "cmd.support.summary": {
+    "en": "Open, read, reply to and close support tickets",
+    "text": "Destek taleplerini açar, okur, yanıtlar ve kapatır"
+  },
+  "cmd.groups.summary": {
+    "en": "Manage server groups (a desired number of identical servers)",
+    "text": "Sunucu gruplarını yönetir (istenen sayıda özdeş sunucu)"
+  },
+  "cmd.exec.summary": {
+    "en": "Run a command on a server: over your own ssh when it runs, ls/du/rm through the API when it is stopped",
+    "text": "Bir sunucuda komut çalıştırır: çalışırken kendi ssh'nizle, durdurulmuşken API üzerinden ls/du/rm"
+  },
+  "cmd.terminal.summary": {
+    "en": "Address and password of a running server's browser terminal (deploy with --web-terminal)",
+    "text": "Çalışan bir sunucunun tarayıcı terminalinin adresi ve parolası (--web-terminal ile dağıtın)"
+  },
+  "cmd.save-image.summary": {
+    "en": "Script that saves a running server as an image in your own registry (you run it on the server)",
+    "text": "Çalışan bir sunucuyu kendi kayıt defterinizde bir imaj olarak kaydeden betik (sunucuda siz çalıştırırsınız)"
+  },
+  "cmd.secrets.summary": {
+    "en": "List, set or delete organization secrets (values are write-only)",
+    "text": "Kuruluş gizli değerlerini listeler, ayarlar veya siler (değerler yalnızca yazılabilir)"
+  },
+  "cmd.scp.summary": {
+    "en": "Copy files to or from a running server with scp",
+    "text": "scp ile çalışan bir sunucuya veya sunucudan dosya kopyalar"
+  },
+  "cmd.openapi.summary": {
+    "en": "Print the address of the OpenAPI document, or download it",
+    "text": "OpenAPI belgesinin adresini yazdırır veya indirir"
+  },
+  "cmd.config.summary": {
+    "en": "Read or change saved settings (api-url) and switch between saved profiles",
+    "text": "Kayıtlı ayarları okur veya değiştirir (api-url) ve kayıtlı profiller arasında geçiş yapar"
+  },
+  "cmd.automation.summary": {
+    "en": "Read, set or clear a server's automation rules",
+    "text": "Bir sunucunun otomasyon kurallarını okur, ayarlar veya temizler"
+  },
+  "cmd.volumes.summary": {
+    "en": "List, show, create, price, rename or delete persistent volumes",
+    "text": "Kalıcı birimleri listele, göster, oluştur, fiyatlandır, yeniden adlandır veya sil"
+  },
+  "cmd.transfers.summary": {
+    "en": "Copy data between servers",
+    "text": "Sunucular arasında veri kopyalar veya bulut depolamaya yedekler ve oradan geri yükler"
+  },
+  "cmd.registries.summary": {
+    "en": "List, add or remove private image registry logins",
+    "text": "Özel imaj kayıt defteri girişlerini listeler, ekler veya kaldırır"
+  },
+  "cmd.api-keys.summary": {
+    "en": "List, create, edit, rotate or revoke API keys",
+    "text": "API anahtarlarını listele, oluştur, düzenle, yenile veya iptal et"
+  },
+  "cmd.endpoints.summary": {
+    "en": "Serverless endpoints: create, scale, pause, read metrics and call them",
+    "text": "Serverless uç noktalar: oluşturma, ölçekleme, duraklatma, metrikleri okuma ve çağırma"
+  },
+  "cmd.budget.summary": {
+    "en": "Show or change the monthly budget and alert levels",
+    "text": "Aylık bütçeyi ve uyarı eşiklerini gösterir veya değiştirir"
+  },
+  "cmd.billing.summary": {
+    "en": "Balance, ledger, invoices, usage, top-up and billing details",
+    "text": "Bakiye, defter, faturalar, kullanım, yükleme ve faturalama bilgileri"
+  },
+  "cmd.activity.summary": {
+    "en": "Read the organization's activity trail",
+    "text": "Kuruluşun etkinlik günlüğünü okur"
+  },
+  "cmd.notifications.summary": {
+    "en": "Show or change notification switches",
+    "text": "Bildirim anahtarlarını gösterir veya değiştirir"
+  },
+  "cmd.filters.summary": {
+    "en": "List, save or delete saved plan filters (the deploy wizard's saved searches)",
+    "text": "Kayıtlı plan filtrelerini listeleyin, kaydedin veya silin (dağıtım sihirbazının kayıtlı aramaları)"
+  },
+  "cmd.watch.summary": {
+    "en": "Get one email when an unavailable plan is back (14-day watch)",
+    "text": "Stokta olmayan bir plan geri geldiğinde tek bir e-posta alın (14 günlük izleme)"
+  },
+  "cmd.cost.summary": {
+    "en": "What one server has cost, since creation and this month",
+    "text": "Bir sunucunun oluşturulduğundan beri ve bu ay ne kadar tuttuğu"
+  },
+  "cmd.ports.summary": {
+    "en": "Check whether each port of a running server answers",
+    "text": "Çalışan bir sunucunun her portunun yanıt verip vermediğini kontrol edin"
+  },
+  "cmd.invoice.summary": {
+    "en": "Save one invoice as its printable HTML page",
+    "text": "Bir faturayı yazdırılabilir HTML sayfası olarak kaydedin"
+  },
+  "cmd.export.summary": {
+    "en": "Write your servers, volumes and SSH keys as an apidly.yaml file, or download usage, ledger or activity as a CSV file",
+    "text": "Sunucularınızı, birimlerinizi ve SSH anahtarlarınızı bir apidly.yaml dosyası olarak yazar ya da kullanımı, defteri veya etkinliği CSV dosyası olarak indirir"
+  },
+  "cmd.refund.summary": {
+    "en": "Ask for a refund (opens a billing ticket; no money moves until a person decides)",
+    "text": "İade isteyin (bir fatura talebi açar; bir kişi karar verene kadar para hareket etmez)"
+  },
+  "cmd.org.summary": {
+    "en": "Rename the organization, change its billing email or country, or its launch defaults",
+    "text": "Kuruluşu yeniden adlandırın, fatura e-postasını veya ülkesini ya da başlatma varsayılanlarını değiştirin"
+  },
+  "cmd.completion.summary": {
+    "en": "Print a shell completion script (bash, zsh or fish)",
+    "text": "Kabuk tamamlama betiğini yazdırır (bash, zsh veya fish)"
+  },
+  "cmd.doctor.summary": {
+    "en": "Check your setup (version, config, key, API, balance, SSH, completion) and say how to fix what is wrong",
+    "text": "Kurulumunuzu denetler (sürüm, yapılandırma, anahtar, API, bakiye, SSH, tamamlama) ve yanlış olanı nasıl düzelteceğinizi söyler"
+  },
+  "cmd.doctor.opt.offline": {
+    "en": "Skip the checks that need the network (version, API, key, balance, account SSH keys, servers)",
+    "text": "Ağ gerektiren denetimleri atlar (sürüm, API, anahtar, bakiye, hesabın SSH anahtarları, sunucular)"
+  },
+  "cmd.gateway.summary": {
+    "en": "HTTPS addresses of a server's ports: list, add, public or private, IP allowlist, domains",
+    "text": "Bir sunucunun bağlantı noktalarının HTTPS adresleri: listele, ekle, herkese açık veya özel, IP izin listesi, alan adları"
+  },
+  "tpl.limited": {
+    "en": "{summary} (not available on every account yet)",
+    "text": "{summary} (henüz her hesapta yok)"
+  },
+  "cmd.quote.summary": {
+    "en": "Price the reserved terms (1, 3 or 6 months) for a running server",
+    "text": "Çalışan bir sunucu için rezervasyon sürelerini (1, 3 veya 6 ay) fiyatlandırır"
+  },
+  "cmd.reserve.summary": {
+    "en": "Reserve a running server for 1, 3 or 6 months at a lower hourly price",
+    "text": "Çalışan bir sunucuyu 1, 3 veya 6 aylığına daha düşük saatlik fiyatla rezerve eder"
+  },
+  "cmd.extend.summary": {
+    "en": "Add 1, 3 or 6 months to a server's active reservation (priced by `apidly quote ID`)",
+    "text": "Bir sunucunun etkin rezervasyonuna 1, 3 veya 6 ay ekler (fiyat için `apidly quote ID`)"
+  },
+  "cmd.reservations.summary": {
+    "en": "List reserved terms, or end one early",
+    "text": "Rezerve edilmiş süreleri listeler veya birini erken bitirir"
+  },
+  "cmd.cloud-connections.summary": {
+    "en": "List, add or remove cloud storage connections (S3-compatible or B2)",
+    "text": "Bulut depolama bağlantılarını listeler, ekler veya kaldırır (S3 uyumlu veya B2)"
+  },
+  "cmd.referrals.summary": {
+    "en": "Show your referral code and statistics",
+    "text": "Yönlendirme kodunuzu ve istatistikleri gösterir"
+  },
+  "p.reference.confirm": {
+    "en": "Commands that delete or revoke something ask you to confirm on a terminal and need `--yes` in a script. `apidly COMMAND --help` prints the same usage and options as below.",
+    "text": "Bir şeyi silen veya iptal eden komutlar terminalde onay ister ve bir betikte `--yes` gerektirir. `apidly COMMAND --help` aşağıdakiyle aynı kullanımı ve aynı seçenekleri yazdırır."
+  },
+  "group.Account": {
+    "en": "Account",
+    "text": "Hesap"
+  },
+  "tpl.summary": {
+    "en": "{summary}.",
+    "text": "{summary}."
+  },
+  "label.option": {
+    "en": "Option",
+    "text": "Seçenek"
+  },
+  "label.optionDoes": {
+    "en": "What it does",
+    "text": "Ne yapar"
+  },
+  "cmd.login.opt.key": {
+    "en": "API key (otherwise asked, or read from piped stdin)",
+    "text": "API anahtarı (aksi halde sorulur veya borulanmış stdin'den okunur)"
+  },
+  "tpl.listSep": {
+    "en": ", ",
+    "text": ", "
+  },
+  "tpl.alsoAvailable": {
+    "en": "Also available as {names}.",
+    "text": "{names} olarak da kullanılabilir."
+  },
+  "cmd.init.opt.key": {
+    "en": "API key (asked on a terminal; required when stdin is not a terminal unless APIDLY_API_KEY is set)",
+    "text": "API anahtarı (terminalde sorulur; stdin terminal değilse, APIDLY_API_KEY ayarlı değilse zorunlu)"
+  },
+  "cmd.init.opt.ssh-key-file": {
+    "en": "SSH public key to offer (default ~/.ssh/id_ed25519.pub, id_ecdsa.pub or id_rsa.pub)",
+    "text": "Önerilecek genel SSH anahtarı (varsayılan ~/.ssh/id_ed25519.pub, id_ecdsa.pub veya id_rsa.pub)"
+  },
+  "cmd.init.opt.upload-ssh-key": {
+    "en": "Upload the SSH public key without asking when none is registered",
+    "text": "Kayıtlı hiç anahtar yoksa genel SSH anahtarını sormadan yükleyin"
+  },
+  "cmd.init.opt.skip-ssh-key": {
+    "en": "Do not offer to upload an SSH key",
+    "text": "SSH anahtarı yüklemeyi önermeyin"
+  },
+  "cmd.openapi.opt.fetch": {
+    "en": "Download the document and print it as JSON",
+    "text": "Belgeyi indirir ve JSON olarak yazdırır"
+  },
+  "cmd.org.opt.name": {
+    "en": "New organization name",
+    "text": "Kuruluşun yeni adı"
+  },
+  "cmd.org.opt.billing-email": {
+    "en": "Billing email, or none",
+    "text": "Fatura e-postası veya none"
+  },
+  "cmd.org.opt.country": {
+    "en": "Two-letter country code, or none",
+    "text": "İki harfli ülke kodu veya none"
+  },
+  "group.Servers": {
+    "en": "Servers",
+    "text": "Sunucular"
+  },
+  "tpl.shortcut": {
+    "en": "{from} runs {to}",
+    "text": "{from} {to} komutunu çalıştırır"
+  },
+  "tpl.shortcutSep": {
+    "en": "; ",
+    "text": "; "
+  },
+  "tpl.shortcuts": {
+    "en": "Shortcuts: {list}.",
+    "text": "Kısayollar: {list}."
+  },
+  "tpl.shortcutsMore": {
+    "en": "{list}.",
+    "text": "{list}."
+  },
+  "cmd.servers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.servers.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.servers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.servers.opt.from": {
+    "en": "usage: first day (YYYY-MM-DD)",
+    "text": "usage: ilk gün (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.to": {
+    "en": "usage: last day (YYYY-MM-DD)",
+    "text": "usage: son gün (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.include-destroyed": {
+    "en": "Include destroyed servers",
+    "text": "Yok edilmiş sunucuları da içerir"
+  },
+  "cmd.servers.opt.status": {
+    "en": "Only these statuses, comma-separated (running, stopped, interrupted, error, ...); destroyed also lists destroyed servers",
+    "text": "Yalnızca bu durumlar, virgülle ayrılmış (running, stopped, interrupted, error, ...); destroyed yok edilmiş sunucuları da listeler"
+  },
+  "cmd.servers.opt.pricing": {
+    "en": "Only on_demand or interruptible servers",
+    "text": "Yalnızca on_demand veya interruptible sunucular"
+  },
+  "cmd.servers.opt.search": {
+    "en": "Only servers whose ID, label, GPU model, note or a tag contains TEXT",
+    "text": "Yalnızca kimliği, adı, GPU modeli, notu veya etiketlerinden biri TEXT içeren sunucular"
+  },
+  "cmd.servers.opt.force": {
+    "en": "bulk: stop, restart or destroy even while a copy or backup on the server is unfinished",
+    "text": "bulk: sunucudaki bir kopyalama veya yedekleme bitmemiş olsa bile durdurur, yeniden başlatır veya siler"
+  },
+  "cmd.servers.opt.range": {
+    "en": "metrics: 1h (default), 6h, 24h or 48h",
+    "text": "metrics: 1h (varsayılan), 6h, 24h veya 48h"
+  },
+  "tpl.repeatable": {
+    "en": "{flag} (repeatable)",
+    "text": "{flag} (tekrarlanabilir)"
+  },
+  "cmd.servers.opt.tag": {
+    "en": "Only servers that carry every one of these tags (repeat or comma-separate)",
+    "text": "Yalnızca bu etiketlerin hepsine sahip sunucular (tekrarlayın veya virgülle ayırın)"
+  },
+  "cmd.servers.opt.add": {
+    "en": "tag: add this tag, repeatable (up to 10 tags per server)",
+    "text": "tag: bu etiketi ekler, tekrarlanabilir (sunucu başına en fazla 10 etiket)"
+  },
+  "cmd.servers.opt.remove": {
+    "en": "tag: remove this tag, repeatable",
+    "text": "tag: bu etiketi kaldırır, tekrarlanabilir"
+  },
+  "cmd.servers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.deploy.opt.plan": {
+    "en": "Plan slug or id (see `apidly plans`)",
+    "text": "Plan slug'ı veya kimliği (bkz. `apidly plans`)"
+  },
+  "cmd.deploy.opt.template": {
+    "en": "Template slug or id (see `apidly templates`)",
+    "text": "Şablon slug'ı veya kimliği (bkz. `apidly templates`)"
+  },
+  "cmd.deploy.opt.disk": {
+    "en": "Disk in GB (default: the larger of plan minimum and template default)",
+    "text": "GB cinsinden disk (varsayılan: planın minimumu ile şablonun varsayılanından büyük olanı)"
+  },
+  "cmd.deploy.opt.ssh-key": {
+    "en": "SSH key id, repeatable (see `apidly ssh-keys`)",
+    "text": "SSH anahtarı kimliği, tekrarlanabilir (bkz. `apidly ssh-keys`)"
+  },
+  "cmd.deploy.opt.label": {
+    "en": "Server label, up to 60 characters",
+    "text": "Sunucu etiketi, en fazla 60 karakter"
+  },
+  "cmd.deploy.opt.tag": {
+    "en": "Tag for the new server, repeatable (up to 10)",
+    "text": "Yeni sunucunun etiketi, tekrarlanabilir (en fazla 10)"
+  },
+  "cmd.deploy.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable",
+    "text": "KEY=VALUE ortam değişkeni, tekrarlanabilir"
+  },
+  "cmd.deploy.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "FILE dosyasından KEY=VALUE satırlarını okur (stdin için -); --env önceliklidir"
+  },
+  "cmd.deploy.opt.interruptible": {
+    "en": "Cheaper price; the server can be paused when demand rises",
+    "text": "Daha düşük fiyat; talep arttığında sunucu duraklatılabilir"
+  },
+  "cmd.deploy.opt.on-demand": {
+    "en": "Fixed price, never paused (the default)",
+    "text": "Sabit fiyat, asla duraklatılmaz (varsayılan)"
+  },
+  "cmd.deploy.opt.web-terminal": {
+    "en": "Also run a browser terminal on the server (only where the platform offers it; read it with `apidly terminal ID`)",
+    "text": "Sunucuda ayrıca bir tarayıcı terminali çalıştırır (yalnızca platformun sunduğu yerlerde; `apidly terminal ID` ile okuyun)"
+  },
+  "cmd.deploy.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap veya other"
+  },
+  "cmd.deploy.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter veya independent"
+  },
+  "cmd.deploy.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Yalnızca yüksek güvenilirlikli makineleri kullanmak için high olarak ayarlayın"
+  },
+  "cmd.deploy.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "Asgari CPU çekirdeği sayısı, 1 ile 512 arası"
+  },
+  "cmd.deploy.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "Asgari RAM (GB), 1 ile 4096 arası"
+  },
+  "cmd.deploy.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Asgari indirme hızı (Mbps)"
+  },
+  "cmd.deploy.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Asgari yükleme hızı (Mbps)"
+  },
+  "cmd.deploy.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "Asgari CUDA ana sürümü, 11 ile 30 arası"
+  },
+  "cmd.deploy.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Yalnızca portlarına doğrudan erişilebilen makineler"
+  },
+  "cmd.deploy.opt.fallback-plan": {
+    "en": "Plan slug or id to try when the main plan has no machine, repeatable (up to 2)",
+    "text": "Ana planın makinesi yoksa denenecek plan slug'ı veya kimliği, tekrarlanabilir (en fazla 2)"
+  },
+  "cmd.deploy.opt.volume": {
+    "en": "Persistent volume id to mount",
+    "text": "Bağlanacak kalıcı birimin kimliği"
+  },
+  "cmd.deploy.opt.mount": {
+    "en": "Mount path for --volume",
+    "text": "--volume için bağlama yolu"
+  },
+  "cmd.deploy.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Yeniden denemeyi güvenli kılmak için tekrar kullanın (varsayılan: rastgele)"
+  },
+  "cmd.deploy.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Sunucu hedef duruma ulaşana kadar bekler"
+  },
+  "cmd.deploy.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "--wait ile beklenecek saniye (varsayılan 600)"
+  },
+  "cmd.deploy.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Onay istemez"
+  },
+  "cmd.start.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Sunucu hedef duruma ulaşana kadar bekler"
+  },
+  "cmd.start.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "--wait ile beklenecek saniye (varsayılan 600)"
+  },
+  "cmd.stop.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Sunucu hedef duruma ulaşana kadar bekler"
+  },
+  "cmd.stop.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "--wait ile beklenecek saniye (varsayılan 600)"
+  },
+  "cmd.stop.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Her sunucu (stop: çalışanlar); listeler ve önce sorar"
+  },
+  "cmd.stop.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "--all ile: yalnızca en az bu kadar önce oluşturulan sunucular (30m, 2h, 1d)"
+  },
+  "cmd.stop.opt.yes": {
+    "en": "With --all: do not ask first",
+    "text": "--all ile: önce sormayın"
+  },
+  "cmd.reboot.opt.hard": {
+    "en": "Stop the server and start it again (the next minute job starts it), a cleaner restart; files, /workspace included, are kept",
+    "text": "Sunucuyu durdurur ve yeniden başlatır (bir sonraki dakika işi başlatır), daha temiz bir yeniden başlatma; dosyalar, /workspace dahil, korunur"
+  },
+  "cmd.destroy.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Her sunucu (stop: çalışanlar); listeler ve önce sorar"
+  },
+  "cmd.destroy.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "--all ile: yalnızca en az bu kadar önce oluşturulan sunucular (30m, 2h, 1d)"
+  },
+  "cmd.destroy.opt.yes": {
+    "en": "Skip the typed confirmation",
+    "text": "Yazılan onayı atlar"
+  },
+  "cmd.logs.opt.download": {
+    "en": "Save the last 1000 lines to a text file instead of printing",
+    "text": "Son 1000 satırı yazdırmak yerine bir metin dosyasına kaydeder"
+  },
+  "cmd.logs.opt.out": {
+    "en": "--download: file name (default ID-logs.txt)",
+    "text": "--download: dosya adı (varsayılan ID-logs.txt)"
+  },
+  "cmd.logs.opt.tail": {
+    "en": "Number of lines, 1 to 1000 (default 200)",
+    "text": "Satır sayısı, 1 ile 1000 arası (varsayılan 200)"
+  },
+  "cmd.logs.opt.follow": {
+    "en": "Keep printing new lines until Ctrl-C (with --since, older lines stay hidden)",
+    "text": "Ctrl-C'ye kadar yeni satırları yazdırmaya devam eder (--since ile eski satırlar gizli kalır)"
+  },
+  "cmd.up.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "Çalışılan saat başına ödenecek en yüksek tutar, USD, disk dahil (örneğin 0.50)"
+  },
+  "cmd.up.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Ne kadar süre gerektiği: önceden fiyatlanır ve otomatik durdurma ayarlanır (varsayılan 2, 0.25 ile 720 arası)"
+  },
+  "cmd.up.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Otomatik durdurma ayarlamayın (siz durdurana kadar çalışır)"
+  },
+  "cmd.up.opt.ssh-key": {
+    "en": "SSH key id for templates used over SSH (default: your only key)",
+    "text": "SSH üzerinden kullanılan şablonlar için SSH anahtarı kimliği (varsayılan: tek anahtarınız)"
+  },
+  "cmd.up.opt.label": {
+    "en": "Server label",
+    "text": "Sunucu etiketi"
+  },
+  "cmd.up.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Sunucunun çalışmasını beklemeyin"
+  },
+  "cmd.up.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Sunucu için beklenecek saniye (varsayılan 900)"
+  },
+  "cmd.up.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Onay istemez"
+  },
+  "cmd.deployments.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.deployments.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.deployments.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.deployments.opt.status": {
+    "en": "pending_approval, approved, provisioning, active, rejected, failed or cancelled",
+    "text": "pending_approval, approved, provisioning, active, rejected, failed veya cancelled"
+  },
+  "cmd.exec.opt.identity": {
+    "en": "Private key file passed to ssh -i (running server)",
+    "text": "ssh -i'ye geçirilen özel anahtar dosyası (çalışan sunucu)"
+  },
+  "cmd.exec.opt.print": {
+    "en": "Print the ssh command instead of running it (running server)",
+    "text": "ssh komutunu çalıştırmak yerine yazdırır (çalışan sunucu)"
+  },
+  "cmd.terminal.opt.show-password": {
+    "en": "Print the password in the table output (JSON output always includes it)",
+    "text": "Parolayı tablo çıktısında yazdırır (JSON çıktısı her zaman içerir)"
+  },
+  "cmd.save-image.opt.registry": {
+    "en": "Registry login to push to (`apidly registries` lists them)",
+    "text": "İmajın gönderileceği kayıt defteri girişi (`apidly registries` bunları listeler)"
+  },
+  "cmd.save-image.opt.name": {
+    "en": "Image name on that registry, without the host (for example myteam/my-model)",
+    "text": "O kayıt defterindeki imaj adı, sunucu adresi olmadan (örneğin myteam/my-model)"
+  },
+  "cmd.save-image.opt.tag": {
+    "en": "Image tag (default latest)",
+    "text": "İmaj etiketi (varsayılan latest)"
+  },
+  "cmd.save-image.opt.include-workspace": {
+    "en": "Also save the /workspace folder (usually large data; anyone who can pull the image can read it)",
+    "text": "/workspace klasörünü de kaydet (genellikle büyük veriler; imajı çekebilen herkes okuyabilir)"
+  },
+  "cmd.save-image.opt.script": {
+    "en": "Print only the script (to read it or keep it)",
+    "text": "Yalnızca betiği yazdır (okumak veya saklamak için)"
+  },
+  "cmd.automation.opt.max-runtime-hours": {
+    "en": "Stop after this many hours (0.25 to 2160)",
+    "text": "Bu kadar saat sonra durdurur (0.25 ile 2160 arası)"
+  },
+  "cmd.automation.opt.idle-threshold": {
+    "en": "GPU use below this percent (1 to 50) counts as idle",
+    "text": "Bu yüzdenin altındaki GPU kullanımı (1 ile 50 arası) boşta sayılır"
+  },
+  "cmd.automation.opt.idle-minutes": {
+    "en": "Minutes idle before stopping (10 to 1440)",
+    "text": "Durdurmadan önceki boşta dakikalar (10 ile 1440 arası)"
+  },
+  "cmd.automation.opt.destroy-at": {
+    "en": "Destroy at this time (ISO timestamp ending in Z)",
+    "text": "Bu zamanda yok eder (Z ile biten ISO zaman damgası)"
+  },
+  "cmd.automation.opt.stop-at": {
+    "en": "Stop the server at this time (ISO timestamp ending in Z; it must be at least a minute ahead)",
+    "text": "Sunucuyu bu zamanda durdurur (Z ile biten ISO zaman damgası; en az bir dakika sonrası olmalı)"
+  },
+  "cmd.automation.opt.stop-after-hours": {
+    "en": "Stop the server this many hours from now (same rule as --stop-at)",
+    "text": "Sunucuyu şimdiden bu kadar saat sonra durdurur (--stop-at ile aynı kural)"
+  },
+  "cmd.automation.opt.spend-cap": {
+    "en": "Stop after this much spend in USD (0.10 and up)",
+    "text": "Bu kadar USD harcandığında durdurur (0.10 ve üzeri)"
+  },
+  "cmd.automation.opt.schedule-file": {
+    "en": "JSON {timezone, windows:[{days,start,stop,count?}]} (- for stdin)",
+    "text": "JSON {timezone, windows:[{days,start,stop,count?}]} (stdin için -)"
+  },
+  "cmd.automation.opt.clear": {
+    "en": "Remove a rule: max-runtime, idle, destroy-at, stop-at, spend-cap or schedule",
+    "text": "Bir kuralı kaldırır: max-runtime, idle, destroy-at, stop-at, spend-cap veya schedule"
+  },
+  "cmd.automation.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "group.SSH": {
+    "en": "SSH",
+    "text": "SSH"
+  },
+  "cmd.ssh-keys.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.ssh-keys.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.ssh-keys.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.ssh-keys.opt.name": {
+    "en": "Name for the new key (default: the key comment or file name)",
+    "text": "Yeni anahtarın adı (varsayılan: anahtarın yorumu veya dosya adı)"
+  },
+  "cmd.ssh-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.ssh.opt.print": {
+    "en": "Print the ssh command instead of running it",
+    "text": "ssh komutunu çalıştırmak yerine yazdırır"
+  },
+  "cmd.ssh.opt.identity": {
+    "en": "Private key file passed to ssh -i",
+    "text": "ssh -i'ye geçirilen özel anahtar dosyası"
+  },
+  "cmd.scp.opt.print": {
+    "en": "Print the scp command instead of running it",
+    "text": "scp komutunu çalıştırmak yerine yazdırır"
+  },
+  "cmd.scp.opt.identity": {
+    "en": "Private key file passed to scp -i",
+    "text": "scp -i'ye geçirilen özel anahtar dosyası"
+  },
+  "cmd.scp.opt.recursive": {
+    "en": "Copy directories",
+    "text": "Dizinleri kopyalar"
+  },
+  "group.HTTPS addresses": {
+    "en": "HTTPS addresses",
+    "text": "HTTPS adresleri"
+  },
+  "cmd.gateway.opt.public": {
+    "en": "With add: make the new address public (default: private)",
+    "text": "add ile: yeni adresi herkese açık yapar (varsayılan: özel)"
+  },
+  "cmd.gateway.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "group.Plans and templates": {
+    "en": "Plans and templates",
+    "text": "Planlar ve şablonlar"
+  },
+  "cmd.plans.opt.gpu": {
+    "en": "GPU model contains NAME (case-insensitive)",
+    "text": "GPU modeli NAME içerir (büyük/küçük harf duyarsız)"
+  },
+  "cmd.plans.opt.gpus": {
+    "en": "Exactly N GPUs per server",
+    "text": "Sunucu başına tam olarak N GPU"
+  },
+  "cmd.plans.opt.tier": {
+    "en": "standard, performance or enterprise",
+    "text": "standard, performance veya enterprise"
+  },
+  "cmd.plans.opt.min-vram": {
+    "en": "Minimum VRAM of each GPU in GB (filtered by the API)",
+    "text": "Her GPU'nun asgari VRAM'i (GB) (API filtreler)"
+  },
+  "cmd.plans.opt.min-ram": {
+    "en": "Minimum system RAM in GB (filtered by the API)",
+    "text": "Asgari sistem RAM'i (GB) (API filtreler)"
+  },
+  "cmd.plans.opt.min-cpu": {
+    "en": "Minimum vCPUs (filtered by the API)",
+    "text": "Asgari vCPU (API filtreler)"
+  },
+  "cmd.plans.opt.min-disk": {
+    "en": "Minimum disk in GB",
+    "text": "Asgari disk (GB)"
+  },
+  "cmd.plans.opt.max-price": {
+    "en": "Maximum price per hour in USD (filtered by the API)",
+    "text": "Saatlik azami fiyat (USD) (API filtreler)"
+  },
+  "cmd.plans.opt.region": {
+    "en": "na, eu, ap or other (filtered by the API)",
+    "text": "na, eu, ap veya other (API filtreler)"
+  },
+  "cmd.plans.opt.hosting": {
+    "en": "datacenter, independent or any (filtered by the API)",
+    "text": "datacenter, independent veya any (API filtreler)"
+  },
+  "cmd.plans.opt.min-perf": {
+    "en": "Minimum Apidly performance index, reference GPU = 100 (filtered by the API)",
+    "text": "En düşük Apidly performans endeksi, referans GPU = 100 (API tarafından filtrelenir)"
+  },
+  "cmd.plans.opt.availability": {
+    "en": "available, limited or unavailable (filtered by the API)",
+    "text": "available, limited veya unavailable (API filtreler)"
+  },
+  "cmd.plans.opt.available": {
+    "en": "Only plans that can be requested now",
+    "text": "Yalnızca şu anda istenebilen planlar"
+  },
+  "cmd.plans.opt.sort": {
+    "en": "recommended (default), price (cheapest first), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus or name",
+    "text": "recommended (varsayılan), price (en ucuz önce), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus veya name"
+  },
+  "cmd.plans.opt.limit": {
+    "en": "Show at most N plans",
+    "text": "En fazla N plan gösterir"
+  },
+  "cmd.templates.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.templates.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.templates.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.templates.opt.reason": {
+    "en": "report: malware, illegal, secrets or other",
+    "text": "report: malware, illegal, secrets veya other"
+  },
+  "cmd.templates.opt.details": {
+    "en": "report: what you saw",
+    "text": "report: ne gördüğünüz"
+  },
+  "cmd.templates.opt.file": {
+    "en": "JSON body for create/update (- for stdin)",
+    "text": "create/update için JSON gövdesi (stdin için -)"
+  },
+  "cmd.templates.opt.name": {
+    "en": "Display name on a share link; save: the new template's name (default: the server's label)",
+    "text": "Paylaşım bağlantısında gösterilen ad; save: yeni şablonun adı (varsayılan: sunucunun etiketi)"
+  },
+  "cmd.templates.opt.summary": {
+    "en": "save: a short summary of the new template",
+    "text": "save: yeni şablonun kısa bir özeti"
+  },
+  "cmd.templates.opt.idempotency-key": {
+    "en": "save: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "save: Kendi Idempotency-Key değeriniz (onunla yapılan yeniden deneme asla tekrarlanmaz)"
+  },
+  "cmd.templates.opt.include-start-script": {
+    "en": "Let people who open the share link see the start script",
+    "text": "Paylaşım bağlantısını açanların başlangıç betiğini görmesine izin verir"
+  },
+  "cmd.templates.opt.expires-days": {
+    "en": "Share link lifetime in days, 1 to 365 (default: no expiry)",
+    "text": "Paylaşım bağlantısının ömrü (gün), 1 ile 365 arası (varsayılan: süresiz)"
+  },
+  "cmd.templates.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.benchmarks.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.benchmarks.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.benchmarks.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.benchmarks.opt.gpu": {
+    "en": "Only this GPU model (exact name)",
+    "text": "Yalnızca bu GPU modeli (tam ad)"
+  },
+  "cmd.gpus.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.gpus.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.gpus.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.regions.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.regions.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.regions.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.filters.opt.file": {
+    "en": "Filter set as JSON (- for stdin)",
+    "text": "JSON olarak filtre kümesi (stdin için -)"
+  },
+  "cmd.filters.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Kendi Idempotency-Key'iniz (onunla yapılan yeniden deneme asla tekrarlanmaz)"
+  },
+  "cmd.filters.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.watch.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "group.Reservations": {
+    "en": "Reservations",
+    "text": "Rezervasyonlar"
+  },
+  "cmd.reserve.opt.months": {
+    "en": "Term length: 1, 3 or 6",
+    "text": "Süre uzunluğu: 1, 3 veya 6"
+  },
+  "cmd.reserve.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Rezervasyon şartlarını konsolda okuduğunuzu onaylar"
+  },
+  "cmd.reserve.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Makinenin kullanılabilirliğinden sonra biten bir süreyi kabul eder"
+  },
+  "cmd.reserve.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Toplam bu USD tutarından farklıysa reddeder (varsayılan: teklif edilen toplam)"
+  },
+  "cmd.reserve.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Yeniden denemeyi güvenli kılmak için tekrar kullanın (varsayılan: rastgele)"
+  },
+  "cmd.reserve.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Onay istemez"
+  },
+  "cmd.extend.opt.months": {
+    "en": "Term to add: 1, 3 or 6",
+    "text": "Eklenecek süre: 1, 3 veya 6"
+  },
+  "cmd.extend.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Rezervasyon şartlarını konsolda okuduğunuzu onaylar"
+  },
+  "cmd.extend.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Makinenin kullanılabilirliğinden sonra biten bir süreyi kabul eder"
+  },
+  "cmd.extend.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Toplam bu USD tutarından farklıysa reddeder (varsayılan: teklif edilen toplam)"
+  },
+  "cmd.extend.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Yeniden denemeyi güvenli kılmak için tekrar kullanın (varsayılan: rastgele)"
+  },
+  "cmd.extend.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Onay istemez"
+  },
+  "cmd.reservations.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.reservations.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.reservations.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.reservations.opt.idempotency-key": {
+    "en": "cancel: reuse a key to make a retry safe",
+    "text": "cancel: yeniden denemeyi güvenli kılmak için bir anahtarı tekrar kullanın"
+  },
+  "cmd.reservations.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.reservations.opt.status": {
+    "en": "pending, active, expired, ended_early, machine_failed or failed",
+    "text": "pending, active, expired, ended_early, machine_failed veya failed"
+  },
+  "group.Server groups": {
+    "en": "Server groups",
+    "text": "Sunucu grupları"
+  },
+  "cmd.groups.opt.file": {
+    "en": "JSON body for create (- for stdin)",
+    "text": "create için JSON gövdesi (stdin için -)"
+  },
+  "cmd.groups.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "group.Serverless endpoints": {
+    "en": "Serverless endpoints",
+    "text": "Serverless uç noktalar"
+  },
+  "cmd.endpoints.opt.file": {
+    "en": "JSON body for create/update; flags override it (- for stdin)",
+    "text": "create/update için JSON gövdesi; bayraklar bunu geçersiz kılar (stdin için -)"
+  },
+  "cmd.endpoints.opt.name": {
+    "en": "Endpoint name, up to 40 characters",
+    "text": "Uç nokta adı, en fazla 40 karakter"
+  },
+  "cmd.endpoints.opt.plan": {
+    "en": "Plan slug or id (create)",
+    "text": "Plan slug'ı veya kimliği (create)"
+  },
+  "cmd.endpoints.opt.template": {
+    "en": "Template slug or id (create; update starts a rolling update)",
+    "text": "Şablon slug'ı veya kimliği (create)"
+  },
+  "cmd.endpoints.opt.disk": {
+    "en": "Disk in GB (create; default: the larger of plan minimum and template default; update starts a rolling update)",
+    "text": "GB cinsinden disk (create; varsayılan: planın minimumu ile şablonun varsayılanından büyük olanı)"
+  },
+  "cmd.endpoints.opt.clear": {
+    "en": "set-groups: remove all groups (one implicit group again)",
+    "text": "set-groups: tüm grupları kaldırın (yeniden tek bir örtük grup)"
+  },
+  "cmd.endpoints.opt.tail": {
+    "en": "Log lines per worker for `logs` (1-500, default 100)",
+    "text": "`logs` için worker başına günlük satırı (1-500, varsayılan 100)"
+  },
+  "cmd.endpoints.opt.health-path": {
+    "en": "Health check path",
+    "text": "Sağlık denetimi yolu"
+  },
+  "cmd.endpoints.opt.cold-start-note": {
+    "en": "Note shown while a worker starts",
+    "text": "Bir worker başlarken gösterilen not"
+  },
+  "cmd.endpoints.opt.max-spend": {
+    "en": "Hourly spend cap in USD, or none",
+    "text": "Saatlik harcama üst sınırı (USD) veya none"
+  },
+  "cmd.endpoints.opt.rate-limit": {
+    "en": "Proxy requests per minute for the endpoint, all keys together (1 to 1200), or none for the platform limit of 1200",
+    "text": "Endpoint için dakikadaki proxy isteği, tüm anahtarlar birlikte (1 ile 1200 arası) veya platform sınırı olan 1200 için none"
+  },
+  "cmd.endpoints.opt.auto-rollback": {
+    "en": "on: roll back by itself when a new worker fails its health check during a rolling update; off (default): the update pauses",
+    "text": "on: yeni bir worker kademeli güncelleme sırasında sağlık kontrolünden geçemezse otomatik geri al; off (varsayılan): güncelleme duraklatılır"
+  },
+  "cmd.endpoints.opt.fallback-plan": {
+    "en": "Alternative plan slug or id, repeatable (up to 2)",
+    "text": "Yedek plan slug'ı veya kimliği, tekrarlanabilir (en fazla 2)"
+  },
+  "cmd.endpoints.opt.job-mode": {
+    "en": "sync or kit",
+    "text": "sync veya kit"
+  },
+  "cmd.endpoints.opt.model-cache": {
+    "en": "Model cache: GB (10 to 1000) added to each worker's disk, billed as disk, with HF_HOME and MODEL_CACHE_DIR pointing there; off removes it (update starts a rolling update)",
+    "text": "Model önbelleği: her worker'ın diskine eklenen GB (10 ile 1000 arası), disk olarak ücretlendirilir, HF_HOME ve MODEL_CACHE_DIR oraya yönlendirilir; off kaldırır (update kademeli güncelleme başlatır)"
+  },
+  "cmd.endpoints.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable (create; on update it replaces all variables and starts a rolling update)",
+    "text": "KEY=VALUE ortam değişkeni, tekrarlanabilir (create)"
+  },
+  "cmd.endpoints.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (create, update)",
+    "text": "FILE dosyasından KEY=VALUE satırlarını okur (create)"
+  },
+  "cmd.endpoints.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap veya other"
+  },
+  "cmd.endpoints.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter veya independent"
+  },
+  "cmd.endpoints.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Yalnızca yüksek güvenilirlikli makineleri kullanmak için high olarak ayarlayın"
+  },
+  "cmd.endpoints.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "Asgari CPU çekirdeği sayısı, 1 ile 512 arası"
+  },
+  "cmd.endpoints.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "Asgari RAM (GB), 1 ile 4096 arası"
+  },
+  "cmd.endpoints.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Asgari indirme hızı (Mbps)"
+  },
+  "cmd.endpoints.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Asgari yükleme hızı (Mbps)"
+  },
+  "cmd.endpoints.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "Asgari CUDA ana sürümü, 11 ile 30 arası"
+  },
+  "cmd.endpoints.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Yalnızca portlarına doğrudan erişilebilen makineler"
+  },
+  "cmd.endpoints.opt.http-port": {
+    "en": "Port the worker listens on (1 to 65535)",
+    "text": "Worker'ın dinlediği port (1 ile 65535 arası)"
+  },
+  "cmd.endpoints.opt.min-workers": {
+    "en": "Workers kept running (0 to 10)",
+    "text": "Çalışır tutulan worker'lar (0 ile 10 arası)"
+  },
+  "cmd.endpoints.opt.max-workers": {
+    "en": "Most workers at once (1 to 20)",
+    "text": "Aynı anda en fazla worker (1 ile 20 arası)"
+  },
+  "cmd.endpoints.opt.idle-seconds": {
+    "en": "Idle seconds before a worker is released (60 to 86400)",
+    "text": "Bir worker serbest bırakılmadan önceki boşta saniye (60 ile 86400 arası)"
+  },
+  "cmd.endpoints.opt.target-concurrency": {
+    "en": "Requests one worker handles at once (1 to 256)",
+    "text": "Bir worker'ın aynı anda işlediği istekler (1 ile 256 arası)"
+  },
+  "cmd.endpoints.opt.startup-seconds": {
+    "en": "Seconds a worker may take to become ready (120 to 7200)",
+    "text": "Bir worker'ın hazır olması için gerekebilecek saniye (120 ile 7200 arası)"
+  },
+  "cmd.endpoints.opt.min-warm-workers": {
+    "en": "Workers kept warm (0 to 10)",
+    "text": "Sıcak tutulan worker'lar (0 ile 10 arası)"
+  },
+  "cmd.endpoints.opt.warm-percent": {
+    "en": "Extra warm capacity in percent (0 to 500)",
+    "text": "Yüzde olarak ek sıcak kapasite (0 ile 500 arası)"
+  },
+  "cmd.endpoints.opt.max-queue-seconds": {
+    "en": "Longest a request may queue (0 to 120)",
+    "text": "Bir isteğin kuyrukta bekleyebileceği en uzun süre (0 ile 120 arası)"
+  },
+  "cmd.endpoints.opt.target-queue-seconds": {
+    "en": "Queue time the scaler aims for (1 to 120)",
+    "text": "Ölçekleyicinin hedeflediği kuyruk süresi (1 ile 120 arası)"
+  },
+  "cmd.endpoints.opt.job-timeout-seconds": {
+    "en": "Job timeout (10 to 3600)",
+    "text": "İş zaman aşımı (10 ile 3600 arası)"
+  },
+  "cmd.endpoints.opt.max-surge": {
+    "en": "New workers started above the wanted count during a rolling update (1 to 5)",
+    "text": "Kademeli güncelleme sırasında istenen sayının üzerinde başlatılan yeni worker'lar (1 ile 5 arası)"
+  },
+  "cmd.endpoints.opt.range": {
+    "en": "Metrics window: 1h, 24h or 7d (default 24h)",
+    "text": "Metrik penceresi: 1h, 24h veya 7d (varsayılan 24h)"
+  },
+  "cmd.endpoints.opt.method": {
+    "en": "HTTP method for invoke (GET or POST)",
+    "text": "invoke için HTTP yöntemi (GET veya POST)"
+  },
+  "cmd.endpoints.opt.data": {
+    "en": "Request body for invoke: text, @FILE or - for stdin",
+    "text": "invoke için istek gövdesi: metin, @FILE veya stdin için -"
+  },
+  "cmd.endpoints.opt.content-type": {
+    "en": "Content type of the body (default application/json)",
+    "text": "Gövdenin içerik türü (varsayılan application/json)"
+  },
+  "cmd.endpoints.opt.openai": {
+    "en": "Send through the OpenAI-style base URL: PATH is relative to the worker's /v1",
+    "text": "OpenAI tarzı temel URL üzerinden gönderir: PATH, worker'ın /v1 yoluna göredir"
+  },
+  "cmd.endpoints.opt.query": {
+    "en": "Query string for submit (without ?)",
+    "text": "submit için sorgu dizesi (? olmadan)"
+  },
+  "cmd.endpoints.opt.webhook": {
+    "en": "Send an endpoint.job.completed webhook when the job ends",
+    "text": "İş bittiğinde bir endpoint.job.completed webhook'u gönderir"
+  },
+  "cmd.endpoints.opt.cost": {
+    "en": "Load units of a job, 1 to 100",
+    "text": "İşin yük birimleri, 1 ile 100 arası"
+  },
+  "cmd.endpoints.opt.priority": {
+    "en": "submit: priority -10 to 10 (default 0); waiting jobs with a higher priority go to a worker first. Write a negative value as --priority=-5",
+    "text": "submit: öncelik -10 ile 10 arası (varsayılan 0); daha yüksek öncelikli bekleyen işler bir worker'a önce gider. Negatif değeri --priority=-5 biçiminde yazın"
+  },
+  "cmd.endpoints.opt.queue-ttl": {
+    "en": "submit: seconds the job may wait for a worker before it expires, 60 to 3600 (default 3600)",
+    "text": "submit: işin süresi dolmadan önce bir worker için bekleyebileceği saniye, 60 ile 3600 arası (varsayılan 3600)"
+  },
+  "cmd.endpoints.opt.result-ttl": {
+    "en": "submit: seconds the answer is kept, 60 to 86400 (default 86400)",
+    "text": "submit: yanıtın saklandığı saniye, 60 ile 86400 arası (varsayılan 86400)"
+  },
+  "cmd.endpoints.opt.status": {
+    "en": "Request log filter: all, 2xx, 4xx, 5xx or queued_out",
+    "text": "İstek günlüğü filtresi: all, 2xx, 4xx, 5xx veya queued_out"
+  },
+  "cmd.endpoints.opt.kind": {
+    "en": "Request log filter: all, proxy or job",
+    "text": "İstek günlüğü filtresi: all, proxy veya job"
+  },
+  "cmd.endpoints.opt.limit": {
+    "en": "Rows to return (jobs, requests)",
+    "text": "Döndürülecek satırlar (jobs, requests)"
+  },
+  "cmd.endpoints.opt.before": {
+    "en": "Request log: rows older than this cursor",
+    "text": "İstek günlüğü: bu imleçten eski satırlar"
+  },
+  "cmd.endpoints.opt.csv": {
+    "en": "Request log as CSV text",
+    "text": "CSV metni olarak istek günlüğü"
+  },
+  "cmd.endpoints.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "group.Storage": {
+    "en": "Storage",
+    "text": "Depolama"
+  },
+  "cmd.secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.volumes.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.volumes.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.volumes.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.volumes.opt.size": {
+    "en": "Size in GB, 10 to 2000",
+    "text": "GB cinsinden boyut, 10 ile 2000 arası"
+  },
+  "cmd.volumes.opt.plan": {
+    "en": "GPU plan (id or slug) the volume is for: it is created on a machine that offers this plan, and servers with it run there",
+    "text": "Birimin ait olduğu GPU planı (kimlik veya slug): bu planı sunan bir makinede oluşturulur ve onu kullanan sunucular orada çalışır"
+  },
+  "cmd.volumes.opt.region": {
+    "en": "No longer used for create (a volume is placed by --plan)",
+    "text": "Oluştururken artık kullanılmaz (birim --plan ile yerleştirilir)"
+  },
+  "cmd.volumes.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.transfers.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.transfers.opt.frequency": {
+    "en": "schedule: hourly, daily (default) or weekly",
+    "text": "schedule: hourly, daily (varsayılan) veya weekly"
+  },
+  "cmd.transfers.opt.weekday": {
+    "en": "schedule, weekly: sunday to saturday (or 0 to 6, 0 = Sunday), UTC",
+    "text": "schedule, weekly: sunday ile saturday arası (veya 0 ile 6, 0 = pazar), UTC"
+  },
+  "cmd.transfers.opt.hour": {
+    "en": "schedule, daily and weekly: hour of the day 0-23, UTC (daily without it: 24 hours after the last backup)",
+    "text": "schedule, daily ve weekly: günün saati 0-23, UTC (daily onsuz: son yedeklemeden 24 saat sonra)"
+  },
+  "cmd.transfers.opt.ends": {
+    "en": "schedule: no backup starts after this date and time (such as 2026-12-31T23:59:59Z)",
+    "text": "schedule: bu tarih ve saatten sonra yedekleme başlamaz (örneğin 2026-12-31T23:59:59Z)"
+  },
+  "cmd.transfers.opt.target": {
+    "en": "restore-backup: restore onto this server instead of the backup's own",
+    "text": "restore-backup: yedeklemenin kendi sunucusu yerine bu sunucuya geri yükleyin"
+  },
+  "cmd.transfers.opt.acknowledge-insecure-host": {
+    "en": "backup, restore: confirm that your cloud credentials may reach a server that is not on a data-centre host (needed only when the platform requires it)",
+    "text": "backup, restore: bulut kimlik bilgilerinizin, veri merkezi ana makinesinde olmayan bir sunucuya ulaşabileceğini onaylar (yalnızca platform istediğinde gerekir)"
+  },
+  "cmd.cloud-connections.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.cloud-connections.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.cloud-connections.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.cloud-connections.opt.kind": {
+    "en": "s3 or b2",
+    "text": "s3 veya b2"
+  },
+  "cmd.cloud-connections.opt.bucket": {
+    "en": "Bucket name",
+    "text": "Bucket adı"
+  },
+  "cmd.cloud-connections.opt.access-key-id": {
+    "en": "Access key id",
+    "text": "Erişim anahtarı kimliği"
+  },
+  "cmd.cloud-connections.opt.endpoint": {
+    "en": "S3 endpoint URL (s3 only, required)",
+    "text": "S3 uç nokta URL'si (yalnızca s3, zorunlu)"
+  },
+  "cmd.cloud-connections.opt.region": {
+    "en": "S3 region (s3 only)",
+    "text": "S3 bölgesi (yalnızca s3)"
+  },
+  "cmd.cloud-connections.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.registries.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.registries.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.registries.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.registries.opt.username": {
+    "en": "Registry user name",
+    "text": "Kayıt defteri kullanıcı adı"
+  },
+  "cmd.registries.opt.rotate-token": {
+    "en": "update: read a new token from stdin",
+    "text": "update: yeni belirteci stdin'den okur"
+  },
+  "cmd.registries.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "group.Access": {
+    "en": "Access",
+    "text": "Erişim"
+  },
+  "cmd.team.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.team.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.team.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.team.opt.permissions": {
+    "en": "role-create, role-update: comma-separated permission names (see `team roles`)",
+    "text": "role-create, role-update: virgülle ayrılmış izin adları (bkz. `team roles`)"
+  },
+  "cmd.team.opt.description": {
+    "en": "role-create, role-update: short note, up to 200 characters",
+    "text": "role-create, role-update: kısa not, en fazla 200 karakter"
+  },
+  "cmd.team.opt.role": {
+    "en": "invite: admin, member (default) or a custom role id",
+    "text": "invite: admin, member (varsayılan) veya özel bir rolün kimliği"
+  },
+  "cmd.team.opt.idempotency-key": {
+    "en": "invite: reuse a key to make a retry safe",
+    "text": "invite: yeniden denemeyi güvenli kılmak için bir anahtarı tekrar kullanın"
+  },
+  "cmd.team.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.webhooks.opt.url": {
+    "en": "update: the new HTTPS address",
+    "text": "update: yeni HTTPS adresi"
+  },
+  "cmd.webhooks.opt.active": {
+    "en": "update: on or off (off pauses deliveries)",
+    "text": "update: on veya off (off teslimatları duraklatır)"
+  },
+  "cmd.webhooks.opt.events": {
+    "en": "Comma-separated event types (see `webhooks list`)",
+    "text": "Virgülle ayrılmış olay türleri (bkz. `webhooks list`)"
+  },
+  "cmd.webhooks.opt.description": {
+    "en": "Short note, up to 120 characters",
+    "text": "Kısa not, en fazla 120 karakter"
+  },
+  "cmd.webhooks.opt.limit": {
+    "en": "Deliveries to show, 1 to 100",
+    "text": "Gösterilecek teslimatlar, 1 ile 100 arası"
+  },
+  "cmd.webhooks.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.support.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.support.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.support.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.support.opt.status": {
+    "en": "Only open, pending or closed tickets",
+    "text": "Yalnızca açık, bekleyen veya kapalı talepler"
+  },
+  "cmd.support.opt.message": {
+    "en": "open: the text of the ticket (- reads stdin)",
+    "text": "open: talebin metni (- stdin'i okur)"
+  },
+  "cmd.support.opt.category": {
+    "en": "open: ticket category",
+    "text": "open: talep kategorisi"
+  },
+  "cmd.support.opt.priority": {
+    "en": "open: low, normal or high",
+    "text": "open: low, normal veya high"
+  },
+  "cmd.support.opt.server": {
+    "en": "open: a related server ID",
+    "text": "open: ilgili bir sunucunun kimliği"
+  },
+  "cmd.support.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.api-keys.opt.scope": {
+    "en": "read, servers or full (default full)",
+    "text": "read, servers veya full (varsayılan full)"
+  },
+  "cmd.api-keys.opt.expires": {
+    "en": "Expiry: 30d, 12h, a date (2027-01-31) or an ISO timestamp",
+    "text": "Sona erme: 30d, 12h, bir tarih (2027-01-31) veya bir ISO zaman damgası"
+  },
+  "cmd.api-keys.opt.allowed-ip": {
+    "en": "Only accept the key from this IP or CIDR, repeatable (up to 20)",
+    "text": "Anahtarı yalnızca bu IP'den veya CIDR'den kabul eder, tekrarlanabilir (en fazla 20)"
+  },
+  "cmd.api-keys.opt.permission": {
+    "en": "Limit the key to this permission (for example servers.view), repeatable",
+    "text": "Anahtarı bu izinle sınırlar (örneğin servers.view), tekrarlanabilir"
+  },
+  "cmd.api-keys.opt.endpoint": {
+    "en": "Bind the key to one serverless endpoint (ID): it can then only call that endpoint",
+    "text": "Anahtarı tek bir serverless uç noktasına (ID) bağlayın: o zaman yalnızca o uç noktayı çağırabilir"
+  },
+  "cmd.api-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.activity.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.activity.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.activity.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.activity.opt.category": {
+    "en": "signIn, team, keys, servers, billing or settings",
+    "text": "signIn, team, keys, servers, billing veya settings"
+  },
+  "cmd.activity.opt.actor": {
+    "en": "Only this actor (a member user id or an API key id)",
+    "text": "Yalnızca bu aktör (bir üyenin kullanıcı kimliği veya bir API anahtarı kimliği)"
+  },
+  "cmd.activity.opt.from": {
+    "en": "Start (inclusive)",
+    "text": "Başlangıç (dahil)"
+  },
+  "cmd.activity.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Bitiş (hariç)"
+  },
+  "cmd.notifications.opt.limit": {
+    "en": "inbox: 1 to 100 (default 20)",
+    "text": "inbox: 1 ile 100 arası (varsayılan 20)"
+  },
+  "cmd.notifications.opt.email": {
+    "en": "Email for this category: on or off",
+    "text": "Bu kategori için e-posta: on veya off"
+  },
+  "cmd.notifications.opt.in-app": {
+    "en": "In-app for this category: on or off",
+    "text": "Bu kategori için uygulama içi: on veya off"
+  },
+  "cmd.notifications.opt.webhook": {
+    "en": "Organization webhook for this category: on or off",
+    "text": "Bu kategori için kuruluş webhook'u: on veya off"
+  },
+  "group.Billing": {
+    "en": "Billing",
+    "text": "Faturalama"
+  },
+  "cmd.usage.opt.from": {
+    "en": "Start (inclusive), 2026-11-01 or a timestamp",
+    "text": "Başlangıç (dahil), 2026-11-01 veya bir zaman damgası"
+  },
+  "cmd.usage.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Bitiş (hariç)"
+  },
+  "cmd.usage.opt.by-day": {
+    "en": "Group by day instead of by server",
+    "text": "Sunucu yerine güne göre gruplar"
+  },
+  "cmd.usage.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.usage.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.usage.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.ledger.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.ledger.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.ledger.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.ledger.opt.type": {
+    "en": "topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "topup, usage, refund, adjustment, subscription_credit, promo veya reservation"
+  },
+  "cmd.ledger.opt.server": {
+    "en": "Only the charges and credits of this server",
+    "text": "Yalnızca bu sunucunun ücretleri ve kredileri"
+  },
+  "cmd.ledger.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "Bu tarihten veya zamandan itibaren (dahil), örn. 2026-11-01"
+  },
+  "cmd.ledger.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Bu tarihten veya zamandan önce (hariç)"
+  },
+  "cmd.ledger.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "PDF çıktı dosyası (varsayılan: apidly-statement-YYYY-MM.pdf veya apidly-receipt-ID.pdf)"
+  },
+  "cmd.ledger.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "PDF etiketlerinin dili (de gibi bir dil kodu; PDF yazı tipi çizemediğinde İngilizce)"
+  },
+  "cmd.invoices.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.invoices.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.invoices.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.invoices.opt.kind": {
+    "en": "topup, subscription or statement",
+    "text": "topup, subscription veya statement"
+  },
+  "cmd.invoices.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "Bu tarihten veya zamandan itibaren (dahil), örn. 2026-11-01"
+  },
+  "cmd.invoices.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Bu tarihten veya zamandan önce (hariç)"
+  },
+  "cmd.statements.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.statements.opt.all": {
+    "en": "Follow every page",
+    "text": "Her sayfayı izler"
+  },
+  "cmd.statements.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.statements.opt.csv": {
+    "en": "show: print the CSV download",
+    "text": "show: CSV indirmesini yazdırır"
+  },
+  "cmd.statements.opt.pdf": {
+    "en": "show: save the statement as a PDF file",
+    "text": "show: ekstreyi PDF dosyası olarak kaydeder"
+  },
+  "cmd.statements.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "PDF çıktı dosyası (varsayılan: apidly-statement-YYYY-MM.pdf veya apidly-receipt-ID.pdf)"
+  },
+  "cmd.statements.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "PDF etiketlerinin dili (de gibi bir dil kodu; PDF yazı tipi çizemediğinde İngilizce)"
+  },
+  "cmd.topup.opt.accept-terms": {
+    "en": "Confirm the express request and acknowledgement the console asks for",
+    "text": "Konsolun istediği açık talebi ve bilgilendirmeyi onaylar"
+  },
+  "cmd.topup.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Yeniden denemeyi güvenli kılmak için tekrar kullanın (varsayılan: rastgele)"
+  },
+  "cmd.budget.opt.monthly": {
+    "en": "Monthly budget in USD, or none",
+    "text": "USD cinsinden aylık bütçe veya none"
+  },
+  "cmd.budget.opt.alert": {
+    "en": "Comma-separated percent levels from 50, 80, 100",
+    "text": "50, 80, 100 değerlerinden virgülle ayrılmış yüzde eşikleri"
+  },
+  "cmd.budget.opt.hard-stop": {
+    "en": "Stop servers when the budget is reached",
+    "text": "Bütçeye ulaşıldığında sunucuları durdurur"
+  },
+  "cmd.budget.opt.no-hard-stop": {
+    "en": "Only alert at the budget",
+    "text": "Yalnızca bütçede uyarır"
+  },
+  "cmd.budget.opt.confirm-hard-stop": {
+    "en": "Acknowledge that a hard stop stops running servers",
+    "text": "Sert durdurmanın çalışan sunucuları durdurduğunu onaylar"
+  },
+  "cmd.budget.opt.low-balance": {
+    "en": "Warn when the balance falls below this many USD, or none",
+    "text": "Bakiye bu kadar USD'nin altına düştüğünde uyarır veya none"
+  },
+  "cmd.billing-details.summary": {
+    "en": "Show or change the billing name, address and tax ID",
+    "text": "Faturalama adını, adresi ve vergi kimliğini gösterir veya değiştirir"
+  },
+  "cmd.billing-details.opt.name": {
+    "en": "Billing name",
+    "text": "Faturalama adı"
+  },
+  "cmd.billing-details.opt.line1": {
+    "en": "Address line 1",
+    "text": "Adres satırı 1"
+  },
+  "cmd.billing-details.opt.line2": {
+    "en": "Address line 2",
+    "text": "Adres satırı 2"
+  },
+  "cmd.billing-details.opt.city": {
+    "en": "City",
+    "text": "Şehir"
+  },
+  "cmd.billing-details.opt.state": {
+    "en": "State or region",
+    "text": "Eyalet veya bölge"
+  },
+  "cmd.billing-details.opt.postal-code": {
+    "en": "Postal code",
+    "text": "Posta kodu"
+  },
+  "cmd.billing-details.opt.country": {
+    "en": "Country code",
+    "text": "Ülke kodu"
+  },
+  "cmd.billing-details.opt.tax-id": {
+    "en": "Tax or VAT id",
+    "text": "Vergi veya KDV kimliği"
+  },
+  "cmd.billing-details.opt.file": {
+    "en": "JSON with the fields to change (- for stdin)",
+    "text": "Değiştirilecek alanların JSON'u (stdin için -)"
+  },
+  "cmd.invoice.opt.out": {
+    "en": "Output file (default: apidly-invoice-ID.html; - prints it)",
+    "text": "Çıktı dosyası (varsayılan: apidly-invoice-ID.html; - yazdırır)"
+  },
+  "cmd.invoice.opt.lang": {
+    "en": "Label language (a locale code such as de)",
+    "text": "Etiket dili (de gibi bir dil kodu)"
+  },
+  "cmd.export.opt.group-by": {
+    "en": "usage: how rows are grouped (default instance)",
+    "text": "usage: satırların nasıl gruplanacağı (varsayılan instance)"
+  },
+  "cmd.export.opt.type": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "ledger: topup, usage, refund, adjustment, subscription_credit, promo veya reservation"
+  },
+  "cmd.export.opt.category": {
+    "en": "activity: signIn, team, keys, servers, billing or settings",
+    "text": "activity: signIn, team, keys, servers, billing veya settings"
+  },
+  "cmd.export.opt.actor": {
+    "en": "activity: a member user id or an API key id",
+    "text": "activity: bir üyenin kullanıcı kimliği veya bir API anahtarı kimliği"
+  },
+  "cmd.export.opt.from": {
+    "en": "Start (inclusive), e.g. 2026-11-01",
+    "text": "Başlangıç (dahil), ör. 2026-11-01"
+  },
+  "cmd.export.opt.to": {
+    "en": "End (usage and ledger: exclusive; activity: last day)",
+    "text": "Bitiş (usage ve ledger: hariç; activity: son gün)"
+  },
+  "cmd.export.opt.out": {
+    "en": "Output file (default: prints the file)",
+    "text": "Çıktı dosyası (varsayılan: dosyayı yazdırır)"
+  },
+  "cmd.refund.opt.reason": {
+    "en": "Why, 10 to 2000 characters",
+    "text": "Neden, 10 ile 2000 karakter"
+  },
+  "cmd.refund.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Kendi Idempotency-Key'iniz (onunla yapılan yeniden deneme asla tekrarlanmaz)"
+  },
+  "cmd.refund.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "h.output": {
+    "en": "Lists, pages and output",
+    "text": "Listeler, sayfalar ve çıktı"
+  },
+  "p.output.pages": {
+    "en": "Every list command takes `--limit N` (default 50), `--all` to follow every page, and `--cursor C` to continue from a `nextCursor`. When a list is cut short the command says so on stderr.",
+    "text": "Her liste komutu `--limit N` (varsayılan 50), her sayfayı izlemek için `--all` ve bir `nextCursor` değerinden devam etmek için `--cursor C` alır. Bir liste kısaltıldığında komut bunu stderr'de söyler."
+  },
+  "p.output.formats": {
+    "en": "`--output table` is the default. `--output json` (or `--json`) prints the API's own JSON, including `nextCursor`. `--output yaml` prints the same data as YAML. Errors go to stderr, as JSON when the output is not a table. Exit code `0` is success, `1` a failure, `2` a typing mistake, `3` from `apidly plan --detailed-exitcode` when applying would change something, and `130` when Ctrl-C interrupted a wait (the server is left as it is).",
+    "text": "`--output table` varsayılandır. `--output json` (veya `--json`) `nextCursor` dahil API'nin kendi JSON'unu yazdırır. `--output yaml` aynı verileri YAML olarak yazdırır. Hatalar stderr'e gider; çıktı tablo değilse JSON olarak. `0` çıkış kodu başarı, `1` başarısızlık, `2` yazım hatası anlamına gelir; `3`, uygulamak bir şeyi değiştirecekse `apidly plan --detailed-exitcode` komutundan gelir, `130` ise Ctrl-C bir beklemeyi kestiğinde döner (sunucu olduğu gibi kalır)."
+  },
+  "h.completion": {
+    "en": "Shell completion",
+    "text": "Kabuk tamamlama"
+  },
+  "p.completion": {
+    "en": "Generated from the same command table, so new commands and flags appear without any change to the scripts.",
+    "text": "Aynı komut tablosundan üretilir, böylece yeni komutlar ve bayraklar betiklerde hiçbir değişiklik olmadan görünür."
+  },
+  "h.errors": {
+    "en": "Errors",
+    "text": "Hatalar"
+  },
+  "p.errors.intro": {
+    "en": "Every API error prints the API's own sentence, the error code, a `Next:` line with the command to run where there is one, a help link when the API sends one, and the request id to quote to support. `--debug` also prints the raw response (address, status, headers and body). An unknown command suggests the closest one.",
+    "text": "Her API hatası API'nin kendi cümlesini, hata kodunu, varsa çalıştırılacak komutla bir `Next:` satırını, API gönderdiyse bir yardım bağlantısını ve desteğe iletilecek istek kimliğini yazdırır. `--debug` ham yanıtı da yazdırır (adres, durum, başlıklar ve gövde). Bilinmeyen bir komut en yakınını önerir."
+  },
+  "li.errors.key": {
+    "en": "Key missing or rejected: run `apidly init`.",
+    "text": "Anahtar yok veya reddedildi: `apidly init` çalıştırın."
+  },
+  "li.errors.balance": {
+    "en": "Balance too low: the message links to the billing page in the console. See [billing and balance](/docs/billing-and-balance).",
+    "text": "Bakiye çok düşük: mesaj konsolun faturalama sayfasına bağlanır. Bkz. [faturalama ve bakiye](/docs/billing-and-balance)."
+  },
+  "li.errors.rate": {
+    "en": "Too many requests: the message says how many seconds to wait. Limits are in the [API reference](/docs/api-reference#rate-limits).",
+    "text": "Çok fazla istek: mesaj kaç saniye beklemeniz gerektiğini söyler. Sınırlar [API başvurusunda](/docs/api-reference#hız-sınırları)."
+  },
+  "p.errors.delete": {
+    "en": "Deleting a server needs a key created by an owner or admin.",
+    "text": "Bir sunucuyu silmek, bir sahip veya yönetici tarafından oluşturulmuş bir anahtar gerektirir."
+  },
+  "h.settings": {
+    "en": "Settings",
+    "text": "Ayarlar"
+  },
+  "p.settings": {
+    "en": "`APIDLY_API_KEY` overrides the saved key. `--api-url`, `APIDLY_API_URL` or `apidly config set api-url URL` sets the address of the service, for example when you use your own domain.",
+    "text": "`APIDLY_API_KEY` kayıtlı anahtarı geçersiz kılar. `--api-url`, `APIDLY_API_URL` veya `apidly config set api-url URL` hizmet adresini ayarlar, örneğin kendi alan adınızı kullandığınızda."
+  },
+  "p.settings.sdks": {
+    "en": "For code instead of a shell, see the [SDKs](/docs/sdks).",
+    "text": "Kabuk yerine kod istiyorsanız bkz. [SDK'lar](/docs/sdks)."
+  },
+  "cmd.ledger.opt.type.off": {
+    "en": "topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "topup, usage, refund, adjustment, subscription_credit veya promo"
+  },
+  "cmd.export.opt.type.off": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "ledger: topup, usage, refund, adjustment, subscription_credit veya promo"
+  },
+  "cmd.recreate.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "Yazılı onayı atla (terminal dışında çalışırken gerekir)"
+  },
+  "cmd.recycle.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "Yazılı onayı atla (terminal dışında çalışırken gerekir)"
+  },
+  "cmd.clone.summary": {
+    "en": "Launch a copy of a server: same plan, template, disk, keys, variables and tags",
+    "text": "Bir sunucunun kopyasını başlatır: aynı plan, şablon, disk, anahtarlar, değişkenler ve etiketler"
+  },
+  "cmd.deployments.opt.label": {
+    "en": "again: a label for the new server (default: the same)",
+    "text": "again: yeni sunucu için bir ad (varsayılan: aynısı)"
+  },
+  "cmd.deployments.opt.idempotency-key": {
+    "en": "again: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "again: kendi Idempotency-Key değeriniz (onunla yapılan yeniden deneme asla tekrarlanmaz)"
+  },
+  "cmd.automation.opt.weeks": {
+    "en": "calendar: how many weeks ahead (1 to 12, default 4)",
+    "text": "calendar: kaç hafta ileri (1 ile 12 arası, varsayılan 4)"
+  },
+  "cmd.automation.opt.out": {
+    "en": "calendar: write to this file (default: print it)",
+    "text": "calendar: bu dosyaya yaz (varsayılan: yazdır)"
+  },
+  "cmd.clone.opt.label": {
+    "en": "Label of the copy (default: \"<label> copy\")",
+    "text": "Kopyanın adı (varsayılan: \"<label> copy\")"
+  },
+  "cmd.clone.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Kendi Idempotency-Key değeriniz (onunla yapılan yeniden deneme asla tekrarlanmaz)"
+  },
+  "cmd.usage.opt.by": {
+    "en": "Group by instance, day, gpu, member, template, tag (a server with several tags counts under each) or api-key (the key each server was launched with)",
+    "text": "instance, day, gpu, member, template, tag (birden çok etiketi olan sunucu her birinde sayılır) veya api-key (her sunucunun başlatıldığı anahtar) ile grupla"
+  },
+  "cmd.profile.summary": {
+    "en": "Show or change your display name, language and time zone",
+    "text": "Görünen adınızı, dilinizi ve saat diliminizi gösterin veya değiştirin"
+  },
+  "cmd.org.opt.ssh-key": {
+    "en": "defaults: SSH key preselected on every launch, repeatable; none = no key, unset = not chosen",
+    "text": "defaults: her başlatmada önceden seçili SSH anahtarı, tekrarlanabilir; none = anahtar yok, unset = seçilmedi"
+  },
+  "cmd.org.opt.auto-stop": {
+    "en": "defaults: stop new servers after HOURS of running (1 to 720); none = no automatic stop, unset = not chosen",
+    "text": "defaults: yeni sunucuları HOURS saat çalıştıktan sonra durdur (1 ile 720 arası); none = otomatik durdurma yok, unset = seçilmedi"
+  },
+  "cmd.org.opt.region": {
+    "en": "defaults: preferred region for plan suggestions (na, eu, ap, other); any = no preference",
+    "text": "defaults: önerilen planlar için tercih edilen bölge (na, eu, ap, other); any = tercih yok"
+  },
+  "cmd.profile.opt.name": {
+    "en": "set: display name (1 to 80 characters)",
+    "text": "set: görünen ad (1 ile 80 karakter arası)"
+  },
+  "cmd.profile.opt.locale": {
+    "en": "set: language of mail, for example de or pt-BR",
+    "text": "set: e-postaların dili, örneğin de veya pt-BR"
+  },
+  "cmd.profile.opt.time-zone": {
+    "en": "set: IANA time zone for dates in mail (Europe/Berlin), or utc",
+    "text": "set: e-postalardaki tarihler için IANA saat dilimi (Europe/Berlin) veya utc"
+  },
+  "cmd.servers.opt.clear": {
+    "en": "note: remove the note",
+    "text": "note: notu kaldır"
+  },
+  "cmd.sub-accounts.summary": {
+    "en": "List, create, limit, pause, resume and close sub-accounts of your organization",
+    "text": "Kuruluşunuzun alt hesaplarını listeleyin, oluşturun, sınırlayın, duraklatın, sürdürün ve kapatın"
+  },
+  "cmd.credit-transfers.summary": {
+    "en": "Move paid credit between your organization and its sub-accounts",
+    "text": "Ödenmiş krediyi kuruluşunuz ile alt hesapları arasında taşıyın"
+  },
+  "cmd.sign-ins.summary": {
+    "en": "Your recent sign-ins: time, method, network and device family (needs a full key)",
+    "text": "Son oturum açmalarınız: zaman, yöntem, ağ ve cihaz türü (full anahtar gerekir)"
+  },
+  "cmd.networks.summary": {
+    "en": "Networks your organization was used from in the last 90 days",
+    "text": "Kuruluşunuzun son 90 günde kullanıldığı ağlar"
+  },
+  "cmd.sub-accounts.opt.limit": {
+    "en": "create, set: monthly spending limit in US dollars, or none",
+    "text": "create, set: ABD doları cinsinden aylık harcama sınırı veya none"
+  },
+  "cmd.sub-accounts.opt.name": {
+    "en": "set: new name",
+    "text": "set: yeni ad"
+  },
+  "cmd.credit-transfers.opt.note": {
+    "en": "to, from: note on both statements (up to 200 characters)",
+    "text": "to, from: her iki ekstrede görünen not (en fazla 200 karakter)"
+  },
+  "cmd.sub-accounts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.credit-transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.credit-transfers.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Kendi Idempotency-Key'iniz (onunla yapılan yeniden deneme asla tekrarlanmaz)"
+  },
+  "cmd.webhooks.opt.format": {
+    "en": "json (signed envelope, default), slack, discord or teams (a short message posted to that app's incoming-webhook URL, no signature)",
+    "text": "json (imzalı zarf, varsayılan), slack, discord veya teams (uygulamanın gelen webhook URL'sine gönderilen kısa bir mesaj, imzasız)"
+  },
+  "cmd.promo.summary": {
+    "en": "Redeem a promo code (promotional credit, never refundable)",
+    "text": "Promosyon kodu kullan (promosyon kredisi, asla iade edilmez)"
+  },
+  "cmd.run.summary": {
+    "en": "Run an open model by name: we pick the template, the GPU and the disk, show the price, then start it",
+    "text": "Açık bir modeli adıyla çalıştırın: şablonu, GPU'yu ve diski biz seçer, fiyatı gösterir, sonra başlatırız"
+  },
+  "cmd.run.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "Çalışılan saat başına ödenecek en yüksek tutar, USD, disk dahil (örneğin 0.50)"
+  },
+  "cmd.run.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Ne kadar süre gerektiği: önceden fiyatlanır ve otomatik durdurma ayarlanır (varsayılan 2, 0.25 ile 720 arası)"
+  },
+  "cmd.run.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Otomatik durdurma ayarlamayın (siz durdurana kadar çalışır)"
+  },
+  "cmd.run.opt.label": {
+    "en": "Server label",
+    "text": "Sunucu etiketi"
+  },
+  "cmd.run.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Sunucunun çalışmasını beklemeyin"
+  },
+  "cmd.run.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Sunucu için beklenecek saniye (varsayılan 900)"
+  },
+  "cmd.run.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Onay istemez"
+  },
+  "cmd.endpoints.opt.session": {
+    "en": "invoke: sticky session; calls with the same ID reach the same worker (X-Session-Id)",
+    "text": "invoke: sabit oturum; aynı kimlikli çağrılar aynı worker'a ulaşır (X-Session-Id)"
+  },
+  "cmd.deploy.opt.self-stop": {
+    "en": "Give the server a key (GPU_SERVER_KEY) that can only stop or destroy this server, so a script can end it when done",
+    "text": "Sunucuya yalnızca bu sunucuyu durdurabilen veya silebilen bir anahtar (GPU_SERVER_KEY) verir, böylece bir betik iş bitince onu kapatabilir"
+  },
+  "cmd.endpoints.opt.keep-env": {
+    "en": "update: keep this stored variable as it is, repeatable (its value is never shown again); variables not kept and not in --env are removed",
+    "text": "update: bu kayıtlı değişkeni olduğu gibi korur, tekrarlanabilir (değeri bir daha gösterilmez); korunmayan ve --env içinde olmayan değişkenler kaldırılır"
+  },
+  "cmd.endpoints.opt.keep-other-env": {
+    "en": "update: keep every stored variable not named in --env/--env-file, so you change one value without sending the others",
+    "text": "update: --env/--env-file içinde adı geçmeyen tüm kayıtlı değişkenleri korur; böylece diğerlerini göndermeden tek bir değeri değiştirirsiniz"
+  },
+  "cmd.api-keys.opt.name": {
+    "en": "update: the new name",
+    "text": "update: yeni ad"
+  },
+  "cmd.api-keys.opt.any-ip": {
+    "en": "update: remove the IP allowlist",
+    "text": "update: izin verilen IP listesini kaldır"
+  },
+  "cmd.api-keys.opt.grace": {
+    "en": "rotate: how long the old secret keeps working: 0 (default, revoked at once), 30m, 1h ... up to 24h",
+    "text": "rotate: eski gizli anahtarın ne kadar süre çalışmaya devam edeceği: 0 (varsayılan, hemen iptal), 30m, 1h ... en fazla 24h"
+  },
+  "cmd.api-keys.opt.monthly-limit": {
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
+    "text": "create, limit: anahtarla başlatılan sunucular ve endpoint'ler için USD cinsinden aylık harcama limiti (none kaldırır). Limite ulaşıldığında anahtarla yeni başlatmalar reddedilir; çalışan sunucular durdurulmaz"
+  },
+  "cmd.endpoints.opt.model": {
+    "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",
+    "text": "create: --plan/--template/--disk yerine bir model kimliği (Hub kimliği, model sayfası adresi veya slug'ı); sunucu bunları seçer"
+  },
+  "cmd.endpoints.opt.hf-token-secret": {
+    "en": "create --model: name of a stored secret holding a Hub access token, for a gated model",
+    "text": "create --model: erişimi kısıtlı bir model için Hub erişim belirtecini tutan kayıtlı gizli anahtarın adı"
+  },
+  "cmd.endpoints.opt.dry-run": {
+    "en": "create --model: show the GPU, disk and hourly price that would be chosen, without creating anything",
+    "text": "create --model: hiçbir şey oluşturmadan seçilecek GPU'yu, diski ve saatlik fiyatı gösterir"
+  },
+  "cmd.schedule.summary": {
+    "en": "Schedule one action for a set time: start, stop or delete a server, or launch a saved request again",
+    "text": "Belirli bir saat için tek bir işlem planlayın: bir sunucuyu başlatın, durdurun veya silin ya da kayıtlı bir isteği yeniden başlatın"
+  },
+  "cmd.scoped-secrets.summary": {
+    "en": "List, set or delete secrets that only one template or endpoint can use (values are write-only)",
+    "text": "Yalnızca tek bir şablonun veya uç noktanın kullanabildiği gizli değerleri listeleyin, ayarlayın veya silin (değerler yalnızca yazılır)"
+  },
+  "cmd.schedule.opt.at": {
+    "en": "When: an ISO 8601 time with a zone, or +30m, +3h, +2d from now",
+    "text": "Ne zaman: bölgeli bir ISO 8601 saati ya da şu andan itibaren +30m, +3h, +2d"
+  },
+  "cmd.schedule.opt.tz": {
+    "en": "Time zone the console shows the time in (default: this computer's)",
+    "text": "Konsolun saati gösterdiği saat dilimi (varsayılan: bu bilgisayarınki)"
+  },
+  "cmd.schedule.opt.label": {
+    "en": "launch: name of the new server",
+    "text": "launch: yeni sunucunun adı"
+  },
+  "cmd.schedule.opt.server": {
+    "en": "ls: only this server",
+    "text": "ls: yalnızca bu sunucu"
+  },
+  "cmd.schedule.opt.status": {
+    "en": "ls: only this status",
+    "text": "ls: yalnızca bu durum"
+  },
+  "cmd.scoped-secrets.opt.template": {
+    "en": "Only launches of this template can use it",
+    "text": "Yalnızca bu şablonun başlatmaları kullanabilir"
+  },
+  "cmd.scoped-secrets.opt.endpoint": {
+    "en": "Only workers of this endpoint can use it",
+    "text": "Yalnızca bu uç noktanın worker'ları kullanabilir"
+  },
+  "cmd.schedule.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.scoped-secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.schedule.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Kendi Idempotency-Key'iniz (onunla yapılan yeniden deneme asla tekrarlanmaz)"
+  },
+  "cmd.alerts.summary": {
+    "en": "Notify-only alerts: GPU idle, disk or GPU memory full, server stopped, spend today",
+    "text": "Yalnızca bildirim veren uyarılar: GPU boşta, disk veya GPU belleği dolu, sunucu durdu, bugünkü harcama"
+  },
+  "cmd.alerts.opt.server": {
+    "en": "One server (default: every server of the organization)",
+    "text": "Tek bir sunucu (varsayılan: kuruluşun tüm sunucuları)"
+  },
+  "cmd.alerts.opt.percent": {
+    "en": "gpu_idle: under this (1-50); disk_full, gpu_memory: at or above (50-99)",
+    "text": "gpu_idle: bu değerin altında (1-50); disk_full, gpu_memory: bu değerde veya üstünde (50-99)"
+  },
+  "cmd.alerts.opt.minutes": {
+    "en": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 or 1440",
+    "text": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 veya 1440"
+  },
+  "cmd.alerts.opt.amount": {
+    "en": "spend_today: US dollars",
+    "text": "spend_today: ABD doları"
+  },
+  "cmd.alerts.opt.enabled": {
+    "en": "on or off",
+    "text": "on veya off"
+  },
+  "cmd.alerts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.plan.summary": {
+    "en": "Show what `apidly apply` would create, change or leave for an apidly.yaml file, and the price; changes nothing",
+    "text": "`apidly apply` komutunun bir apidly.yaml dosyası için neyi oluşturacağını, değiştireceğini veya bırakacağını ve fiyatı gösterir; hiçbir şeyi değiştirmez"
+  },
+  "cmd.apply.summary": {
+    "en": "Create and change what an apidly.yaml file describes, after showing the plan and asking",
+    "text": "Planı gösterip sorduktan sonra bir apidly.yaml dosyasının tarif ettiğini oluşturur ve değiştirir"
+  },
+  "cmd.plan.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "Dosya (varsayılan bu klasördeki apidly.yaml; stdin için -)"
+  },
+  "cmd.apply.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "Dosya (varsayılan bu klasördeki apidly.yaml; stdin için -)"
+  },
+  "cmd.plan.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Oluşturulacaklar saatte bu kadar ABD dolarından fazlaya mal olursa reddeder"
+  },
+  "cmd.apply.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Oluşturulacaklar saatte bu kadar ABD dolarından fazlaya mal olursa reddeder"
+  },
+  "cmd.plan.opt.prune": {
+    "en": "Show the servers of this stack that are no longer in the file as deleted",
+    "text": "Bu yığının artık dosyada olmayan sunucularını silinmiş olarak gösterir"
+  },
+  "cmd.plan.opt.detailed-exitcode": {
+    "en": "Exit with code 3 when apply would change something, 0 when it has nothing to do (1 is a failure, 2 a typing mistake)",
+    "text": "apply bir şeyi değiştirecekse 3 koduyla, yapacak bir şey yoksa 0 ile çık (1 başarısızlık, 2 yazım hatası)"
+  },
+  "cmd.apply.opt.prune": {
+    "en": "Also destroy the servers that carry this stack's tag but are no longer in the file",
+    "text": "Bu yığının etiketini taşıyan ama artık dosyada olmayan sunucuları da yok eder"
+  },
+  "cmd.apply.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.export.opt.stack": {
+    "en": "stack: the stack name to write (default main); servers of other stacks are left out",
+    "text": "stack: yazılacak yığının adı (varsayılan main); diğer yığınların sunucuları dışarıda kalır"
+  },
+  "cmd.volumes.opt.url": {
+    "en": "import: a public https:// address to download",
+    "text": "import: indirilecek herkese açık bir https:// adresi"
+  },
+  "cmd.volumes.opt.file-name": {
+    "en": "import --url: file name in the volume",
+    "text": "import --url: birimdeki dosya adı"
+  },
+  "cmd.volumes.opt.sha256": {
+    "en": "import --url: expected SHA-256 of the file",
+    "text": "import --url: dosyanın beklenen SHA-256 değeri"
+  },
+  "cmd.volumes.opt.hf": {
+    "en": "import: a Hugging Face repository id (owner/name)",
+    "text": "import: bir Hugging Face depo kimliği (sahip/ad)"
+  },
+  "cmd.volumes.opt.dataset": {
+    "en": "import --hf: the repository is a dataset",
+    "text": "import --hf: depo bir veri kümesi"
+  },
+  "cmd.volumes.opt.revision": {
+    "en": "import --hf: branch, tag or commit (default main)",
+    "text": "import --hf: dal, etiket veya commit (varsayılan main)"
+  },
+  "cmd.volumes.opt.bucket": {
+    "en": "import: id of the connection to your bucket",
+    "text": "import: bucket'ınıza giden bağlantının kimliği"
+  },
+  "cmd.volumes.opt.path": {
+    "en": "import --bucket: folder inside the bucket",
+    "text": "import --bucket: bucket içindeki klasör"
+  },
+  "cmd.volumes.opt.folder": {
+    "en": "import: folder inside the volume (default its root)",
+    "text": "import: birim içindeki klasör (varsayılan kök)"
+  },
+  "cmd.volumes.opt.expected-gb": {
+    "en": "import: expected size in GB, for the estimate",
+    "text": "import: tahmin için beklenen boyut (GB)"
+  },
+  "cmd.volumes.opt.max-minutes": {
+    "en": "import: the import machine is destroyed after this many minutes (10 to 360, default 60)",
+    "text": "import: içe aktarma makinesi bu kadar dakika sonra silinir (10 ile 360 arası, varsayılan 60)"
+  },
+  "cmd.volumes.opt.token-secret": {
+    "en": "import --hf: name of a secret holding an access token (gated or private repositories)",
+    "text": "import --hf: erişim belirteci tutan gizli değerin adı (erişimi kısıtlı veya özel depolar)"
+  },
+  "cmd.credit-transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "En fazla N öğe döndürür (varsayılan 50)"
+  },
+  "cmd.credit-transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Bir nextCursor değerinden devam eder"
+  },
+  "cmd.deploy.opt.dry-run": {
+    "en": "Check the request and show its price per hour (and anything that would refuse it, such as a low balance); creates nothing",
+    "text": "İsteği denetler ve saatlik fiyatını (ve düşük bakiye gibi onu reddettirecek her şeyi) gösterir; hiçbir şey oluşturmaz"
+  },
+  "cmd.ssh-config.summary": {
+    "en": "Print SSH config entries for your running servers, or keep them in ~/.ssh/config (then `ssh ID` just works)",
+    "text": "Çalışan sunucularınız için SSH yapılandırma girdilerini yazdırır veya ~/.ssh/config içinde tutar (sonra `ssh ID` doğrudan çalışır)"
+  },
+  "cmd.ssh-config.opt.identity": {
+    "en": "Private key file to add as IdentityFile",
+    "text": "IdentityFile olarak eklenecek özel anahtar dosyası"
+  },
+  "cmd.ssh-config.opt.write": {
+    "en": "Keep the entries in a marked block of the SSH config file; a later run replaces only that block",
+    "text": "Girdileri SSH yapılandırma dosyasının işaretli bir bloğunda tutar; sonraki çalıştırma yalnızca o bloğu değiştirir"
+  },
+  "cmd.ssh-config.opt.file": {
+    "en": "--write: config file to update (default ~/.ssh/config)",
+    "text": "--write: güncellenecek yapılandırma dosyası (varsayılan ~/.ssh/config)"
+  },
+  "cmd.servers.opt.watch": {
+    "en": "List: redraw the list every 5 seconds until Ctrl-C",
+    "text": "Liste: Ctrl-C'ye kadar listeyi her 5 saniyede bir yeniden çizer"
+  },
+  "cmd.templates.opt.search": {
+    "en": "List: only templates whose name, slug, summary, image or category contains this text",
+    "text": "Liste: yalnızca adı, slug'ı, özeti, image'ı veya kategorisi bu metni içeren şablonlar"
+  },
+  "cmd.templates.opt.category": {
+    "en": "List: only this category (base, llm, image, notebook, training or custom)",
+    "text": "Liste: yalnızca bu kategori (base, llm, image, notebook, training veya custom)"
+  },
+  "cmd.templates.opt.own": {
+    "en": "List: only your organization's own templates",
+    "text": "Liste: yalnızca kuruluşunuzun kendi şablonları"
+  },
+  "cmd.templates.opt.builtin": {
+    "en": "List: only the public catalogue",
+    "text": "Liste: yalnızca herkese açık katalog"
+  },
+  "cmd.templates.opt.vram": {
+    "en": "List: only templates that run on a GPU with this much memory (GB)",
+    "text": "Liste: yalnızca bu kadar belleğe sahip bir GPU'da çalışan şablonlar (GB)"
+  },
+  "cmd.usage.opt.server": {
+    "en": "Only this server's compute and disk charges (with --by instance or day)",
+    "text": "Yalnızca bu sunucunun işlem ve disk ücretleri (--by instance veya day ile)"
+  },
+  "cmd.balance.opt.below": {
+    "en": "Exit with code 3 when the balance is below this many US dollars (scripts, cron); with --watch, stop at the first reading below it",
+    "text": "Bakiye bu kadar ABD dolarının altındaysa 3 koduyla çık (betikler, cron); --watch ile altındaki ilk okumada dur"
+  },
+  "cmd.balance.opt.watch": {
+    "en": "Read the balance again every 60 seconds (or --interval) until Ctrl-C",
+    "text": "Bakiyeyi Ctrl-C'ye kadar her 60 saniyede (veya --interval) bir yeniden oku"
+  },
+  "cmd.balance.opt.interval": {
+    "en": "--watch: seconds between readings, 10 to 3600",
+    "text": "--watch: okumalar arasındaki saniye, 10 ile 3600 arası"
+  },
+  "cmd.billing.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sorma"
+  },
+  "cmd.avoided-machines.summary": {
+    "en": "Never place your servers on a machine again: mark one by its server, list, remove",
+    "text": "Sunucularınızı bir makineye bir daha asla yerleştirmeyin: makineyi sunucusu üzerinden işaretleyin, listeleyin, kaldırın"
+  },
+  "cmd.avoided-machines.opt.reason": {
+    "en": "Why you avoid it, for your own list (up to 200 characters)",
+    "text": "Neden kaçındığınız, kendi listeniz için (en fazla 200 karakter)"
+  },
+  "cmd.ssh-keys.opt.site": {
+    "en": "Where `import` reads the public keys: github (default) or gitlab",
+    "text": "`import` komutunun açık anahtarları okuduğu yer: github (varsayılan) veya gitlab"
+  },
+  "cmd.avoided-machines.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.endpoints.opt.keep-request": {
+    "en": "submit: keep the request after the job ends, so retry-job can send it again",
+    "text": "submit: iş bittikten sonra isteği sakla, böylece retry-job onu yeniden gönderebilir"
+  },
+  "cmd.endpoints.opt.wait": {
+    "en": "job: wait until the job has ended (each call waits up to 60 seconds on the server)",
+    "text": "job: iş bitene kadar bekle (her çağrı sunucuda en fazla 60 saniye bekler)"
+  },
+  "cmd.endpoints.opt.wait-timeout": {
+    "en": "job --wait: give up after this many seconds, 1 to 86400 (default 600)",
+    "text": "job --wait: bu kadar saniye sonra vazgeç, 1 ile 86400 arası (varsayılan 600)"
+  },
+  "cmd.endpoints.opt.older-than": {
+    "en": "purge: only jobs that have waited at least this many seconds, 0 to 3600",
+    "text": "purge: yalnızca en az bu kadar saniyedir bekleyen işler, 0 ile 3600 arası"
+  },
+  "cmd.endpoints.opt.idempotency-key": {
+    "en": "retry-job: repeat with the same key to get the same new job instead of a second one",
+    "text": "retry-job: ikinci bir iş yerine aynı yeni işi almak için aynı anahtarla tekrarla"
+  },
+  "cmd.servers.opt.file": {
+    "en": "export: write the launch file to FILE (default: print it; - also prints)",
+    "text": "export: başlatma dosyasını FILE'a yazar (varsayılan: yazdırır; - de yazdırır)"
+  },
+  "cmd.deploy.opt.file": {
+    "en": "Launch file (a `POST /servers` body, such as the one `apidly servers export ID` writes; - for stdin); options given as well win",
+    "text": "Başlatma dosyası (`apidly servers export ID` komutunun yazdığı gibi bir `POST /servers` gövdesi; stdin için -); ayrıca verilen seçenekler önceliklidir"
+  },
+  "cmd.gateway.opt.clear": {
+    "en": "With allow: remove the IP allowlist (anyone may reach the address again)",
+    "text": "allow ile: IP izin listesini kaldırır (herkes adrese yeniden ulaşabilir)"
+  },
+  "cmd.team.opt.clear": {
+    "en": "limit: remove the member's spending limit",
+    "text": "limit: üyenin harcama sınırını kaldırır"
+  },
+  "cmd.endpoints.opt.window": {
+    "en": "metrics: time window, 1h, 24h or 7d (default 24h; same as --range)",
+    "text": "metrics: zaman aralığı, 1h, 24h veya 7d (varsayılan 24h; --range ile aynı)"
+  },
+  "cmd.endpoints.opt.worker": {
+    "en": "logs: only this worker (its server id)",
+    "text": "logs: yalnızca bu worker (sunucu kimliği)"
+  },
+  "cmd.endpoints.opt.monthly-cap": {
+    "en": "Hard monthly spending cap in USD (the endpoint pauses itself at it), or none",
+    "text": "USD cinsinden kesin aylık harcama sınırı (endpoint bu sınırda kendini duraklatır) veya none"
+  },
+  "cmd.update.summary": {
+    "en": "Check for a newer CLI and install it (checksum verified)",
+    "text": "Daha yeni bir CLI olup olmadığına bakar ve onu kurar (sağlama toplamı doğrulanır)"
+  },
+  "cmd.config.opt.yes": {
+    "en": "Do not ask before removing a profile",
+    "text": "Bir profili kaldırmadan önce sormaz"
+  },
+  "cmd.update.opt.check": {
+    "en": "Only say whether a newer version is out (exit 3 if so)",
+    "text": "Yalnızca daha yeni bir sürüm çıkıp çıkmadığını söyler (çıktıysa çıkış kodu 3)"
+  },
+  "cmd.update.opt.print": {
+    "en": "Print the download and install commands, run nothing",
+    "text": "İndirme ve kurulum komutlarını yazdırır, hiçbir şey çalıştırmaz"
+  },
+  "cmd.update.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.servers.opt.for": {
+    "en": "wait: the state to wait for, running (default), stopped or destroyed",
+    "text": "wait: beklenen durum: running (varsayılan), stopped veya destroyed"
+  },
+  "cmd.servers.opt.timeout": {
+    "en": "wait: give up after this many seconds (default 600)",
+    "text": "wait: bu kadar saniyeden sonra beklemeyi bırakır (varsayılan 600)"
+  },
+  "cmd.plans.opt.query": {
+    "en": "All filters as one line, for example 'vram>=24 gpus>=2 price<1.5' (keys: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)",
+    "text": "Tüm filtreler tek satırda, örneğin 'vram>=24 gpus>=2 price<1.5' (anahtarlar: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)"
+  },
+  "cmd.endpoints.opt.resume-at-new-month": {
+    "en": "on: an endpoint paused by its monthly cap resumes by itself when a new month starts below the cap; off (default): it stays paused",
+    "text": "on: aylık sınırı tarafından duraklatılan bir endpoint, yeni ay sınırın altında başladığında kendiliğinden devam eder; off (varsayılan): duraklatılmış kalır"
+  },
+  "cmd.endpoints.opt.release-stopped-at-cap": {
+    "en": "on: a stopped endpoint releases its stopped workers at the monthly cap, so their disks stop billing; off (default): they are kept",
+    "text": "on: durdurulmuş bir endpoint, aylık sınırda durdurulmuş worker'larını serbest bırakır ve diskleri artık ücretlendirilmez; off (varsayılan): tutulurlar"
+  },
+  "cmd.variable-sets.summary": {
+    "en": "Save named sets of environment variables (secret values included) and attach them to a launch (values are write-only)",
+    "text": "Adlandırılmış ortam değişkeni kümelerini (gizli değerler dahil) kaydedin ve bir başlatmaya ekleyin (değerler yalnızca yazılabilir)"
+  },
+  "cmd.__complete.summary": {
+    "en": "Words for shell completion (used by the completion scripts)",
+    "text": "Kabuk tamamlama sözcükleri (tamamlama betikleri kullanır)"
+  },
+  "cmd.deploy.opt.var-set": {
+    "en": "Attach a saved variable set (id or name, `apidly variable-sets`), repeatable up to 5; a later one wins, --env wins over all",
+    "text": "Kayıtlı bir değişken kümesi ekleyin (kimlik veya ad, `apidly variable-sets`), 5 kereye kadar tekrarlanabilir; sonraki kazanır, --env hepsine üstün gelir"
+  },
+  "cmd.logs.opt.since": {
+    "en": "Only lines timed at or after TIME: 2026-11-24T10:00:00Z or 15m, 2h, 1d back (applies to lines that start with a date-time and its zone)",
+    "text": "Yalnızca TIME anından itibaren zamanlı satırlar: 2026-11-24T10:00:00Z veya 15m, 2h, 1d öncesi (tarih, saat ve saat dilimiyle başlayan satırlara uygulanır)"
+  },
+  "cmd.logs.opt.until": {
+    "en": "Only lines timed before TIME (same forms as --since)",
+    "text": "Yalnızca TIME öncesi zamanlı satırlar (--since ile aynı biçimler)"
+  },
+  "cmd.volumes.opt.dest": {
+    "en": "upload: folder inside the volume (default its root)",
+    "text": "upload: birim içindeki klasör (varsayılan kökü)"
+  },
+  "cmd.volumes.opt.template": {
+    "en": "upload: template of the short-lived server (default ubuntu-cuda)",
+    "text": "upload: kısa ömürlü sunucunun şablonu (varsayılan ubuntu-cuda)"
+  },
+  "cmd.volumes.opt.ssh-key": {
+    "en": "upload: SSH key id for the short-lived server (default: the organization's default keys, or your only key)",
+    "text": "upload: kısa ömürlü sunucu için SSH anahtarı kimliği (varsayılan: kuruluşun varsayılan anahtarları veya tek anahtarınız)"
+  },
+  "cmd.volumes.opt.identity": {
+    "en": "upload: private key file passed to scp -i",
+    "text": "upload: scp -i komutuna verilen özel anahtar dosyası"
+  },
+  "cmd.volumes.opt.recursive": {
+    "en": "upload: copy a directory",
+    "text": "upload: bir klasör kopyalar"
+  },
+  "cmd.volumes.opt.timeout": {
+    "en": "upload: seconds to wait for the short-lived server to start (default 600)",
+    "text": "upload: kısa ömürlü sunucunun başlaması için beklenecek saniye (varsayılan 600)"
+  },
+  "cmd.variable-sets.opt.env-file": {
+    "en": "create, update: file of KEY=VALUE lines (- reads stdin); values are never taken from arguments",
+    "text": "create, update: KEY=VALUE satırlarından oluşan dosya (- stdin okur); değerler asla argümanlardan alınmaz"
+  },
+  "cmd.variable-sets.opt.unset": {
+    "en": "update: remove this variable from the set",
+    "text": "update: bu değişkeni kümeden kaldırır"
+  },
+  "cmd.variable-sets.opt.name": {
+    "en": "update: rename the set",
+    "text": "update: kümeyi yeniden adlandırır"
+  },
+  "cmd.variable-sets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Sormaz"
+  },
+  "cmd.plans.opt.max-vram": {
+    "en": "Maximum VRAM of each GPU in GB (filtered by the API)",
+    "text": "Her GPU'nun azami VRAM'i (GB) (API filtreler)"
+  },
+  "cmd.plans.opt.min-gpus": {
+    "en": "At least N GPUs per server (filtered by the API)",
+    "text": "Sunucu başına en az N GPU (API filtreler)"
+  },
+  "cmd.plans.opt.max-gpus": {
+    "en": "At most N GPUs per server (filtered by the API)",
+    "text": "Sunucu başına en fazla N GPU (API filtreler)"
+  },
+  "cmd.servers.opt.budget": {
+    "en": "benchmark: seconds the tests may take, 60 to 900 (default 240)",
+    "text": "benchmark: testlerin sürebileceği saniye, 60 ile 900 arası (varsayılan 240)"
+  },
+  "cmd.servers.opt.identity": {
+    "en": "benchmark: private key file passed to ssh -i",
+    "text": "benchmark: ssh -i'ye verilen özel anahtar dosyası"
+  },
+  "cmd.servers.opt.no-save": {
+    "en": "benchmark: print the result without recording it",
+    "text": "benchmark: sonucu kaydetmeden yazdır"
+  },
+  "cmd.servers.opt.print": {
+    "en": "benchmark: print the ssh command instead of running it",
+    "text": "benchmark: ssh komutunu çalıştırmak yerine yazdır"
+  },
+  "cmd.servers.opt.preview": {
+    "en": "bulk --tag: list the servers the tags select and change nothing",
+    "text": "bulk --tag: etiketlerin seçtiği sunucuları listele ve hiçbir şeyi değiştirme"
+  },
+  "cmd.deployments.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Kayıtlı değeri silinmiş bir değişken için yeniden girilen değer (secret_values_cleared), KEY=VALUE, tekrarlanabilir"
+  },
+  "cmd.deployments.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Bu KEY=VALUE satırlarını FILE dosyasından oku (stdin için -); --env önceliklidir"
+  },
+  "cmd.clone.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Kayıtlı değeri silinmiş bir değişken için yeniden girilen değer (secret_values_cleared), KEY=VALUE, tekrarlanabilir"
+  },
+  "cmd.clone.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Bu KEY=VALUE satırlarını FILE dosyasından oku (stdin için -); --env önceliklidir"
+  }
+}

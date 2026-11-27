@@ -1,0 +1,2622 @@
+{
+  "page.title": {
+    "en": "Command-line tool",
+    "text": "Komentorivityökalu"
+  },
+  "page.description": {
+    "en": "Install the apidly command, sign in with an API key and manage servers, endpoints, storage, keys, billing and teams from your terminal or scripts.",
+    "text": "Asenna apidly-komento, kirjaudu sisään API-avaimella ja hallitse palvelimia, päätepisteitä, tallennustilaa, avaimia, laskutusta ja tiimejä päätteestäsi tai skripteistäsi."
+  },
+  "p.intro": {
+    "en": "The `apidly` command does from a terminal what the console does: list prices, deploy servers, open SSH sessions, read logs, run serverless endpoints, manage storage, keys, budget and billing. It uses the [public API](/docs/api-reference) and an [API key](/docs/api-keys), and covers every operation in the API. It needs Node 18 or newer and has no other dependencies.",
+    "text": "Komento `apidly` tekee päätteestä sen, minkä konsoli tekee: listaa hinnat, ottaa palvelimia käyttöön, avaa SSH-istuntoja, lukee lokeja, ajaa serverless-päätepisteitä sekä hallitsee tallennustilaa, avaimia, budjettia ja laskutusta. Se käyttää [julkista API:a](/docs/api-reference) ja [API-avainta](/docs/api-keys) ja kattaa jokaisen API:n toiminnon. Se tarvitsee Noden version 18 tai uudemman eikä sillä ole muita riippuvuuksia."
+  },
+  "h.install": {
+    "en": "Install and sign in",
+    "text": "Asennus ja sisäänkirjautuminen"
+  },
+  "p.install.download": {
+    "en": "The CLI is not on the npm registry yet. Download it from this site, check it against the checksum list and install the file. You need Node 18 or newer.",
+    "text": "CLI ei ole vielä npm-rekisterissä. Lataa se tältä sivustolta, tarkista se tarkistussummaluettelosta ja asenna tiedosto. Tarvitset Noden version 18 tai uudemman."
+  },
+  "p.install.checksum": {
+    "en": "The checksum catches a damaged or truncated download. The file and the list come from the same site, so it is not a defence against that site itself being compromised. `https://apidly.com/downloads/latest.json` lists the current version and the hash of every file; to update, repeat the commands with the new file name.",
+    "text": "Tarkistussumma havaitsee vioittuneen tai katkenneen latauksen. Tiedosto ja luettelo tulevat samalta sivustolta, joten se ei suojaa siltä, että itse sivusto on vaarantunut. Osoite `https://apidly.com/downloads/latest.json` listaa nykyisen version ja jokaisen tiedoston tiivisteen; päivitä toistamalla komennot uudella tiedostonimellä."
+  },
+  "p.install.npm": {
+    "en": "npm 11 and older can also install straight from the address that always points at the newest release; npm 12 refuses remote addresses unless you add `--allow-remote=root`:",
+    "text": "npm 11 ja vanhemmat voivat myös asentaa suoraan osoitteesta, joka osoittaa aina uusimpaan julkaisuun; npm 12 hylkää etäosoitteet, ellet lisää `--allow-remote=root`:"
+  },
+  "p.install.planned": {
+    "en": "Packages on the npm registry (`@apidly/cli`) and on PyPI are planned; this page will change when they exist.",
+    "text": "Paketit npm-rekisteriin (`@apidly/cli`) ja PyPI:hin ovat suunnitteilla; tämä sivu muuttuu, kun ne ovat olemassa."
+  },
+  "p.install.init": {
+    "en": "`apidly init` is the guided first run. It says where to create a key in the console (API keys), asks for it (the text is hidden), checks it, and saves it in `~/.config/apidly/config.json`, readable only by you. If you have no SSH key registered yet it offers to upload `~/.ssh/id_ed25519.pub` (or the file you name with `--ssh-key-file`), then shows your balance and the cheapest server in stock. When stdin is not a terminal it asks nothing: pass `--key KEY` (or set `APIDLY_API_KEY`) and `--upload-ssh-key` if you want the key uploaded; without a key it stops with exit code 1. `apidly login` only saves a key. For CI, set the `APIDLY_API_KEY` environment variable instead. `apidly logout` removes the saved key.",
+    "text": "`apidly init` on opastettu ensimmäinen käynnistys. Se kertoo, missä konsolissa luodaan avain (API-avaimet), kysyy sitä (teksti on piilossa), tarkistaa sen ja tallentaa sen tiedostoon `~/.config/apidly/config.json`, jota vain sinä voit lukea. Jos sinulla ei vielä ole rekisteröityä SSH-avainta, se tarjoutuu lataamaan tiedoston `~/.ssh/id_ed25519.pub` (tai `--ssh-key-file`-valitsimella antamasi tiedoston) ja näyttää sitten saldosi ja halvimman vapaan palvelimen. Kun stdin ei ole pääte, se ei kysy mitään: anna `--key KEY` (tai aseta `APIDLY_API_KEY`) ja `--upload-ssh-key`, jos haluat avaimen ladattavaksi; ilman avainta se pysähtyy paluukoodilla 1. `apidly login` vain tallentaa avaimen. CI:ssä aseta sen sijaan ympäristömuuttuja `APIDLY_API_KEY`. `apidly logout` poistaa tallennetun avaimen."
+  },
+  "p.install.scopes": {
+    "en": "What a command may do depends on the scope of the key: `read` lists and shows, `servers` also starts, stops and deploys, `full` does everything its creator may do. See [API keys](/docs/api-keys).",
+    "text": "Se, mitä komento saa tehdä, riippuu avaimen laajuudesta: `read` listaa ja näyttää, `servers` myös käynnistää, pysäyttää ja ottaa käyttöön, `full` tekee kaiken, minkä sen luoja saa tehdä. Katso [API-avaimet](/docs/api-keys)."
+  },
+  "p.install.doctor": {
+    "en": "Something not working? Run `apidly doctor`. It checks the version, your saved key, the connection to the API, your balance and your SSH keys, and says how to fix what is wrong. `apidly doctor --offline` skips the checks that need the network.",
+    "text": "Eikö jokin toimi? Aja `apidly doctor`. Se tarkistaa version, tallennetun avaimesi, yhteyden API:in, saldosi ja SSH-avaimesi ja kertoo, miten korjaat vian. `apidly doctor --offline` ohittaa verkkoa tarvitsevat tarkistukset."
+  },
+  "h.up": {
+    "en": "From a goal to a running server",
+    "text": "Tavoitteesta käynnissä olevaan palvelimeen"
+  },
+  "p.up.goal": {
+    "en": "`apidly up GOAL` chooses the app and the server the same way Quick start in the console does: the goals are `chat`, `images`, `notebook`, `train` and `api` (also `transcribe` and `server`). It prints the server, the price per hour while it runs, the cost for the hours you asked for (`--hours`, default 2) and what the disk costs while the server is stopped, and asks before it starts anything (`--yes` skips the question). `--budget` is the most you want to pay per running hour, disk included; when nothing fits within it, the cheapest server that fits is shown and marked as over the budget.",
+    "text": "`apidly up GOAL` valitsee sovelluksen ja palvelimen samalla tavalla kuin konsolin pika-aloitus: tavoitteet ovat `chat`, `images`, `notebook`, `train` ja `api` (myös `transcribe` ja `server`). Se näyttää palvelimen, tuntihinnan käynnin aikana, pyytämiesi tuntien hinnan (`--hours`, oletus 2) ja levyn hinnan palvelimen ollessa pysäytettynä, ja kysyy ennen kuin käynnistää mitään (`--yes` ohittaa kysymyksen). `--budget` on suurin summa, jonka haluat maksaa käyntitunnilta levy mukaan lukien; jos mikään ei mahdu, halvin sopiva palvelin näytetään budjetin ylittävänä."
+  },
+  "p.up.autostop": {
+    "en": "The server gets an automatic stop after `--hours` of running (`--no-auto-stop` leaves it off; the disk is kept when it stops). The command then waits with one progress line and prints the address to open and the sign-in. Ctrl-C ends the waiting only: the server keeps starting, and the command prints how to stop it. `--detach` does not wait at all.",
+    "text": "Palvelin saa automaattisen pysäytyksen, kun se on ollut käynnissä `--hours` (`--no-auto-stop` jättää sen pois; levy säilyy pysäytettäessä). Sen jälkeen komento odottaa yhdellä edistymisrivillä ja tulostaa avattavan osoitteen ja kirjautumistiedot. Ctrl-C lopettaa vain odottamisen: palvelin jatkaa käynnistymistä, ja komento kertoo, miten sen voi pysäyttää. `--detach` ei odota lainkaan."
+  },
+  "p.up.status": {
+    "en": "`apidly status` is one screen: balance and how long it lasts, every server with its cost so far and when it stops by itself, and what needs you: a low balance, a running server without an automatic stop, a launch that failed with \"Try instead\" commands for servers that are in stock.",
+    "text": "`apidly status` on yksi näkymä: saldo ja kuinka kauan se riittää, jokainen palvelin kuluineen tähän asti ja milloin se pysähtyy itsestään, ja mikä vaatii huomiotasi: matala saldo, käynnissä oleva palvelin ilman automaattista pysäytystä, epäonnistunut käynnistys \"Try instead\" -komentoineen saatavilla oleville palvelimille."
+  },
+  "p.up.all": {
+    "en": "`apidly stop --all` and `apidly destroy --all` list the servers they would touch and what keeps costing money (a stopped server still pays for its disk) before they ask. `--older-than 2h` keeps only servers created at least that long ago.",
+    "text": "`apidly stop --all` ja `apidly destroy --all` listaavat palvelimet, joihin ne kohdistuisivat, ja mikä maksaa edelleen (pysäytetty palvelin maksaa yhä levystään), ennen kuin kysyvät. `--older-than 2h` jättää vain palvelimet, jotka on luotu vähintään niin kauan sitten."
+  },
+  "h.deploy": {
+    "en": "Deploy a server",
+    "text": "Palvelimen käyttöönotto"
+  },
+  "p.deploy.confirm": {
+    "en": "Before it sends anything, `deploy` shows the hourly price and the storage price and asks you to confirm. Add `--yes` to skip the question in scripts. If your organization [requires approval](/docs/why-was-my-request-reviewed) for new servers, the command says the request is waiting; nothing is charged until an owner or admin approves it.",
+    "text": "Ennen kuin mitään lähetetään, `deploy` näyttää tuntihinnan ja tallennustilan hinnan ja pyytää vahvistusta. Lisää `--yes`, jos haluat ohittaa kysymyksen skripteissä. Jos organisaatiosi [vaatii hyväksynnän](/docs/why-was-my-request-reviewed) uusille palvelimille, komento kertoo pyynnön odottavan; mitään ei veloiteta ennen kuin omistaja tai ylläpitäjä hyväksyy sen."
+  },
+  "p.deploy.env": {
+    "en": "`--env-file FILE` reads `KEY=VALUE` lines (comments, `export` and quotes are understood); `--env K=V` overrides single values. Placement flags (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) narrow which machines may be used. `--wait` (also on `start` and `stop`) polls until the server is `running` or `stopped`; it stops with an error if the server fails or if `--timeout` seconds (default 600) pass. Progress goes to stderr, so a script can still read stdout.",
+    "text": "`--env-file FILE` lukee `KEY=VALUE`-rivejä (kommentit, `export` ja lainausmerkit ymmärretään); `--env K=V` ohittaa yksittäisiä arvoja. Sijoittelulippujen (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) avulla rajataan, mitä koneita voidaan käyttää. `--wait` (myös komennoissa `start` ja `stop`) kyselee, kunnes palvelin on `running` tai `stopped`; se pysähtyy virheeseen, jos palvelin epäonnistuu tai jos `--timeout` sekuntia (oletus 600) kuluu. Eteneminen menee stderr:iin, joten skripti voi yhä lukea stdoutia."
+  },
+  "p.deploy.idempotency": {
+    "en": "`deploy` and `topup` send an `Idempotency-Key` so a retry cannot create a second server or checkout. The command makes one up; pass `--idempotency-key KEY` to reuse your own.",
+    "text": "`deploy` ja `topup` lähettävät `Idempotency-Key`-avaimen, jotta uusinta ei voi luoda toista palvelinta tai maksua. Komento keksii sellaisen; anna `--idempotency-key KEY`, jos haluat käyttää omaasi."
+  },
+  "p.deploy.filters": {
+    "en": "The plan catalogue is filtered in two places. The API applies `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` and `--availability`, and orders by `recommended`, `price`, `perf`, `perf-per-dollar` or `vram`. `plans` applies `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` and the remaining sort keys (`price-desc`, `ram`, `cpu`, `gpus`, `name`) itself on what comes back.",
+    "text": "Pakettikatalogi suodatetaan kahdessa paikassa. API soveltaa lippuja `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` ja `--availability` ja järjestää arvolla `recommended`, `price`, `perf`, `perf-per-dollar` tai `vram`. `plans` soveltaa itse lippuja `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` ja muita järjestysavaimia (`price-desc`, `ram`, `cpu`, `gpus`, `name`) palautuneeseen tulokseen."
+  },
+  "h.bulk": {
+    "en": "Several servers at once",
+    "text": "Useita palvelimia kerralla"
+  },
+  "p.bulk.ids": {
+    "en": "`start`, `stop`, `restart`, `reboot`, `recreate` and `destroy` take any number of ids. They run in order, a failure does not stop the rest, and the exit code is `1` if any id failed. `apidly servers start|stop|...` is the same command; `servers` also routes `create`, `logs`, `exec`, `ssh`, `scp` and `automation`.",
+    "text": "`start`, `stop`, `restart`, `reboot`, `recreate` ja `destroy` ottavat minkä tahansa määrän tunnisteita. Ne suoritetaan järjestyksessä, yksi epäonnistuminen ei pysäytä muita, ja poistumiskoodi on `1`, jos jokin tunniste epäonnistui. `apidly servers start|stop|...` on sama komento; `servers` ohjaa myös komennot `create`, `logs`, `exec`, `ssh`, `scp` ja `automation`."
+  },
+  "p.bulk.reboot": {
+    "en": "`reboot` is `restart`: the API has one restart action.",
+    "text": "`reboot` on `restart`: API:ssa on yksi uudelleenkäynnistystoiminto."
+  },
+  "h.secrets": {
+    "en": "Secrets are never arguments",
+    "text": "Salaisuudet eivät koskaan ole argumentteja"
+  },
+  "p.secrets.intro": {
+    "en": "Values for secrets and registry tokens are read from a hidden prompt or from stdin, never from an argument, because arguments end up in shell history and the process list:",
+    "text": "Salaisuuksien ja rekisteritunnisteiden arvot luetaan piilotetusta kehotteesta tai stdinistä, ei koskaan argumentista, koska argumentit päätyvät komentotulkin historiaan ja prosessiluetteloon:"
+  },
+  "p.secrets.printed": {
+    "en": "The only secrets the CLI ever prints are the ones the API returns once, when you create them: a new API key (`api-keys create`) and a webhook signing secret (`webhooks add`). Store them then.",
+    "text": "Ainoat salaisuudet, jotka CLI koskaan tulostaa, ovat ne, jotka API palauttaa kerran luotaessa: uusi API-avain (`api-keys create`) ja webhookin allekirjoitussalaisuus (`webhooks add`). Tallenna ne silloin."
+  },
+  "h.reference": {
+    "en": "Command reference",
+    "text": "Komentoviite"
+  },
+  "label.command": {
+    "en": "Command",
+    "text": "Komento"
+  },
+  "label.commandDoes": {
+    "en": "What it does",
+    "text": "Mitä se tekee"
+  },
+  "cmd.login.summary": {
+    "en": "Save your API key",
+    "text": "Tallentaa API-avaimesi"
+  },
+  "cmd.logout.summary": {
+    "en": "Remove the saved API key",
+    "text": "Poistaa tallennetun API-avaimen"
+  },
+  "cmd.whoami.summary": {
+    "en": "Show the organization, balance and runway",
+    "text": "Näyttää organisaation, saldon ja jäljellä olevan ajan"
+  },
+  "cmd.plans.summary": {
+    "en": "List GPU plans with price and availability, or one plan's price history",
+    "text": "Listaa GPU-paketit hintoineen ja saatavuuksineen tai yhden paketin hintahistorian"
+  },
+  "cmd.templates.summary": {
+    "en": "List, show, create, update or delete templates",
+    "text": "Listaa, näyttää, luo, päivittää tai poistaa malleja"
+  },
+  "cmd.ssh-keys.summary": {
+    "en": "List, add, rename or remove SSH keys",
+    "text": "Listaa, lisää, nimeää uudelleen tai poistaa SSH-avaimia"
+  },
+  "cmd.servers.summary": {
+    "en": "List servers, show one, rename it or read its events",
+    "text": "Listaa palvelimet, näyttää yhden, nimeää sen uudelleen tai lukee sen tapahtumat"
+  },
+  "cmd.deploy.summary": {
+    "en": "Request a new server",
+    "text": "Pyytää uutta palvelinta"
+  },
+  "cmd.start.summary": {
+    "en": "Start stopped servers",
+    "text": "Käynnistää pysäytetyt palvelimet"
+  },
+  "cmd.stop.summary": {
+    "en": "Stop running servers (the disk is kept and still billed)",
+    "text": "Pysäyttää käynnissä olevat palvelimet (levy säilyy ja laskutetaan edelleen)"
+  },
+  "cmd.restart.summary": {
+    "en": "Restart servers",
+    "text": "Käynnistää palvelimet uudelleen"
+  },
+  "cmd.reboot.summary": {
+    "en": "Reboot servers (same as restart; --hard stops them first and starts them again)",
+    "text": "Käynnistää palvelimet uudelleen (kuten restart; --hard pysäyttää ne ensin ja käynnistää uudelleen)"
+  },
+  "cmd.recreate.summary": {
+    "en": "Erase every file on servers, /workspace included, and recreate them from a freshly pulled image (asks first)",
+    "text": "Poista palvelimien kaikki tiedostot, myös /workspace, ja luo ne uudelleen juuri haetusta imagesta (kysyy ensin)"
+  },
+  "cmd.recycle.summary": {
+    "en": "Deprecated name of `apidly recreate`: erase every file on servers and recreate them (asks first)",
+    "text": "Vanhentunut nimi komennolle `apidly recreate`: poistaa palvelimien kaikki tiedostot ja luo ne uudelleen (kysyy ensin)"
+  },
+  "cmd.destroy.summary": {
+    "en": "Delete servers and their disks (cannot be undone)",
+    "text": "Poistaa palvelimet ja niiden levyt (ei voi perua)"
+  },
+  "cmd.logs.summary": {
+    "en": "Show server logs",
+    "text": "Näyttää palvelimen lokit"
+  },
+  "cmd.ssh.summary": {
+    "en": "Open an SSH session to a running server",
+    "text": "Avaa SSH-istunnon käynnissä olevaan palvelimeen"
+  },
+  "cmd.usage.summary": {
+    "en": "What you were charged",
+    "text": "Mitä sinulta on veloitettu"
+  },
+  "cmd.init.summary": {
+    "en": "First run: save an API key, add your SSH key, see balance and prices",
+    "text": "Ensimmäinen käynnistys: tallenna API-avain, lisää SSH-avaimesi, katso saldo ja hinnat"
+  },
+  "cmd.up.summary": {
+    "en": "One command from a goal to a running server (chat, images, notebook, train, api)",
+    "text": "Yksi komento tavoitteesta käynnissä olevaan palvelimeen (chat, images, notebook, train, api)"
+  },
+  "cmd.status.summary": {
+    "en": "One screen: balance and runway, running servers and their cost, anything that needs you",
+    "text": "Yksi näkymä: saldo ja riittävyys, käynnissä olevat palvelimet ja niiden kulut, kaikki mikä vaatii huomiotasi"
+  },
+  "cmd.deployments.summary": {
+    "en": "List server requests, show one, cancel one, or launch one again",
+    "text": "Listaa palvelinpyynnöt, näyttää yhden, peruu yhden tai käynnistää yhden uudelleen"
+  },
+  "cmd.balance.summary": {
+    "en": "Show the prepaid balance, burn rate and runway",
+    "text": "Näyttää ennakkoon maksetun saldon, kulutusvauhdin ja jäljellä olevan ajan"
+  },
+  "cmd.ledger.summary": {
+    "en": "List credits and charges, newest first",
+    "text": "Listaa hyvitykset ja veloitukset, uusimmat ensin"
+  },
+  "cmd.invoices.summary": {
+    "en": "List invoices, receipts and statements",
+    "text": "Listaa laskut, kuitit ja tiliotteet"
+  },
+  "cmd.statements.summary": {
+    "en": "List monthly statements, or show one month (totals, servers, volumes)",
+    "text": "Listaa kuukausitiliotteet tai näyttää yhden kuukauden (summat, palvelimet, taltiot)"
+  },
+  "cmd.topup.summary": {
+    "en": "Start a checkout to add credit (prints the payment link)",
+    "text": "Aloittaa maksun hyvityksen lisäämiseksi (tulostaa maksulinkin)"
+  },
+  "cmd.team.summary": {
+    "en": "List the members and roles of your organization",
+    "text": "Listaa organisaatiosi jäsenet ja roolit"
+  },
+  "cmd.benchmarks.summary": {
+    "en": "Measured performance per GPU class (our own benchmark runs)",
+    "text": "Mitattu suorituskyky GPU-luokittain (omat suorituskykyajomme)"
+  },
+  "cmd.gpus.summary": {
+    "en": "List GPU models with the lowest price and availability",
+    "text": "Listaa GPU-mallit alimpine hintoineen ja saatavuuksineen"
+  },
+  "cmd.regions.summary": {
+    "en": "List the regions your servers run in",
+    "text": "Listaa alueet, joilla palvelimesi toimivat"
+  },
+  "cmd.webhooks.summary": {
+    "en": "List, add or remove webhook endpoints and read their deliveries",
+    "text": "Listaa, lisää tai poistaa webhook-päätepisteitä ja lukee niiden toimitukset"
+  },
+  "cmd.support.summary": {
+    "en": "Open, read, reply to and close support tickets",
+    "text": "Avaa, lukee, vastaa ja sulkee tukipyyntöjä"
+  },
+  "cmd.groups.summary": {
+    "en": "Manage server groups (a desired number of identical servers)",
+    "text": "Hallitsee palvelinryhmiä (haluttu määrä identtisiä palvelimia)"
+  },
+  "cmd.exec.summary": {
+    "en": "Run a command on a server: over your own ssh when it runs, ls/du/rm through the API when it is stopped",
+    "text": "Suorittaa komennon palvelimella: omalla ssh:llasi, kun se on käynnissä, ls/du/rm API:n kautta, kun se on pysäytetty"
+  },
+  "cmd.terminal.summary": {
+    "en": "Address and password of a running server's browser terminal (deploy with --web-terminal)",
+    "text": "Käynnissä olevan palvelimen selainpäätteen osoite ja salasana (ota käyttöön lipulla --web-terminal)"
+  },
+  "cmd.save-image.summary": {
+    "en": "Script that saves a running server as an image in your own registry (you run it on the server)",
+    "text": "Skripti, joka tallentaa käynnissä olevan palvelimen levykuvaksi omaan rekisteriisi (ajat sen palvelimella)"
+  },
+  "cmd.secrets.summary": {
+    "en": "List, set or delete organization secrets (values are write-only)",
+    "text": "Listaa, asettaa tai poistaa organisaation salaisuuksia (arvot ovat vain kirjoitettavia)"
+  },
+  "cmd.scp.summary": {
+    "en": "Copy files to or from a running server with scp",
+    "text": "Kopioi tiedostoja käynnissä olevalle palvelimelle tai sieltä scp:llä"
+  },
+  "cmd.openapi.summary": {
+    "en": "Print the address of the OpenAPI document, or download it",
+    "text": "Tulostaa OpenAPI-asiakirjan osoitteen tai lataa sen"
+  },
+  "cmd.config.summary": {
+    "en": "Read or change saved settings (api-url) and switch between saved profiles",
+    "text": "Lukee tai muuttaa tallennettuja asetuksia (api-url) ja vaihtaa tallennettujen profiilien välillä"
+  },
+  "cmd.automation.summary": {
+    "en": "Read, set or clear a server's automation rules",
+    "text": "Lukee, asettaa tai tyhjentää palvelimen automaatiosäännöt"
+  },
+  "cmd.volumes.summary": {
+    "en": "List, show, create, price, rename or delete persistent volumes",
+    "text": "Luettele, näytä, luo, hinnoittele, nimeä uudelleen tai poista pysyviä taltioita"
+  },
+  "cmd.transfers.summary": {
+    "en": "Copy data between servers",
+    "text": "Kopioi dataa palvelinten välillä tai varmuuskopioi pilvitallennustilaan ja palauttaa sieltä"
+  },
+  "cmd.registries.summary": {
+    "en": "List, add or remove private image registry logins",
+    "text": "Listaa, lisää tai poistaa yksityisten image-rekisterien kirjautumistietoja"
+  },
+  "cmd.api-keys.summary": {
+    "en": "List, create, edit, rotate or revoke API keys",
+    "text": "Luettele, luo, muokkaa, vaihda tai mitätöi API-avaimia"
+  },
+  "cmd.endpoints.summary": {
+    "en": "Serverless endpoints: create, scale, pause, read metrics and call them",
+    "text": "Serverless-päätepisteet: luo, skaalaa, keskeytä, lue mittarit ja kutsu niitä"
+  },
+  "cmd.budget.summary": {
+    "en": "Show or change the monthly budget and alert levels",
+    "text": "Näyttää tai muuttaa kuukausibudjettia ja hälytystasoja"
+  },
+  "cmd.billing.summary": {
+    "en": "Balance, ledger, invoices, usage, top-up and billing details",
+    "text": "Saldo, pääkirja, laskut, kulutus, lataus ja laskutustiedot"
+  },
+  "cmd.activity.summary": {
+    "en": "Read the organization's activity trail",
+    "text": "Lukee organisaation toimintalokin"
+  },
+  "cmd.notifications.summary": {
+    "en": "Show or change notification switches",
+    "text": "Näyttää tai muuttaa ilmoituskytkimiä"
+  },
+  "cmd.filters.summary": {
+    "en": "List, save or delete saved plan filters (the deploy wizard's saved searches)",
+    "text": "Listaa, tallenna tai poista tallennettuja pakettisuodattimia (käyttöönottotoiminnon tallennetut haut)"
+  },
+  "cmd.watch.summary": {
+    "en": "Get one email when an unavailable plan is back (14-day watch)",
+    "text": "Saat yhden sähköpostin, kun saatavilta poissa oleva paketti palaa (14 päivän seuranta)"
+  },
+  "cmd.cost.summary": {
+    "en": "What one server has cost, since creation and this month",
+    "text": "Mitä yksi palvelin on maksanut luomisesta lähtien ja tässä kuussa"
+  },
+  "cmd.ports.summary": {
+    "en": "Check whether each port of a running server answers",
+    "text": "Tarkista, vastaako käynnissä olevan palvelimen jokainen portti"
+  },
+  "cmd.invoice.summary": {
+    "en": "Save one invoice as its printable HTML page",
+    "text": "Tallenna yksi lasku tulostettavaksi HTML-sivuksi"
+  },
+  "cmd.export.summary": {
+    "en": "Write your servers, volumes and SSH keys as an apidly.yaml file, or download usage, ledger or activity as a CSV file",
+    "text": "Kirjoita palvelimesi, taltiosi ja SSH-avaimesi apidly.yaml-tiedostoksi, tai lataa käyttö, pääkirja tai toiminta CSV-tiedostona"
+  },
+  "cmd.refund.summary": {
+    "en": "Ask for a refund (opens a billing ticket; no money moves until a person decides)",
+    "text": "Pyydä hyvitystä (avaa laskutustiketin; rahaa ei siirry ennen kuin ihminen päättää)"
+  },
+  "cmd.org.summary": {
+    "en": "Rename the organization, change its billing email or country, or its launch defaults",
+    "text": "Nimeä organisaatio uudelleen, muuta laskutussähköpostia tai maata tai uusien palvelimien oletuksia"
+  },
+  "cmd.completion.summary": {
+    "en": "Print a shell completion script (bash, zsh or fish)",
+    "text": "Tulostaa komentotulkin täydennysskriptin (bash, zsh tai fish)"
+  },
+  "cmd.doctor.summary": {
+    "en": "Check your setup (version, config, key, API, balance, SSH, completion) and say how to fix what is wrong",
+    "text": "Tarkista asetuksesi (versio, määritykset, avain, API, saldo, SSH, täydennys) ja kerro, miten vika korjataan"
+  },
+  "cmd.doctor.opt.offline": {
+    "en": "Skip the checks that need the network (version, API, key, balance, account SSH keys, servers)",
+    "text": "Ohita tarkistukset, jotka tarvitsevat verkkoa (versio, API, avain, saldo, tilin SSH-avaimet, palvelimet)"
+  },
+  "cmd.gateway.summary": {
+    "en": "HTTPS addresses of a server's ports: list, add, public or private, IP allowlist, domains",
+    "text": "Palvelimen porttien HTTPS-osoitteet: listaa, lisää, julkinen tai yksityinen, sallitut IP-osoitteet, verkkotunnukset"
+  },
+  "tpl.limited": {
+    "en": "{summary} (not available on every account yet)",
+    "text": "{summary} (ei vielä saatavilla kaikilla tileillä)"
+  },
+  "cmd.quote.summary": {
+    "en": "Price the reserved terms (1, 3 or 6 months) for a running server",
+    "text": "Hinnoittelee käynnissä olevan palvelimen varausjaksot (1, 3 tai 6 kuukautta)"
+  },
+  "cmd.reserve.summary": {
+    "en": "Reserve a running server for 1, 3 or 6 months at a lower hourly price",
+    "text": "Varaa käynnissä olevan palvelimen 1, 3 tai 6 kuukaudeksi alennettuun tuntihintaan"
+  },
+  "cmd.extend.summary": {
+    "en": "Add 1, 3 or 6 months to a server's active reservation (priced by `apidly quote ID`)",
+    "text": "Lisää palvelimen aktiiviseen varaukseen 1, 3 tai 6 kuukautta (hinta komennolla `apidly quote ID`)"
+  },
+  "cmd.reservations.summary": {
+    "en": "List reserved terms, or end one early",
+    "text": "Listaa varatut jaksot tai päättää yhden ennenaikaisesti"
+  },
+  "cmd.cloud-connections.summary": {
+    "en": "List, add or remove cloud storage connections (S3-compatible or B2)",
+    "text": "Listaa, lisää tai poistaa pilvitallennusyhteyksiä (S3-yhteensopiva tai B2)"
+  },
+  "cmd.referrals.summary": {
+    "en": "Show your referral code and statistics",
+    "text": "Näyttää suosituskoodisi ja tilastot"
+  },
+  "p.reference.confirm": {
+    "en": "Commands that delete or revoke something ask you to confirm on a terminal and need `--yes` in a script. `apidly COMMAND --help` prints the same usage and options as below.",
+    "text": "Komennot, jotka poistavat tai mitätöivät jotain, pyytävät vahvistusta päätteessä ja tarvitsevat skriptissä `--yes`. `apidly COMMAND --help` tulostaa saman käytön ja samat asetukset kuin alla."
+  },
+  "group.Account": {
+    "en": "Account",
+    "text": "Tili"
+  },
+  "tpl.summary": {
+    "en": "{summary}.",
+    "text": "{summary}."
+  },
+  "label.option": {
+    "en": "Option",
+    "text": "Asetus"
+  },
+  "label.optionDoes": {
+    "en": "What it does",
+    "text": "Mitä se tekee"
+  },
+  "cmd.login.opt.key": {
+    "en": "API key (otherwise asked, or read from piped stdin)",
+    "text": "API-avain (muuten kysytään tai luetaan putkitetusta stdinistä)"
+  },
+  "tpl.listSep": {
+    "en": ", ",
+    "text": ", "
+  },
+  "tpl.alsoAvailable": {
+    "en": "Also available as {names}.",
+    "text": "Saatavilla myös komennolla {names}."
+  },
+  "cmd.init.opt.key": {
+    "en": "API key (asked on a terminal; required when stdin is not a terminal unless APIDLY_API_KEY is set)",
+    "text": "API-avain (kysytään päätteessä; pakollinen, kun stdin ei ole pääte, ellei APIDLY_API_KEY ole asetettu)"
+  },
+  "cmd.init.opt.ssh-key-file": {
+    "en": "SSH public key to offer (default ~/.ssh/id_ed25519.pub, id_ecdsa.pub or id_rsa.pub)",
+    "text": "Tarjottava julkinen SSH-avain (oletus ~/.ssh/id_ed25519.pub, id_ecdsa.pub tai id_rsa.pub)"
+  },
+  "cmd.init.opt.upload-ssh-key": {
+    "en": "Upload the SSH public key without asking when none is registered",
+    "text": "Lataa julkinen SSH-avain kysymättä, kun yhtään ei ole rekisteröity"
+  },
+  "cmd.init.opt.skip-ssh-key": {
+    "en": "Do not offer to upload an SSH key",
+    "text": "Älä tarjoa SSH-avaimen lataamista"
+  },
+  "cmd.openapi.opt.fetch": {
+    "en": "Download the document and print it as JSON",
+    "text": "Lataa asiakirjan ja tulostaa sen JSON-muodossa"
+  },
+  "cmd.org.opt.name": {
+    "en": "New organization name",
+    "text": "Organisaation uusi nimi"
+  },
+  "cmd.org.opt.billing-email": {
+    "en": "Billing email, or none",
+    "text": "Laskutussähköposti tai none"
+  },
+  "cmd.org.opt.country": {
+    "en": "Two-letter country code, or none",
+    "text": "Kaksikirjaiminen maakoodi tai none"
+  },
+  "group.Servers": {
+    "en": "Servers",
+    "text": "Palvelimet"
+  },
+  "tpl.shortcut": {
+    "en": "{from} runs {to}",
+    "text": "{from} suorittaa komennon {to}"
+  },
+  "tpl.shortcutSep": {
+    "en": "; ",
+    "text": "; "
+  },
+  "tpl.shortcuts": {
+    "en": "Shortcuts: {list}.",
+    "text": "Pikakomennot: {list}."
+  },
+  "tpl.shortcutsMore": {
+    "en": "{list}.",
+    "text": "{list}."
+  },
+  "cmd.servers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.servers.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.servers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.servers.opt.from": {
+    "en": "usage: first day (YYYY-MM-DD)",
+    "text": "usage: ensimmäinen päivä (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.to": {
+    "en": "usage: last day (YYYY-MM-DD)",
+    "text": "usage: viimeinen päivä (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.include-destroyed": {
+    "en": "Include destroyed servers",
+    "text": "Sisällytä tuhotut palvelimet"
+  },
+  "cmd.servers.opt.status": {
+    "en": "Only these statuses, comma-separated (running, stopped, interrupted, error, ...); destroyed also lists destroyed servers",
+    "text": "Vain nämä tilat, pilkuilla erotettuina (running, stopped, interrupted, error, ...); destroyed listaa myös tuhotut palvelimet"
+  },
+  "cmd.servers.opt.pricing": {
+    "en": "Only on_demand or interruptible servers",
+    "text": "Vain on_demand- tai interruptible-palvelimet"
+  },
+  "cmd.servers.opt.search": {
+    "en": "Only servers whose ID, label, GPU model, note or a tag contains TEXT",
+    "text": "Vain palvelimet, joiden ID, nimi, GPU-malli, muistiinpano tai jokin tunniste sisältää TEXT"
+  },
+  "cmd.servers.opt.force": {
+    "en": "bulk: stop, restart or destroy even while a copy or backup on the server is unfinished",
+    "text": "bulk: pysäytä, käynnistä uudelleen tai poista, vaikka palvelimen kopiointi tai varmuuskopio on kesken"
+  },
+  "cmd.servers.opt.range": {
+    "en": "metrics: 1h (default), 6h, 24h or 48h",
+    "text": "metrics: 1h (oletus), 6h, 24h tai 48h"
+  },
+  "tpl.repeatable": {
+    "en": "{flag} (repeatable)",
+    "text": "{flag} (voi toistaa)"
+  },
+  "cmd.servers.opt.tag": {
+    "en": "Only servers that carry every one of these tags (repeat or comma-separate)",
+    "text": "Vain palvelimet, joilla on kaikki nämä tunnisteet (toista tai erota pilkuilla)"
+  },
+  "cmd.servers.opt.add": {
+    "en": "tag: add this tag, repeatable (up to 10 tags per server)",
+    "text": "tag: lisää tämä tunniste, voi toistaa (enintään 10 tunnistetta palvelinta kohden)"
+  },
+  "cmd.servers.opt.remove": {
+    "en": "tag: remove this tag, repeatable",
+    "text": "tag: poista tämä tunniste, voi toistaa"
+  },
+  "cmd.servers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.deploy.opt.plan": {
+    "en": "Plan slug or id (see `apidly plans`)",
+    "text": "Paketin slug tai tunniste (katso `apidly plans`)"
+  },
+  "cmd.deploy.opt.template": {
+    "en": "Template slug or id (see `apidly templates`)",
+    "text": "Mallin slug tai tunniste (katso `apidly templates`)"
+  },
+  "cmd.deploy.opt.disk": {
+    "en": "Disk in GB (default: the larger of plan minimum and template default)",
+    "text": "Levy gigatavuina (oletus: suurempi paketin vähimmäiskoosta ja mallin oletuksesta)"
+  },
+  "cmd.deploy.opt.ssh-key": {
+    "en": "SSH key id, repeatable (see `apidly ssh-keys`)",
+    "text": "SSH-avaimen tunniste, voi toistaa (katso `apidly ssh-keys`)"
+  },
+  "cmd.deploy.opt.label": {
+    "en": "Server label, up to 60 characters",
+    "text": "Palvelimen nimike, enintään 60 merkkiä"
+  },
+  "cmd.deploy.opt.tag": {
+    "en": "Tag for the new server, repeatable (up to 10)",
+    "text": "Uuden palvelimen tunniste, voi toistaa (enintään 10)"
+  },
+  "cmd.deploy.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable",
+    "text": "Ympäristömuuttuja KEY=VALUE, voi toistaa"
+  },
+  "cmd.deploy.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Lukee KEY=VALUE-rivit tiedostosta FILE (- stdinille); --env on etusijalla"
+  },
+  "cmd.deploy.opt.interruptible": {
+    "en": "Cheaper price; the server can be paused when demand rises",
+    "text": "Halvempi hinta; palvelin voidaan keskeyttää, kun kysyntä kasvaa"
+  },
+  "cmd.deploy.opt.on-demand": {
+    "en": "Fixed price, never paused (the default)",
+    "text": "Kiinteä hinta, ei koskaan keskeytetä (oletus)"
+  },
+  "cmd.deploy.opt.web-terminal": {
+    "en": "Also run a browser terminal on the server (only where the platform offers it; read it with `apidly terminal ID`)",
+    "text": "Suorita palvelimella myös selainpääte (vain jos alusta tarjoaa sen; lue se komennolla `apidly terminal ID`)"
+  },
+  "cmd.deploy.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap tai other"
+  },
+  "cmd.deploy.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter tai independent"
+  },
+  "cmd.deploy.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Aseta arvoksi high, jos haluat käyttää vain erittäin luotettavia koneita"
+  },
+  "cmd.deploy.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "Suorittimen ytimien vähimmäismäärä, 1–512"
+  },
+  "cmd.deploy.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "RAM-muistin vähimmäismäärä Gt, 1–4096"
+  },
+  "cmd.deploy.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Latausnopeuden vähimmäismäärä Mbps"
+  },
+  "cmd.deploy.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Lähetysnopeuden vähimmäismäärä Mbps"
+  },
+  "cmd.deploy.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "CUDA-päälaitoksen vähimmäisversio, 11–30"
+  },
+  "cmd.deploy.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Vain koneet, joiden portit ovat suoraan tavoitettavissa"
+  },
+  "cmd.deploy.opt.fallback-plan": {
+    "en": "Plan slug or id to try when the main plan has no machine, repeatable (up to 2)",
+    "text": "Paketin slug tai tunniste, jota kokeillaan, kun pääpaketilla ei ole konetta, voi toistaa (enintään 2)"
+  },
+  "cmd.deploy.opt.volume": {
+    "en": "Persistent volume id to mount",
+    "text": "Liitettävän pysyvän taltion tunniste"
+  },
+  "cmd.deploy.opt.mount": {
+    "en": "Mount path for --volume",
+    "text": "Liitospolku lipulle --volume"
+  },
+  "cmd.deploy.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Käytä uudelleen, jotta uusinta on turvallinen (oletus: satunnainen)"
+  },
+  "cmd.deploy.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Odota, kunnes palvelin saavuttaa tavoitetilan"
+  },
+  "cmd.deploy.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Odotettavat sekunnit lipulla --wait (oletus 600)"
+  },
+  "cmd.deploy.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Älä pyydä vahvistusta"
+  },
+  "cmd.start.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Odota, kunnes palvelin saavuttaa tavoitetilan"
+  },
+  "cmd.start.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Odotettavat sekunnit lipulla --wait (oletus 600)"
+  },
+  "cmd.stop.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Odota, kunnes palvelin saavuttaa tavoitetilan"
+  },
+  "cmd.stop.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Odotettavat sekunnit lipulla --wait (oletus 600)"
+  },
+  "cmd.stop.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Jokainen palvelin (stop: käynnissä olevat); listaa ne ja kysyy ensin"
+  },
+  "cmd.stop.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "Kun --all: vain palvelimet, jotka on luotu vähintään näin kauan sitten (30m, 2h, 1d)"
+  },
+  "cmd.stop.opt.yes": {
+    "en": "With --all: do not ask first",
+    "text": "Kun --all: älä kysy ensin"
+  },
+  "cmd.reboot.opt.hard": {
+    "en": "Stop the server and start it again (the next minute job starts it), a cleaner restart; files, /workspace included, are kept",
+    "text": "Pysäytä palvelin ja käynnistä se uudelleen (seuraava minuuttiajo käynnistää sen), puhtaampi uudelleenkäynnistys; tiedostot, myös /workspace, säilyvät"
+  },
+  "cmd.destroy.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Jokainen palvelin (stop: käynnissä olevat); listaa ne ja kysyy ensin"
+  },
+  "cmd.destroy.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "Kun --all: vain palvelimet, jotka on luotu vähintään näin kauan sitten (30m, 2h, 1d)"
+  },
+  "cmd.destroy.opt.yes": {
+    "en": "Skip the typed confirmation",
+    "text": "Ohita kirjoitettu vahvistus"
+  },
+  "cmd.logs.opt.download": {
+    "en": "Save the last 1000 lines to a text file instead of printing",
+    "text": "Tallenna viimeiset 1000 riviä tekstitiedostoon tulostamisen sijaan"
+  },
+  "cmd.logs.opt.out": {
+    "en": "--download: file name (default ID-logs.txt)",
+    "text": "--download: tiedostonimi (oletus ID-logs.txt)"
+  },
+  "cmd.logs.opt.tail": {
+    "en": "Number of lines, 1 to 1000 (default 200)",
+    "text": "Rivien määrä, 1–1000 (oletus 200)"
+  },
+  "cmd.logs.opt.follow": {
+    "en": "Keep printing new lines until Ctrl-C (with --since, older lines stay hidden)",
+    "text": "Tulosta uusia rivejä, kunnes painetaan Ctrl-C (--since-valitsimella vanhemmat rivit pysyvät piilossa)"
+  },
+  "cmd.up.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "Enimmäishinta käyntitunnilta, USD, levy mukaan lukien (esimerkiksi 0.50)"
+  },
+  "cmd.up.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Kuinka kauan tarvitset sitä: hinnoitellaan etukäteen ja asetetaan automaattinen pysäytys (oletus 2, 0.25–720)"
+  },
+  "cmd.up.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Älä aseta automaattista pysäytystä (se on käynnissä, kunnes pysäytät sen)"
+  },
+  "cmd.up.opt.ssh-key": {
+    "en": "SSH key id for templates used over SSH (default: your only key)",
+    "text": "SSH-avaimen tunnus SSH:lla käytettäville malleille (oletus: ainoa avaimesi)"
+  },
+  "cmd.up.opt.label": {
+    "en": "Server label",
+    "text": "Palvelimen nimi"
+  },
+  "cmd.up.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Älä odota, että palvelin on käynnissä"
+  },
+  "cmd.up.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Sekunteja palvelimen odottamiseen (oletus 900)"
+  },
+  "cmd.up.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Älä pyydä vahvistusta"
+  },
+  "cmd.deployments.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.deployments.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.deployments.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.deployments.opt.status": {
+    "en": "pending_approval, approved, provisioning, active, rejected, failed or cancelled",
+    "text": "pending_approval, approved, provisioning, active, rejected, failed tai cancelled"
+  },
+  "cmd.exec.opt.identity": {
+    "en": "Private key file passed to ssh -i (running server)",
+    "text": "Yksityisen avaimen tiedosto, joka välitetään ssh -i:lle (käynnissä oleva palvelin)"
+  },
+  "cmd.exec.opt.print": {
+    "en": "Print the ssh command instead of running it (running server)",
+    "text": "Tulosta ssh-komento sen suorittamisen sijaan (käynnissä oleva palvelin)"
+  },
+  "cmd.terminal.opt.show-password": {
+    "en": "Print the password in the table output (JSON output always includes it)",
+    "text": "Tulosta salasana taulukkotulosteessa (JSON-tuloste sisältää sen aina)"
+  },
+  "cmd.save-image.opt.registry": {
+    "en": "Registry login to push to (`apidly registries` lists them)",
+    "text": "Rekisterin kirjautuminen, johon työnnetään (`apidly registries` listaa ne)"
+  },
+  "cmd.save-image.opt.name": {
+    "en": "Image name on that registry, without the host (for example myteam/my-model)",
+    "text": "Levykuvan nimi siinä rekisterissä ilman palvelinta (esimerkiksi myteam/my-model)"
+  },
+  "cmd.save-image.opt.tag": {
+    "en": "Image tag (default latest)",
+    "text": "Levykuvan tagi (oletus latest)"
+  },
+  "cmd.save-image.opt.include-workspace": {
+    "en": "Also save the /workspace folder (usually large data; anyone who can pull the image can read it)",
+    "text": "Tallenna myös kansio /workspace (yleensä suuria tietoja; kuka tahansa, joka voi hakea levykuvan, voi lukea ne)"
+  },
+  "cmd.save-image.opt.script": {
+    "en": "Print only the script (to read it or keep it)",
+    "text": "Tulosta vain skripti (lukemista tai säilyttämistä varten)"
+  },
+  "cmd.automation.opt.max-runtime-hours": {
+    "en": "Stop after this many hours (0.25 to 2160)",
+    "text": "Pysäytä näin monen tunnin jälkeen (0.25–2160)"
+  },
+  "cmd.automation.opt.idle-threshold": {
+    "en": "GPU use below this percent (1 to 50) counts as idle",
+    "text": "GPU:n käyttö tämän prosenttiosuuden alapuolella (1–50) lasketaan joutilaaksi"
+  },
+  "cmd.automation.opt.idle-minutes": {
+    "en": "Minutes idle before stopping (10 to 1440)",
+    "text": "Joutilaat minuutit ennen pysäytystä (10–1440)"
+  },
+  "cmd.automation.opt.destroy-at": {
+    "en": "Destroy at this time (ISO timestamp ending in Z)",
+    "text": "Tuhoa tähän aikaan (Z-merkkiin päättyvä ISO-aikaleima)"
+  },
+  "cmd.automation.opt.stop-at": {
+    "en": "Stop the server at this time (ISO timestamp ending in Z; it must be at least a minute ahead)",
+    "text": "Pysäytä palvelin tähän aikaan (Z-merkkiin päättyvä ISO-aikaleima; oltava vähintään minuutin päässä tulevaisuudessa)"
+  },
+  "cmd.automation.opt.stop-after-hours": {
+    "en": "Stop the server this many hours from now (same rule as --stop-at)",
+    "text": "Pysäytä palvelin näin monen tunnin kuluttua (sama sääntö kuin --stop-at)"
+  },
+  "cmd.automation.opt.spend-cap": {
+    "en": "Stop after this much spend in USD (0.10 and up)",
+    "text": "Pysäytä, kun näin paljon on kulutettu USD:na (0.10 ja yli)"
+  },
+  "cmd.automation.opt.schedule-file": {
+    "en": "JSON {timezone, windows:[{days,start,stop,count?}]} (- for stdin)",
+    "text": "JSON {timezone, windows:[{days,start,stop,count?}]} (- stdinille)"
+  },
+  "cmd.automation.opt.clear": {
+    "en": "Remove a rule: max-runtime, idle, destroy-at, stop-at, spend-cap or schedule",
+    "text": "Poista sääntö: max-runtime, idle, destroy-at, stop-at, spend-cap tai schedule"
+  },
+  "cmd.automation.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "group.SSH": {
+    "en": "SSH",
+    "text": "SSH"
+  },
+  "cmd.ssh-keys.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.ssh-keys.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.ssh-keys.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.ssh-keys.opt.name": {
+    "en": "Name for the new key (default: the key comment or file name)",
+    "text": "Uuden avaimen nimi (oletus: avaimen kommentti tai tiedostonimi)"
+  },
+  "cmd.ssh-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.ssh.opt.print": {
+    "en": "Print the ssh command instead of running it",
+    "text": "Tulosta ssh-komento sen suorittamisen sijaan"
+  },
+  "cmd.ssh.opt.identity": {
+    "en": "Private key file passed to ssh -i",
+    "text": "Yksityisen avaimen tiedosto, joka välitetään ssh -i:lle"
+  },
+  "cmd.scp.opt.print": {
+    "en": "Print the scp command instead of running it",
+    "text": "Tulosta scp-komento sen suorittamisen sijaan"
+  },
+  "cmd.scp.opt.identity": {
+    "en": "Private key file passed to scp -i",
+    "text": "Yksityisen avaimen tiedosto, joka välitetään scp -i:lle"
+  },
+  "cmd.scp.opt.recursive": {
+    "en": "Copy directories",
+    "text": "Kopioi hakemistoja"
+  },
+  "group.HTTPS addresses": {
+    "en": "HTTPS addresses",
+    "text": "HTTPS-osoitteet"
+  },
+  "cmd.gateway.opt.public": {
+    "en": "With add: make the new address public (default: private)",
+    "text": "Komennon add kanssa: tekee uudesta osoitteesta julkisen (oletus: yksityinen)"
+  },
+  "cmd.gateway.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "group.Plans and templates": {
+    "en": "Plans and templates",
+    "text": "Paketit ja mallit"
+  },
+  "cmd.plans.opt.gpu": {
+    "en": "GPU model contains NAME (case-insensitive)",
+    "text": "GPU-malli sisältää NAME (kirjainkoolla ei väliä)"
+  },
+  "cmd.plans.opt.gpus": {
+    "en": "Exactly N GPUs per server",
+    "text": "Täsmälleen N GPU:ta palvelinta kohden"
+  },
+  "cmd.plans.opt.tier": {
+    "en": "standard, performance or enterprise",
+    "text": "standard, performance tai enterprise"
+  },
+  "cmd.plans.opt.min-vram": {
+    "en": "Minimum VRAM of each GPU in GB (filtered by the API)",
+    "text": "Kunkin GPU:n VRAM-vähimmäismäärä Gt (API suodattaa)"
+  },
+  "cmd.plans.opt.min-ram": {
+    "en": "Minimum system RAM in GB (filtered by the API)",
+    "text": "Järjestelmän RAM-vähimmäismäärä Gt (API suodattaa)"
+  },
+  "cmd.plans.opt.min-cpu": {
+    "en": "Minimum vCPUs (filtered by the API)",
+    "text": "vCPU:iden vähimmäismäärä (API suodattaa)"
+  },
+  "cmd.plans.opt.min-disk": {
+    "en": "Minimum disk in GB",
+    "text": "Levyn vähimmäiskoko Gt"
+  },
+  "cmd.plans.opt.max-price": {
+    "en": "Maximum price per hour in USD (filtered by the API)",
+    "text": "Enimmäishinta tunnissa USD (API suodattaa)"
+  },
+  "cmd.plans.opt.region": {
+    "en": "na, eu, ap or other (filtered by the API)",
+    "text": "na, eu, ap tai other (API suodattaa)"
+  },
+  "cmd.plans.opt.hosting": {
+    "en": "datacenter, independent or any (filtered by the API)",
+    "text": "datacenter, independent tai any (API suodattaa)"
+  },
+  "cmd.plans.opt.min-perf": {
+    "en": "Minimum Apidly performance index, reference GPU = 100 (filtered by the API)",
+    "text": "Apidlyn suorituskykyindeksin vähimmäisarvo, vertailu-GPU = 100 (API suodattaa)"
+  },
+  "cmd.plans.opt.availability": {
+    "en": "available, limited or unavailable (filtered by the API)",
+    "text": "available, limited tai unavailable (API suodattaa)"
+  },
+  "cmd.plans.opt.available": {
+    "en": "Only plans that can be requested now",
+    "text": "Vain paketit, joita voi pyytää nyt"
+  },
+  "cmd.plans.opt.sort": {
+    "en": "recommended (default), price (cheapest first), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus or name",
+    "text": "recommended (oletus), price (halvin ensin), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus tai name"
+  },
+  "cmd.plans.opt.limit": {
+    "en": "Show at most N plans",
+    "text": "Näytä enintään N pakettia"
+  },
+  "cmd.templates.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.templates.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.templates.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.templates.opt.reason": {
+    "en": "report: malware, illegal, secrets or other",
+    "text": "report: malware, illegal, secrets tai other"
+  },
+  "cmd.templates.opt.details": {
+    "en": "report: what you saw",
+    "text": "report: mitä näit"
+  },
+  "cmd.templates.opt.file": {
+    "en": "JSON body for create/update (- for stdin)",
+    "text": "JSON-runko komennoille create/update (- stdinille)"
+  },
+  "cmd.templates.opt.name": {
+    "en": "Display name on a share link; save: the new template's name (default: the server's label)",
+    "text": "Jakolinkissä näkyvä nimi; save: uuden mallin nimi (oletus: palvelimen nimi)"
+  },
+  "cmd.templates.opt.summary": {
+    "en": "save: a short summary of the new template",
+    "text": "save: lyhyt yhteenveto uudesta mallista"
+  },
+  "cmd.templates.opt.idempotency-key": {
+    "en": "save: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "save: Oma Idempotency-Key (uusinta sillä ei koskaan toistu)"
+  },
+  "cmd.templates.opt.include-start-script": {
+    "en": "Let people who open the share link see the start script",
+    "text": "Anna jakolinkin avaavien nähdä käynnistysskripti"
+  },
+  "cmd.templates.opt.expires-days": {
+    "en": "Share link lifetime in days, 1 to 365 (default: no expiry)",
+    "text": "Jakolinkin voimassaoloaika päivinä, 1–365 (oletus: ei vanhene)"
+  },
+  "cmd.templates.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.benchmarks.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.benchmarks.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.benchmarks.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.benchmarks.opt.gpu": {
+    "en": "Only this GPU model (exact name)",
+    "text": "Vain tämä GPU-malli (tarkka nimi)"
+  },
+  "cmd.gpus.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.gpus.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.gpus.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.regions.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.regions.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.regions.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.filters.opt.file": {
+    "en": "Filter set as JSON (- for stdin)",
+    "text": "Suodatinjoukko JSONina (- stdinille)"
+  },
+  "cmd.filters.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Oma Idempotency-Key (uusintayritys sillä ei koskaan toistu)"
+  },
+  "cmd.filters.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.watch.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "group.Reservations": {
+    "en": "Reservations",
+    "text": "Varaukset"
+  },
+  "cmd.reserve.opt.months": {
+    "en": "Term length: 1, 3 or 6",
+    "text": "Jakson pituus: 1, 3 tai 6"
+  },
+  "cmd.reserve.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Vahvista, että olet lukenut varausehdot konsolissa"
+  },
+  "cmd.reserve.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Hyväksy jakso, joka päättyy koneen saatavuuden jälkeen"
+  },
+  "cmd.reserve.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Kieltäydy, jos kokonaissumma poikkeaa tästä USD-summasta (oletus: tarjottu kokonaissumma)"
+  },
+  "cmd.reserve.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Käytä uudelleen, jotta uusinta on turvallinen (oletus: satunnainen)"
+  },
+  "cmd.reserve.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Älä pyydä vahvistusta"
+  },
+  "cmd.extend.opt.months": {
+    "en": "Term to add: 1, 3 or 6",
+    "text": "Lisättävä jakso: 1, 3 tai 6"
+  },
+  "cmd.extend.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Vahvista, että olet lukenut varausehdot konsolissa"
+  },
+  "cmd.extend.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Hyväksy jakso, joka päättyy koneen saatavuuden jälkeen"
+  },
+  "cmd.extend.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Kieltäydy, jos kokonaissumma poikkeaa tästä USD-summasta (oletus: tarjottu kokonaissumma)"
+  },
+  "cmd.extend.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Käytä uudelleen, jotta uusinta on turvallinen (oletus: satunnainen)"
+  },
+  "cmd.extend.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Älä pyydä vahvistusta"
+  },
+  "cmd.reservations.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.reservations.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.reservations.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.reservations.opt.idempotency-key": {
+    "en": "cancel: reuse a key to make a retry safe",
+    "text": "cancel: käytä avain uudelleen, jotta uusinta on turvallinen"
+  },
+  "cmd.reservations.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.reservations.opt.status": {
+    "en": "pending, active, expired, ended_early, machine_failed or failed",
+    "text": "pending, active, expired, ended_early, machine_failed tai failed"
+  },
+  "group.Server groups": {
+    "en": "Server groups",
+    "text": "Palvelinryhmät"
+  },
+  "cmd.groups.opt.file": {
+    "en": "JSON body for create (- for stdin)",
+    "text": "JSON-runko komennolle create (- stdinille)"
+  },
+  "cmd.groups.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "group.Serverless endpoints": {
+    "en": "Serverless endpoints",
+    "text": "Serverless-päätepisteet"
+  },
+  "cmd.endpoints.opt.file": {
+    "en": "JSON body for create/update; flags override it (- for stdin)",
+    "text": "JSON-runko komennoille create/update; liput ohittavat sen (- stdinille)"
+  },
+  "cmd.endpoints.opt.name": {
+    "en": "Endpoint name, up to 40 characters",
+    "text": "Päätepisteen nimi, enintään 40 merkkiä"
+  },
+  "cmd.endpoints.opt.plan": {
+    "en": "Plan slug or id (create)",
+    "text": "Paketin slug tai tunniste (create)"
+  },
+  "cmd.endpoints.opt.template": {
+    "en": "Template slug or id (create; update starts a rolling update)",
+    "text": "Mallin slug tai tunniste (create)"
+  },
+  "cmd.endpoints.opt.disk": {
+    "en": "Disk in GB (create; default: the larger of plan minimum and template default; update starts a rolling update)",
+    "text": "Levy Gt (create; oletus: suurempi paketin vähimmäiskoosta ja mallin oletuksesta)"
+  },
+  "cmd.endpoints.opt.clear": {
+    "en": "set-groups: remove all groups (one implicit group again)",
+    "text": "set-groups: poista kaikki ryhmät (taas yksi implisiittinen ryhmä)"
+  },
+  "cmd.endpoints.opt.tail": {
+    "en": "Log lines per worker for `logs` (1-500, default 100)",
+    "text": "Lokirivejä workeria kohden komennolle `logs` (1-500, oletus 100)"
+  },
+  "cmd.endpoints.opt.health-path": {
+    "en": "Health check path",
+    "text": "Terveystarkistuksen polku"
+  },
+  "cmd.endpoints.opt.cold-start-note": {
+    "en": "Note shown while a worker starts",
+    "text": "Muistiinpano, joka näkyy workerin käynnistyessä"
+  },
+  "cmd.endpoints.opt.max-spend": {
+    "en": "Hourly spend cap in USD, or none",
+    "text": "Tuntikohtainen kulutuskatto USD:na tai none"
+  },
+  "cmd.endpoints.opt.rate-limit": {
+    "en": "Proxy requests per minute for the endpoint, all keys together (1 to 1200), or none for the platform limit of 1200",
+    "text": "Endpointin välityspyynnöt minuutissa, kaikki avaimet yhteensä (1–1200), tai none alustan rajalle 1200"
+  },
+  "cmd.endpoints.opt.auto-rollback": {
+    "en": "on: roll back by itself when a new worker fails its health check during a rolling update; off (default): the update pauses",
+    "text": "on: palauta automaattisesti, kun uusi worker ei läpäise terveystarkistustaan liukuvan päivityksen aikana; off (oletus): päivitys keskeytetään"
+  },
+  "cmd.endpoints.opt.fallback-plan": {
+    "en": "Alternative plan slug or id, repeatable (up to 2)",
+    "text": "Vaihtoehtoisen paketin slug tai tunniste, voi toistaa (enintään 2)"
+  },
+  "cmd.endpoints.opt.job-mode": {
+    "en": "sync or kit",
+    "text": "sync tai kit"
+  },
+  "cmd.endpoints.opt.model-cache": {
+    "en": "Model cache: GB (10 to 1000) added to each worker's disk, billed as disk, with HF_HOME and MODEL_CACHE_DIR pointing there; off removes it (update starts a rolling update)",
+    "text": "Mallivälimuisti: Gt (10–1000) lisättynä jokaisen workerin levyyn, laskutetaan levynä, HF_HOME ja MODEL_CACHE_DIR osoittavat sinne; off poistaa sen (update käynnistää vaiheittaisen päivityksen)"
+  },
+  "cmd.endpoints.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable (create; on update it replaces all variables and starts a rolling update)",
+    "text": "Ympäristömuuttuja KEY=VALUE, voi toistaa (create)"
+  },
+  "cmd.endpoints.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (create, update)",
+    "text": "Lukee KEY=VALUE-rivit tiedostosta FILE (create)"
+  },
+  "cmd.endpoints.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap tai other"
+  },
+  "cmd.endpoints.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter tai independent"
+  },
+  "cmd.endpoints.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Aseta arvoksi high, jos haluat käyttää vain erittäin luotettavia koneita"
+  },
+  "cmd.endpoints.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "Suorittimen ytimien vähimmäismäärä, 1–512"
+  },
+  "cmd.endpoints.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "RAM-muistin vähimmäismäärä Gt, 1–4096"
+  },
+  "cmd.endpoints.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Latausnopeuden vähimmäismäärä Mbps"
+  },
+  "cmd.endpoints.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Lähetysnopeuden vähimmäismäärä Mbps"
+  },
+  "cmd.endpoints.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "CUDA-päälaitoksen vähimmäisversio, 11–30"
+  },
+  "cmd.endpoints.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Vain koneet, joiden portit ovat suoraan tavoitettavissa"
+  },
+  "cmd.endpoints.opt.http-port": {
+    "en": "Port the worker listens on (1 to 65535)",
+    "text": "Portti, jota worker kuuntelee (1–65535)"
+  },
+  "cmd.endpoints.opt.min-workers": {
+    "en": "Workers kept running (0 to 10)",
+    "text": "Käynnissä pidettävät workerit (0–10)"
+  },
+  "cmd.endpoints.opt.max-workers": {
+    "en": "Most workers at once (1 to 20)",
+    "text": "Enimmäismäärä workereita yhtä aikaa (1–20)"
+  },
+  "cmd.endpoints.opt.idle-seconds": {
+    "en": "Idle seconds before a worker is released (60 to 86400)",
+    "text": "Joutilaat sekunnit ennen workerin vapauttamista (60–86400)"
+  },
+  "cmd.endpoints.opt.target-concurrency": {
+    "en": "Requests one worker handles at once (1 to 256)",
+    "text": "Pyynnöt, joita yksi worker käsittelee yhtä aikaa (1–256)"
+  },
+  "cmd.endpoints.opt.startup-seconds": {
+    "en": "Seconds a worker may take to become ready (120 to 7200)",
+    "text": "Sekunnit, jotka workerilla on aikaa tulla valmiiksi (120–7200)"
+  },
+  "cmd.endpoints.opt.min-warm-workers": {
+    "en": "Workers kept warm (0 to 10)",
+    "text": "Lämpiminä pidettävät workerit (0–10)"
+  },
+  "cmd.endpoints.opt.warm-percent": {
+    "en": "Extra warm capacity in percent (0 to 500)",
+    "text": "Ylimääräinen lämmin kapasiteetti prosentteina (0–500)"
+  },
+  "cmd.endpoints.opt.max-queue-seconds": {
+    "en": "Longest a request may queue (0 to 120)",
+    "text": "Pisin aika, jonka pyyntö voi jonottaa (0–120)"
+  },
+  "cmd.endpoints.opt.target-queue-seconds": {
+    "en": "Queue time the scaler aims for (1 to 120)",
+    "text": "Jonotusaika, johon skaalain tähtää (1–120)"
+  },
+  "cmd.endpoints.opt.job-timeout-seconds": {
+    "en": "Job timeout (10 to 3600)",
+    "text": "Työn aikakatkaisu (10–3600)"
+  },
+  "cmd.endpoints.opt.max-surge": {
+    "en": "New workers started above the wanted count during a rolling update (1 to 5)",
+    "text": "Uudet workerit, jotka käynnistetään toivotun määrän yli liukuvan päivityksen aikana (1–5)"
+  },
+  "cmd.endpoints.opt.range": {
+    "en": "Metrics window: 1h, 24h or 7d (default 24h)",
+    "text": "Mittarien ikkuna: 1h, 24h tai 7d (oletus 24h)"
+  },
+  "cmd.endpoints.opt.method": {
+    "en": "HTTP method for invoke (GET or POST)",
+    "text": "HTTP-menetelmä komennolle invoke (GET tai POST)"
+  },
+  "cmd.endpoints.opt.data": {
+    "en": "Request body for invoke: text, @FILE or - for stdin",
+    "text": "Pyynnön runko komennolle invoke: teksti, @FILE tai - stdinille"
+  },
+  "cmd.endpoints.opt.content-type": {
+    "en": "Content type of the body (default application/json)",
+    "text": "Rungon sisältötyyppi (oletus application/json)"
+  },
+  "cmd.endpoints.opt.openai": {
+    "en": "Send through the OpenAI-style base URL: PATH is relative to the worker's /v1",
+    "text": "Lähetä OpenAI-tyylisen perus-URL:n kautta: PATH on suhteellinen workerin /v1:een"
+  },
+  "cmd.endpoints.opt.query": {
+    "en": "Query string for submit (without ?)",
+    "text": "Kyselymerkkijono komennolle submit (ilman ?)"
+  },
+  "cmd.endpoints.opt.webhook": {
+    "en": "Send an endpoint.job.completed webhook when the job ends",
+    "text": "Lähetä endpoint.job.completed-webhook, kun työ päättyy"
+  },
+  "cmd.endpoints.opt.cost": {
+    "en": "Load units of a job, 1 to 100",
+    "text": "Työn kuormitusyksiköt, 1–100"
+  },
+  "cmd.endpoints.opt.priority": {
+    "en": "submit: priority -10 to 10 (default 0); waiting jobs with a higher priority go to a worker first. Write a negative value as --priority=-5",
+    "text": "submit: prioriteetti -10–10 (oletus 0); odottavat jobit, joiden prioriteetti on korkeampi, menevät ensin workerille. Kirjoita negatiivinen arvo muodossa --priority=-5"
+  },
+  "cmd.endpoints.opt.queue-ttl": {
+    "en": "submit: seconds the job may wait for a worker before it expires, 60 to 3600 (default 3600)",
+    "text": "submit: sekunnit, jotka job saa odottaa workeria ennen vanhenemista, 60–3600 (oletus 3600)"
+  },
+  "cmd.endpoints.opt.result-ttl": {
+    "en": "submit: seconds the answer is kept, 60 to 86400 (default 86400)",
+    "text": "submit: sekunnit, jotka vastaus säilytetään, 60–86400 (oletus 86400)"
+  },
+  "cmd.endpoints.opt.status": {
+    "en": "Request log filter: all, 2xx, 4xx, 5xx or queued_out",
+    "text": "Pyyntölokin suodatin: all, 2xx, 4xx, 5xx tai queued_out"
+  },
+  "cmd.endpoints.opt.kind": {
+    "en": "Request log filter: all, proxy or job",
+    "text": "Pyyntölokin suodatin: all, proxy tai job"
+  },
+  "cmd.endpoints.opt.limit": {
+    "en": "Rows to return (jobs, requests)",
+    "text": "Palautettavat rivit (jobs, requests)"
+  },
+  "cmd.endpoints.opt.before": {
+    "en": "Request log: rows older than this cursor",
+    "text": "Pyyntöloki: tätä kohdistinta vanhemmat rivit"
+  },
+  "cmd.endpoints.opt.csv": {
+    "en": "Request log as CSV text",
+    "text": "Pyyntöloki CSV-tekstinä"
+  },
+  "cmd.endpoints.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "group.Storage": {
+    "en": "Storage",
+    "text": "Tallennustila"
+  },
+  "cmd.secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.volumes.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.volumes.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.volumes.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.volumes.opt.size": {
+    "en": "Size in GB, 10 to 2000",
+    "text": "Koko Gt, 10–2000"
+  },
+  "cmd.volumes.opt.plan": {
+    "en": "GPU plan (id or slug) the volume is for: it is created on a machine that offers this plan, and servers with it run there",
+    "text": "GPU-paketti (tunnus tai slug), jolle levy on tarkoitettu: se luodaan koneelle, joka tarjoaa tätä pakettia, ja sitä käyttävät palvelimet toimivat siellä"
+  },
+  "cmd.volumes.opt.region": {
+    "en": "No longer used for create (a volume is placed by --plan)",
+    "text": "Ei enää käytössä luotaessa (levy sijoitetaan --plan-valitsimella)"
+  },
+  "cmd.volumes.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.transfers.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.transfers.opt.frequency": {
+    "en": "schedule: hourly, daily (default) or weekly",
+    "text": "schedule: hourly, daily (oletus) tai weekly"
+  },
+  "cmd.transfers.opt.weekday": {
+    "en": "schedule, weekly: sunday to saturday (or 0 to 6, 0 = Sunday), UTC",
+    "text": "schedule, weekly: sunday–saturday (tai 0–6, 0 = sunnuntai), UTC"
+  },
+  "cmd.transfers.opt.hour": {
+    "en": "schedule, daily and weekly: hour of the day 0-23, UTC (daily without it: 24 hours after the last backup)",
+    "text": "schedule, daily ja weekly: vuorokauden tunti 0-23, UTC (daily ilman sitä: 24 tuntia edellisen varmuuskopion jälkeen)"
+  },
+  "cmd.transfers.opt.ends": {
+    "en": "schedule: no backup starts after this date and time (such as 2026-12-31T23:59:59Z)",
+    "text": "schedule: tämän päivämäärän ja kellonajan jälkeen ei aloiteta varmuuskopiota (kuten 2026-12-31T23:59:59Z)"
+  },
+  "cmd.transfers.opt.target": {
+    "en": "restore-backup: restore onto this server instead of the backup's own",
+    "text": "restore-backup: palauta tälle palvelimelle varmuuskopion oman palvelimen sijaan"
+  },
+  "cmd.transfers.opt.acknowledge-insecure-host": {
+    "en": "backup, restore: confirm that your cloud credentials may reach a server that is not on a data-centre host (needed only when the platform requires it)",
+    "text": "backup, restore: vahvista, että pilvitunnuksesi saavat tavoittaa palvelimen, joka ei ole konesalin isännällä (tarvitaan vain, kun alusta vaatii sitä)"
+  },
+  "cmd.cloud-connections.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.cloud-connections.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.cloud-connections.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.cloud-connections.opt.kind": {
+    "en": "s3 or b2",
+    "text": "s3 tai b2"
+  },
+  "cmd.cloud-connections.opt.bucket": {
+    "en": "Bucket name",
+    "text": "Bucketin nimi"
+  },
+  "cmd.cloud-connections.opt.access-key-id": {
+    "en": "Access key id",
+    "text": "Käyttöavaimen tunniste"
+  },
+  "cmd.cloud-connections.opt.endpoint": {
+    "en": "S3 endpoint URL (s3 only, required)",
+    "text": "S3-päätepisteen URL (vain s3, pakollinen)"
+  },
+  "cmd.cloud-connections.opt.region": {
+    "en": "S3 region (s3 only)",
+    "text": "S3-alue (vain s3)"
+  },
+  "cmd.cloud-connections.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.registries.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.registries.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.registries.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.registries.opt.username": {
+    "en": "Registry user name",
+    "text": "Rekisterin käyttäjänimi"
+  },
+  "cmd.registries.opt.rotate-token": {
+    "en": "update: read a new token from stdin",
+    "text": "update: lue uusi tunniste stdinistä"
+  },
+  "cmd.registries.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "group.Access": {
+    "en": "Access",
+    "text": "Käyttöoikeudet"
+  },
+  "cmd.team.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.team.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.team.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.team.opt.permissions": {
+    "en": "role-create, role-update: comma-separated permission names (see `team roles`)",
+    "text": "role-create, role-update: pilkuilla erotetut oikeuksien nimet (katso `team roles`)"
+  },
+  "cmd.team.opt.description": {
+    "en": "role-create, role-update: short note, up to 200 characters",
+    "text": "role-create, role-update: lyhyt huomautus, enintään 200 merkkiä"
+  },
+  "cmd.team.opt.role": {
+    "en": "invite: admin, member (default) or a custom role id",
+    "text": "invite: admin, member (oletus) tai mukautetun roolin tunniste"
+  },
+  "cmd.team.opt.idempotency-key": {
+    "en": "invite: reuse a key to make a retry safe",
+    "text": "invite: käytä avain uudelleen, jotta uusinta on turvallinen"
+  },
+  "cmd.team.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.webhooks.opt.url": {
+    "en": "update: the new HTTPS address",
+    "text": "update: uusi HTTPS-osoite"
+  },
+  "cmd.webhooks.opt.active": {
+    "en": "update: on or off (off pauses deliveries)",
+    "text": "update: on tai off (off keskeyttää toimitukset)"
+  },
+  "cmd.webhooks.opt.events": {
+    "en": "Comma-separated event types (see `webhooks list`)",
+    "text": "Pilkuilla erotetut tapahtumatyypit (katso `webhooks list`)"
+  },
+  "cmd.webhooks.opt.description": {
+    "en": "Short note, up to 120 characters",
+    "text": "Lyhyt huomautus, enintään 120 merkkiä"
+  },
+  "cmd.webhooks.opt.limit": {
+    "en": "Deliveries to show, 1 to 100",
+    "text": "Näytettävät toimitukset, 1–100"
+  },
+  "cmd.webhooks.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.support.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.support.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.support.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.support.opt.status": {
+    "en": "Only open, pending or closed tickets",
+    "text": "Vain avoimet, odottavat tai suljetut pyynnöt"
+  },
+  "cmd.support.opt.message": {
+    "en": "open: the text of the ticket (- reads stdin)",
+    "text": "open: pyynnön teksti (- lukee stdinin)"
+  },
+  "cmd.support.opt.category": {
+    "en": "open: ticket category",
+    "text": "open: pyynnön luokka"
+  },
+  "cmd.support.opt.priority": {
+    "en": "open: low, normal or high",
+    "text": "open: low, normal tai high"
+  },
+  "cmd.support.opt.server": {
+    "en": "open: a related server ID",
+    "text": "open: siihen liittyvän palvelimen tunniste"
+  },
+  "cmd.support.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.api-keys.opt.scope": {
+    "en": "read, servers or full (default full)",
+    "text": "read, servers tai full (oletus full)"
+  },
+  "cmd.api-keys.opt.expires": {
+    "en": "Expiry: 30d, 12h, a date (2027-01-31) or an ISO timestamp",
+    "text": "Vanheneminen: 30d, 12h, päivämäärä (2027-01-31) tai ISO-aikaleima"
+  },
+  "cmd.api-keys.opt.allowed-ip": {
+    "en": "Only accept the key from this IP or CIDR, repeatable (up to 20)",
+    "text": "Hyväksy avain vain tästä IP-osoitteesta tai CIDR-alueesta, voi toistaa (enintään 20)"
+  },
+  "cmd.api-keys.opt.permission": {
+    "en": "Limit the key to this permission (for example servers.view), repeatable",
+    "text": "Rajoita avain tähän oikeuteen (esimerkiksi servers.view), voi toistaa"
+  },
+  "cmd.api-keys.opt.endpoint": {
+    "en": "Bind the key to one serverless endpoint (ID): it can then only call that endpoint",
+    "text": "Sido avain yhteen serverless-päätepisteeseen (ID): se voi silloin kutsua vain sitä"
+  },
+  "cmd.api-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.activity.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.activity.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.activity.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.activity.opt.category": {
+    "en": "signIn, team, keys, servers, billing or settings",
+    "text": "signIn, team, keys, servers, billing tai settings"
+  },
+  "cmd.activity.opt.actor": {
+    "en": "Only this actor (a member user id or an API key id)",
+    "text": "Vain tämä toimija (jäsenen käyttäjätunniste tai API-avaimen tunniste)"
+  },
+  "cmd.activity.opt.from": {
+    "en": "Start (inclusive)",
+    "text": "Alku (mukaan lukien)"
+  },
+  "cmd.activity.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Loppu (ei mukaan lukien)"
+  },
+  "cmd.notifications.opt.limit": {
+    "en": "inbox: 1 to 100 (default 20)",
+    "text": "inbox: 1–100 (oletus 20)"
+  },
+  "cmd.notifications.opt.email": {
+    "en": "Email for this category: on or off",
+    "text": "Sähköposti tälle luokalle: on tai off"
+  },
+  "cmd.notifications.opt.in-app": {
+    "en": "In-app for this category: on or off",
+    "text": "Sovelluksessa tälle luokalle: on tai off"
+  },
+  "cmd.notifications.opt.webhook": {
+    "en": "Organization webhook for this category: on or off",
+    "text": "Organisaation webhook tälle luokalle: on tai off"
+  },
+  "group.Billing": {
+    "en": "Billing",
+    "text": "Laskutus"
+  },
+  "cmd.usage.opt.from": {
+    "en": "Start (inclusive), 2026-11-01 or a timestamp",
+    "text": "Alku (mukaan lukien), 2026-11-01 tai aikaleima"
+  },
+  "cmd.usage.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Loppu (ei mukaan lukien)"
+  },
+  "cmd.usage.opt.by-day": {
+    "en": "Group by day instead of by server",
+    "text": "Ryhmittele päivän mukaan palvelimen sijaan"
+  },
+  "cmd.usage.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.usage.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.usage.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.ledger.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.ledger.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.ledger.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.ledger.opt.type": {
+    "en": "topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "topup, usage, refund, adjustment, subscription_credit, promo tai reservation"
+  },
+  "cmd.ledger.opt.server": {
+    "en": "Only the charges and credits of this server",
+    "text": "Vain tämän palvelimen veloitukset ja hyvitykset"
+  },
+  "cmd.ledger.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "Tästä päivämäärästä tai ajankohdasta alkaen (mukaan lukien), esim. 2026-11-01"
+  },
+  "cmd.ledger.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Ennen tätä päivämäärää tai ajankohtaa (ei mukaan lukien)"
+  },
+  "cmd.ledger.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "PDF-tulostiedosto (oletus: apidly-statement-YYYY-MM.pdf tai apidly-receipt-ID.pdf)"
+  },
+  "cmd.ledger.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "PDF:n otsikoiden kieli (kielikoodi, kuten de; englanti, kun PDF:n fontti ei voi piirtää niitä)"
+  },
+  "cmd.invoices.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.invoices.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.invoices.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.invoices.opt.kind": {
+    "en": "topup, subscription or statement",
+    "text": "topup, subscription tai statement"
+  },
+  "cmd.invoices.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "Tästä päivämäärästä tai ajankohdasta alkaen (mukaan lukien), esim. 2026-11-01"
+  },
+  "cmd.invoices.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Ennen tätä päivämäärää tai ajankohtaa (ei mukaan lukien)"
+  },
+  "cmd.statements.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.statements.opt.all": {
+    "en": "Follow every page",
+    "text": "Seuraa jokaista sivua"
+  },
+  "cmd.statements.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.statements.opt.csv": {
+    "en": "show: print the CSV download",
+    "text": "show: tulosta CSV-lataus"
+  },
+  "cmd.statements.opt.pdf": {
+    "en": "show: save the statement as a PDF file",
+    "text": "show: tallenna tiliote PDF-tiedostona"
+  },
+  "cmd.statements.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "PDF-tulostiedosto (oletus: apidly-statement-YYYY-MM.pdf tai apidly-receipt-ID.pdf)"
+  },
+  "cmd.statements.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "PDF:n otsikoiden kieli (kielikoodi, kuten de; englanti, kun PDF:n fontti ei voi piirtää niitä)"
+  },
+  "cmd.topup.opt.accept-terms": {
+    "en": "Confirm the express request and acknowledgement the console asks for",
+    "text": "Vahvista nimenomainen pyyntö ja tiedostaminen, joita konsoli pyytää"
+  },
+  "cmd.topup.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Käytä uudelleen, jotta uusinta on turvallinen (oletus: satunnainen)"
+  },
+  "cmd.budget.opt.monthly": {
+    "en": "Monthly budget in USD, or none",
+    "text": "Kuukausibudjetti USD:na tai none"
+  },
+  "cmd.budget.opt.alert": {
+    "en": "Comma-separated percent levels from 50, 80, 100",
+    "text": "Pilkuilla erotetut prosenttitasot arvoista 50, 80, 100"
+  },
+  "cmd.budget.opt.hard-stop": {
+    "en": "Stop servers when the budget is reached",
+    "text": "Pysäytä palvelimet, kun budjetti saavutetaan"
+  },
+  "cmd.budget.opt.no-hard-stop": {
+    "en": "Only alert at the budget",
+    "text": "Hälytä vain budjetin kohdalla"
+  },
+  "cmd.budget.opt.confirm-hard-stop": {
+    "en": "Acknowledge that a hard stop stops running servers",
+    "text": "Vahvista, että kova pysäytys pysäyttää käynnissä olevat palvelimet"
+  },
+  "cmd.budget.opt.low-balance": {
+    "en": "Warn when the balance falls below this many USD, or none",
+    "text": "Varoita, kun saldo laskee alle näin monen USD:n, tai none"
+  },
+  "cmd.billing-details.summary": {
+    "en": "Show or change the billing name, address and tax ID",
+    "text": "Näyttää tai muuttaa laskutusnimeä, osoitetta ja verotunnusta"
+  },
+  "cmd.billing-details.opt.name": {
+    "en": "Billing name",
+    "text": "Laskutusnimi"
+  },
+  "cmd.billing-details.opt.line1": {
+    "en": "Address line 1",
+    "text": "Osoiterivi 1"
+  },
+  "cmd.billing-details.opt.line2": {
+    "en": "Address line 2",
+    "text": "Osoiterivi 2"
+  },
+  "cmd.billing-details.opt.city": {
+    "en": "City",
+    "text": "Kaupunki"
+  },
+  "cmd.billing-details.opt.state": {
+    "en": "State or region",
+    "text": "Osavaltio tai alue"
+  },
+  "cmd.billing-details.opt.postal-code": {
+    "en": "Postal code",
+    "text": "Postinumero"
+  },
+  "cmd.billing-details.opt.country": {
+    "en": "Country code",
+    "text": "Maakoodi"
+  },
+  "cmd.billing-details.opt.tax-id": {
+    "en": "Tax or VAT id",
+    "text": "Vero- tai ALV-tunnus"
+  },
+  "cmd.billing-details.opt.file": {
+    "en": "JSON with the fields to change (- for stdin)",
+    "text": "JSON muutettavista kentistä (- stdinille)"
+  },
+  "cmd.invoice.opt.out": {
+    "en": "Output file (default: apidly-invoice-ID.html; - prints it)",
+    "text": "Tulostiedosto (oletus: apidly-invoice-ID.html; - tulostaa sen)"
+  },
+  "cmd.invoice.opt.lang": {
+    "en": "Label language (a locale code such as de)",
+    "text": "Tekstien kieli (kielikoodi, kuten de)"
+  },
+  "cmd.export.opt.group-by": {
+    "en": "usage: how rows are grouped (default instance)",
+    "text": "usage: miten rivit ryhmitellään (oletus instance)"
+  },
+  "cmd.export.opt.type": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "ledger: topup, usage, refund, adjustment, subscription_credit, promo tai reservation"
+  },
+  "cmd.export.opt.category": {
+    "en": "activity: signIn, team, keys, servers, billing or settings",
+    "text": "activity: signIn, team, keys, servers, billing tai settings"
+  },
+  "cmd.export.opt.actor": {
+    "en": "activity: a member user id or an API key id",
+    "text": "activity: jäsenen käyttäjätunnus tai API-avaimen tunnus"
+  },
+  "cmd.export.opt.from": {
+    "en": "Start (inclusive), e.g. 2026-11-01",
+    "text": "Alku (mukaan lukien), esim. 2026-11-01"
+  },
+  "cmd.export.opt.to": {
+    "en": "End (usage and ledger: exclusive; activity: last day)",
+    "text": "Loppu (usage ja ledger: ei mukaan lukien; activity: viimeinen päivä)"
+  },
+  "cmd.export.opt.out": {
+    "en": "Output file (default: prints the file)",
+    "text": "Tulostiedosto (oletus: tulostaa tiedoston)"
+  },
+  "cmd.refund.opt.reason": {
+    "en": "Why, 10 to 2000 characters",
+    "text": "Miksi, 10–2000 merkkiä"
+  },
+  "cmd.refund.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Oma Idempotency-Key (uusintayritys sillä ei koskaan toistu)"
+  },
+  "cmd.refund.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "h.output": {
+    "en": "Lists, pages and output",
+    "text": "Luettelot, sivut ja tuloste"
+  },
+  "p.output.pages": {
+    "en": "Every list command takes `--limit N` (default 50), `--all` to follow every page, and `--cursor C` to continue from a `nextCursor`. When a list is cut short the command says so on stderr.",
+    "text": "Jokainen luettelokomento ottaa `--limit N` (oletus 50), `--all` jokaisen sivun seuraamiseksi ja `--cursor C` jatkamiseksi `nextCursor`-arvosta. Kun luettelo katkaistaan, komento kertoo siitä stderr:ssä."
+  },
+  "p.output.formats": {
+    "en": "`--output table` is the default. `--output json` (or `--json`) prints the API's own JSON, including `nextCursor`. `--output yaml` prints the same data as YAML. Errors go to stderr, as JSON when the output is not a table. Exit code `0` is success, `1` a failure, `2` a typing mistake, `3` from `apidly plan --detailed-exitcode` when applying would change something, and `130` when Ctrl-C interrupted a wait (the server is left as it is).",
+    "text": "`--output table` on oletus. `--output json` (tai `--json`) tulostaa API:n oman JSONin, mukaan lukien `nextCursor`. `--output yaml` tulostaa samat tiedot YAML-muodossa. Virheet menevät stderr:iin, JSONina, kun tuloste ei ole taulukko. Poistumiskoodi `0` on onnistuminen, `1` epäonnistuminen, `2` kirjoitusvirhe, `3` tulee komennosta `apidly plan --detailed-exitcode`, kun soveltaminen muuttaisi jotain, ja `130`, kun Ctrl-C keskeytti odotuksen (palvelin jää ennalleen)."
+  },
+  "h.completion": {
+    "en": "Shell completion",
+    "text": "Komentotulkin täydennys"
+  },
+  "p.completion": {
+    "en": "Generated from the same command table, so new commands and flags appear without any change to the scripts.",
+    "text": "Luodaan samasta komentotaulukosta, joten uudet komennot ja liput ilmestyvät ilman muutoksia skripteihin."
+  },
+  "h.errors": {
+    "en": "Errors",
+    "text": "Virheet"
+  },
+  "p.errors.intro": {
+    "en": "Every API error prints the API's own sentence, the error code, a `Next:` line with the command to run where there is one, a help link when the API sends one, and the request id to quote to support. `--debug` also prints the raw response (address, status, headers and body). An unknown command suggests the closest one.",
+    "text": "Jokainen API-virhe tulostaa API:n oman lauseen, virhekoodin, `Next:`-rivin ajettavalla komennolla, kun sellainen on, ohjelinkin, kun API lähettää sellaisen, ja pyynnön tunnuksen tukea varten. `--debug` tulostaa myös raa'an vastauksen (osoite, tila, otsakkeet ja runko). Tuntematon komento ehdottaa lähintä."
+  },
+  "li.errors.key": {
+    "en": "Key missing or rejected: run `apidly init`.",
+    "text": "Avain puuttuu tai hylätään: aja `apidly init`."
+  },
+  "li.errors.balance": {
+    "en": "Balance too low: the message links to the billing page in the console. See [billing and balance](/docs/billing-and-balance).",
+    "text": "Saldo on liian pieni: viesti linkittää konsolin laskutussivulle. Katso [laskutus ja saldo](/docs/billing-and-balance)."
+  },
+  "li.errors.rate": {
+    "en": "Too many requests: the message says how many seconds to wait. Limits are in the [API reference](/docs/api-reference#rate-limits).",
+    "text": "Liian monta pyyntöä: viesti kertoo, montako sekuntia on odotettava. Rajat ovat [API-viitteessä](/docs/api-reference#käyttörajat)."
+  },
+  "p.errors.delete": {
+    "en": "Deleting a server needs a key created by an owner or admin.",
+    "text": "Palvelimen poistaminen vaatii avaimen, jonka on luonut omistaja tai ylläpitäjä."
+  },
+  "h.settings": {
+    "en": "Settings",
+    "text": "Asetukset"
+  },
+  "p.settings": {
+    "en": "`APIDLY_API_KEY` overrides the saved key. `--api-url`, `APIDLY_API_URL` or `apidly config set api-url URL` sets the address of the service, for example when you use your own domain.",
+    "text": "`APIDLY_API_KEY` ohittaa tallennetun avaimen. `--api-url`, `APIDLY_API_URL` tai `apidly config set api-url URL` asettaa palvelun osoitteen, esimerkiksi kun käytät omaa verkkotunnustasi."
+  },
+  "p.settings.sdks": {
+    "en": "For code instead of a shell, see the [SDKs](/docs/sdks).",
+    "text": "Jos tarvitset koodia komentotulkin sijaan, katso [SDK:t](/docs/sdks)."
+  },
+  "cmd.ledger.opt.type.off": {
+    "en": "topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "topup, usage, refund, adjustment, subscription_credit tai promo"
+  },
+  "cmd.export.opt.type.off": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "ledger: topup, usage, refund, adjustment, subscription_credit tai promo"
+  },
+  "cmd.recreate.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "Ohita kirjoitettava vahvistus (tarpeen, kun ajetaan muualla kuin päätteessä)"
+  },
+  "cmd.recycle.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "Ohita kirjoitettava vahvistus (tarpeen, kun ajetaan muualla kuin päätteessä)"
+  },
+  "cmd.clone.summary": {
+    "en": "Launch a copy of a server: same plan, template, disk, keys, variables and tags",
+    "text": "Käynnistä kopio palvelimesta: sama paketti, malli, levy, avaimet, muuttujat ja tunnisteet"
+  },
+  "cmd.deployments.opt.label": {
+    "en": "again: a label for the new server (default: the same)",
+    "text": "again: uuden palvelimen nimi (oletus: sama)"
+  },
+  "cmd.deployments.opt.idempotency-key": {
+    "en": "again: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "again: oma Idempotency-Key (uusinta sillä ei koskaan toistu)"
+  },
+  "cmd.automation.opt.weeks": {
+    "en": "calendar: how many weeks ahead (1 to 12, default 4)",
+    "text": "calendar: kuinka monta viikkoa eteenpäin (1–12, oletus 4)"
+  },
+  "cmd.automation.opt.out": {
+    "en": "calendar: write to this file (default: print it)",
+    "text": "calendar: kirjoita tähän tiedostoon (oletus: tulosta)"
+  },
+  "cmd.clone.opt.label": {
+    "en": "Label of the copy (default: \"<label> copy\")",
+    "text": "Kopion nimi (oletus: \"<label> copy\")"
+  },
+  "cmd.clone.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Oma Idempotency-Key (uusinta sillä ei koskaan toistu)"
+  },
+  "cmd.usage.opt.by": {
+    "en": "Group by instance, day, gpu, member, template, tag (a server with several tags counts under each) or api-key (the key each server was launched with)",
+    "text": "Ryhmittele: instance, day, gpu, member, template, tag (usean tunnisteen palvelin lasketaan jokaisen alle) tai api-key (avain, jolla kukin palvelin käynnistettiin)"
+  },
+  "cmd.profile.summary": {
+    "en": "Show or change your display name, language and time zone",
+    "text": "Näytä tai muuta näyttönimeä, kieltä ja aikavyöhykettä"
+  },
+  "cmd.org.opt.ssh-key": {
+    "en": "defaults: SSH key preselected on every launch, repeatable; none = no key, unset = not chosen",
+    "text": "defaults: jokaisessa käynnistyksessä valmiiksi valittu SSH-avain, toistettavissa; none = ei avainta, unset = ei valittu"
+  },
+  "cmd.org.opt.auto-stop": {
+    "en": "defaults: stop new servers after HOURS of running (1 to 720); none = no automatic stop, unset = not chosen",
+    "text": "defaults: pysäytä uudet palvelimet HOURS käyntitunnin jälkeen (1–720); none = ei automaattista pysäytystä, unset = ei valittu"
+  },
+  "cmd.org.opt.region": {
+    "en": "defaults: preferred region for plan suggestions (na, eu, ap, other); any = no preference",
+    "text": "defaults: ensisijainen alue pakettiehdotuksille (na, eu, ap, other); any = ei toivetta"
+  },
+  "cmd.profile.opt.name": {
+    "en": "set: display name (1 to 80 characters)",
+    "text": "set: näyttönimi (1–80 merkkiä)"
+  },
+  "cmd.profile.opt.locale": {
+    "en": "set: language of mail, for example de or pt-BR",
+    "text": "set: sähköpostien kieli, esimerkiksi de tai pt-BR"
+  },
+  "cmd.profile.opt.time-zone": {
+    "en": "set: IANA time zone for dates in mail (Europe/Berlin), or utc",
+    "text": "set: IANA-aikavyöhyke sähköpostien päivämäärille (Europe/Berlin) tai utc"
+  },
+  "cmd.servers.opt.clear": {
+    "en": "note: remove the note",
+    "text": "note: poista muistiinpano"
+  },
+  "cmd.sub-accounts.summary": {
+    "en": "List, create, limit, pause, resume and close sub-accounts of your organization",
+    "text": "Listaa, luo, rajaa, keskeytä, jatka ja sulje organisaatiosi alatilejä"
+  },
+  "cmd.credit-transfers.summary": {
+    "en": "Move paid credit between your organization and its sub-accounts",
+    "text": "Siirrä maksettua saldoa organisaatiosi ja sen alatilien välillä"
+  },
+  "cmd.sign-ins.summary": {
+    "en": "Your recent sign-ins: time, method, network and device family (needs a full key)",
+    "text": "Viimeisimmät kirjautumisesi: aika, tapa, verkko ja laitetyyppi (vaatii full-avaimen)"
+  },
+  "cmd.networks.summary": {
+    "en": "Networks your organization was used from in the last 90 days",
+    "text": "Verkot, joista organisaatiotasi on käytetty viimeisten 90 päivän aikana"
+  },
+  "cmd.sub-accounts.opt.limit": {
+    "en": "create, set: monthly spending limit in US dollars, or none",
+    "text": "create, set: kuukausittainen kulutusraja Yhdysvaltain dollareina, tai none"
+  },
+  "cmd.sub-accounts.opt.name": {
+    "en": "set: new name",
+    "text": "set: uusi nimi"
+  },
+  "cmd.credit-transfers.opt.note": {
+    "en": "to, from: note on both statements (up to 200 characters)",
+    "text": "to, from: huomautus molempiin tiliotteisiin (enintään 200 merkkiä)"
+  },
+  "cmd.sub-accounts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.credit-transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.credit-transfers.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Oma Idempotency-Key (uusintayritys sillä ei koskaan toistu)"
+  },
+  "cmd.webhooks.opt.format": {
+    "en": "json (signed envelope, default), slack, discord or teams (a short message posted to that app's incoming-webhook URL, no signature)",
+    "text": "json (allekirjoitettu kirjekuori, oletus), slack, discord tai teams (lyhyt viesti sovelluksen saapuvan webhookin URL-osoitteeseen, ilman allekirjoitusta)"
+  },
+  "cmd.promo.summary": {
+    "en": "Redeem a promo code (promotional credit, never refundable)",
+    "text": "Lunasta kampanjakoodi (kampanjasaldo, ei koskaan palautettavissa)"
+  },
+  "cmd.run.summary": {
+    "en": "Run an open model by name: we pick the template, the GPU and the disk, show the price, then start it",
+    "text": "Aja avoin malli nimellä: valitsemme mallipohjan, GPU:n ja levyn, näytämme hinnan ja käynnistämme sen"
+  },
+  "cmd.run.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "Enimmäishinta käyntitunnilta, USD, levy mukaan lukien (esimerkiksi 0.50)"
+  },
+  "cmd.run.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Kuinka kauan tarvitset sitä: hinnoitellaan etukäteen ja asetetaan automaattinen pysäytys (oletus 2, 0.25–720)"
+  },
+  "cmd.run.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Älä aseta automaattista pysäytystä (se on käynnissä, kunnes pysäytät sen)"
+  },
+  "cmd.run.opt.label": {
+    "en": "Server label",
+    "text": "Palvelimen nimi"
+  },
+  "cmd.run.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Älä odota, että palvelin on käynnissä"
+  },
+  "cmd.run.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Sekunteja palvelimen odottamiseen (oletus 900)"
+  },
+  "cmd.run.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Älä pyydä vahvistusta"
+  },
+  "cmd.endpoints.opt.session": {
+    "en": "invoke: sticky session; calls with the same ID reach the same worker (X-Session-Id)",
+    "text": "invoke: pysyvä istunto; saman tunnisteen kutsut menevät samalle workerille (X-Session-Id)"
+  },
+  "cmd.deploy.opt.self-stop": {
+    "en": "Give the server a key (GPU_SERVER_KEY) that can only stop or destroy this server, so a script can end it when done",
+    "text": "Antaa palvelimelle avaimen (GPU_SERVER_KEY), joka voi vain pysäyttää tai poistaa tämän palvelimen, jotta skripti voi lopettaa sen valmistuttuaan"
+  },
+  "cmd.endpoints.opt.keep-env": {
+    "en": "update: keep this stored variable as it is, repeatable (its value is never shown again); variables not kept and not in --env are removed",
+    "text": "update: säilyttää tämän tallennetun muuttujan ennallaan, toistettavissa (sen arvoa ei näytetä enää koskaan); muuttujat, joita ei säilytetä eikä ole --env-asetuksessa, poistetaan"
+  },
+  "cmd.endpoints.opt.keep-other-env": {
+    "en": "update: keep every stored variable not named in --env/--env-file, so you change one value without sending the others",
+    "text": "update: säilyttää kaikki tallennetut muuttujat, joita ei mainita --env/--env-file-asetuksissa, joten voit muuttaa yhden arvon lähettämättä muita"
+  },
+  "cmd.api-keys.opt.name": {
+    "en": "update: the new name",
+    "text": "update: uusi nimi"
+  },
+  "cmd.api-keys.opt.any-ip": {
+    "en": "update: remove the IP allowlist",
+    "text": "update: poista sallittujen IP-osoitteiden luettelo"
+  },
+  "cmd.api-keys.opt.grace": {
+    "en": "rotate: how long the old secret keeps working: 0 (default, revoked at once), 30m, 1h ... up to 24h",
+    "text": "rotate: kuinka kauan vanha salaisuus vielä toimii: 0 (oletus, mitätöidään heti), 30m, 1h ... enintään 24h"
+  },
+  "cmd.api-keys.opt.monthly-limit": {
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
+    "text": "create, limit: kuukausittainen kuluraja USD:nä avaimella käynnistetyille palvelimille ja endpointeille (none poistaa sen). Rajalla uudet käynnistykset avaimella hylätään; käynnissä olevia palvelimia ei pysäytetä"
+  },
+  "cmd.endpoints.opt.model": {
+    "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",
+    "text": "create: mallin tunnus (Hub-tunnus, mallisivun osoite tai slug) vaihtoehtoina --plan/--template/--disk; palvelin valitsee ne"
+  },
+  "cmd.endpoints.opt.hf-token-secret": {
+    "en": "create --model: name of a stored secret holding a Hub access token, for a gated model",
+    "text": "create --model: tallennetun salaisuuden nimi, jossa on Hubin käyttötunnus, rajatun mallin käyttöön"
+  },
+  "cmd.endpoints.opt.dry-run": {
+    "en": "create --model: show the GPU, disk and hourly price that would be chosen, without creating anything",
+    "text": "create --model: näytä valittava GPU, levy ja tuntihinta luomatta mitään"
+  },
+  "cmd.schedule.summary": {
+    "en": "Schedule one action for a set time: start, stop or delete a server, or launch a saved request again",
+    "text": "Ajasta yksi toiminto tiettyyn aikaan: käynnistä, pysäytä tai poista palvelin tai käynnistä tallennettu pyyntö uudelleen"
+  },
+  "cmd.scoped-secrets.summary": {
+    "en": "List, set or delete secrets that only one template or endpoint can use (values are write-only)",
+    "text": "Listaa, aseta tai poista salaisuuksia, joita vain yksi malli tai päätepiste voi käyttää (arvot ovat vain kirjoitettavia)"
+  },
+  "cmd.schedule.opt.at": {
+    "en": "When: an ISO 8601 time with a zone, or +30m, +3h, +2d from now",
+    "text": "Milloin: ISO 8601 -aika vyöhykkeineen, tai +30m, +3h, +2d nyt-hetkestä"
+  },
+  "cmd.schedule.opt.tz": {
+    "en": "Time zone the console shows the time in (default: this computer's)",
+    "text": "Aikavyöhyke, jolla konsoli näyttää ajan (oletus: tämän tietokoneen)"
+  },
+  "cmd.schedule.opt.label": {
+    "en": "launch: name of the new server",
+    "text": "launch: uuden palvelimen nimi"
+  },
+  "cmd.schedule.opt.server": {
+    "en": "ls: only this server",
+    "text": "ls: vain tämä palvelin"
+  },
+  "cmd.schedule.opt.status": {
+    "en": "ls: only this status",
+    "text": "ls: vain tämä tila"
+  },
+  "cmd.scoped-secrets.opt.template": {
+    "en": "Only launches of this template can use it",
+    "text": "Vain tämän mallin käynnistykset voivat käyttää sitä"
+  },
+  "cmd.scoped-secrets.opt.endpoint": {
+    "en": "Only workers of this endpoint can use it",
+    "text": "Vain tämän päätepisteen workerit voivat käyttää sitä"
+  },
+  "cmd.schedule.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.scoped-secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.schedule.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Oma Idempotency-Key (uusintayritys sillä ei koskaan toistu)"
+  },
+  "cmd.alerts.summary": {
+    "en": "Notify-only alerts: GPU idle, disk or GPU memory full, server stopped, spend today",
+    "text": "Pelkästään ilmoittavat hälytykset: GPU joutilaana, levy tai GPU-muisti täynnä, palvelin pysäytetty, tämän päivän kulutus"
+  },
+  "cmd.alerts.opt.server": {
+    "en": "One server (default: every server of the organization)",
+    "text": "Yksi palvelin (oletus: kaikki organisaation palvelimet)"
+  },
+  "cmd.alerts.opt.percent": {
+    "en": "gpu_idle: under this (1-50); disk_full, gpu_memory: at or above (50-99)",
+    "text": "gpu_idle: tämän alapuolella (1-50); disk_full, gpu_memory: tässä tai sen yläpuolella (50-99)"
+  },
+  "cmd.alerts.opt.minutes": {
+    "en": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 or 1440",
+    "text": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 tai 1440"
+  },
+  "cmd.alerts.opt.amount": {
+    "en": "spend_today: US dollars",
+    "text": "spend_today: Yhdysvaltain dollareina"
+  },
+  "cmd.alerts.opt.enabled": {
+    "en": "on or off",
+    "text": "on tai off"
+  },
+  "cmd.alerts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.plan.summary": {
+    "en": "Show what `apidly apply` would create, change or leave for an apidly.yaml file, and the price; changes nothing",
+    "text": "Näytä, mitä `apidly apply` loisi, muuttaisi tai jättäisi ennalleen apidly.yaml-tiedoston perusteella, ja hinta; ei muuta mitään"
+  },
+  "cmd.apply.summary": {
+    "en": "Create and change what an apidly.yaml file describes, after showing the plan and asking",
+    "text": "Luo ja muuta se, mitä apidly.yaml-tiedosto kuvaa, kun suunnitelma on näytetty ja vahvistus kysytty"
+  },
+  "cmd.plan.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "Tiedosto (oletus apidly.yaml tässä kansiossa; - lukee stdinistä)"
+  },
+  "cmd.apply.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "Tiedosto (oletus apidly.yaml tässä kansiossa; - lukee stdinistä)"
+  },
+  "cmd.plan.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Kieltäydy, jos luotava maksaa enemmän kuin näin monta Yhdysvaltain dollaria tunnissa"
+  },
+  "cmd.apply.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Kieltäydy, jos luotava maksaa enemmän kuin näin monta Yhdysvaltain dollaria tunnissa"
+  },
+  "cmd.plan.opt.prune": {
+    "en": "Show the servers of this stack that are no longer in the file as deleted",
+    "text": "Näytä poistettuina tämän pinon palvelimet, joita ei enää ole tiedostossa"
+  },
+  "cmd.plan.opt.detailed-exitcode": {
+    "en": "Exit with code 3 when apply would change something, 0 when it has nothing to do (1 is a failure, 2 a typing mistake)",
+    "text": "Lopeta koodilla 3, kun apply muuttaisi jotain, ja koodilla 0, kun tehtävää ei ole (1 on epäonnistuminen, 2 kirjoitusvirhe)"
+  },
+  "cmd.apply.opt.prune": {
+    "en": "Also destroy the servers that carry this stack's tag but are no longer in the file",
+    "text": "Tuhoa myös palvelimet, joilla on tämän pinon tunniste mutta joita ei enää ole tiedostossa"
+  },
+  "cmd.apply.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.export.opt.stack": {
+    "en": "stack: the stack name to write (default main); servers of other stacks are left out",
+    "text": "stack: kirjoitettavan pinon nimi (oletus main); muiden pinojen palvelimet jätetään pois"
+  },
+  "cmd.volumes.opt.url": {
+    "en": "import: a public https:// address to download",
+    "text": "import: ladattava julkinen https://-osoite"
+  },
+  "cmd.volumes.opt.file-name": {
+    "en": "import --url: file name in the volume",
+    "text": "import --url: tiedostonimi taltiossa"
+  },
+  "cmd.volumes.opt.sha256": {
+    "en": "import --url: expected SHA-256 of the file",
+    "text": "import --url: tiedoston odotettu SHA-256"
+  },
+  "cmd.volumes.opt.hf": {
+    "en": "import: a Hugging Face repository id (owner/name)",
+    "text": "import: Hugging Face -repositorion tunnus (omistaja/nimi)"
+  },
+  "cmd.volumes.opt.dataset": {
+    "en": "import --hf: the repository is a dataset",
+    "text": "import --hf: repositorio on aineisto"
+  },
+  "cmd.volumes.opt.revision": {
+    "en": "import --hf: branch, tag or commit (default main)",
+    "text": "import --hf: haara, tagi tai commit (oletus main)"
+  },
+  "cmd.volumes.opt.bucket": {
+    "en": "import: id of the connection to your bucket",
+    "text": "import: bucketisi yhteyden tunnus"
+  },
+  "cmd.volumes.opt.path": {
+    "en": "import --bucket: folder inside the bucket",
+    "text": "import --bucket: kansio bucketissa"
+  },
+  "cmd.volumes.opt.folder": {
+    "en": "import: folder inside the volume (default its root)",
+    "text": "import: kansio taltiossa (oletus juuri)"
+  },
+  "cmd.volumes.opt.expected-gb": {
+    "en": "import: expected size in GB, for the estimate",
+    "text": "import: odotettu koko gigatavuina arviota varten"
+  },
+  "cmd.volumes.opt.max-minutes": {
+    "en": "import: the import machine is destroyed after this many minutes (10 to 360, default 60)",
+    "text": "import: tuontikone poistetaan näin monen minuutin jälkeen (10–360, oletus 60)"
+  },
+  "cmd.volumes.opt.token-secret": {
+    "en": "import --hf: name of a secret holding an access token (gated or private repositories)",
+    "text": "import --hf: käyttötunnisteen sisältävän salaisuuden nimi (suojatut tai yksityiset repositoriot)"
+  },
+  "cmd.credit-transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Palauttaa enintään N kohdetta (oletus 50)"
+  },
+  "cmd.credit-transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Jatkaa nextCursor-arvosta"
+  },
+  "cmd.deploy.opt.dry-run": {
+    "en": "Check the request and show its price per hour (and anything that would refuse it, such as a low balance); creates nothing",
+    "text": "Tarkista pyyntö ja näytä sen tuntihinta (ja kaikki, mikä hylkäisi sen, kuten liian pieni saldo); ei luo mitään"
+  },
+  "cmd.ssh-config.summary": {
+    "en": "Print SSH config entries for your running servers, or keep them in ~/.ssh/config (then `ssh ID` just works)",
+    "text": "Tulosta SSH-asetusmerkinnät käynnissä oleville palvelimillesi tai pidä ne tiedostossa ~/.ssh/config (sitten `ssh ID` vain toimii)"
+  },
+  "cmd.ssh-config.opt.identity": {
+    "en": "Private key file to add as IdentityFile",
+    "text": "Yksityisen avaimen tiedosto, joka lisätään IdentityFile-riviksi"
+  },
+  "cmd.ssh-config.opt.write": {
+    "en": "Keep the entries in a marked block of the SSH config file; a later run replaces only that block",
+    "text": "Pidä merkinnät SSH-asetustiedoston merkityssä lohkossa; myöhempi ajo korvaa vain sen lohkon"
+  },
+  "cmd.ssh-config.opt.file": {
+    "en": "--write: config file to update (default ~/.ssh/config)",
+    "text": "--write: päivitettävä asetustiedosto (oletus ~/.ssh/config)"
+  },
+  "cmd.servers.opt.watch": {
+    "en": "List: redraw the list every 5 seconds until Ctrl-C",
+    "text": "Luettelo: piirrä luettelo uudelleen 5 sekunnin välein, kunnes painat Ctrl-C"
+  },
+  "cmd.templates.opt.search": {
+    "en": "List: only templates whose name, slug, summary, image or category contains this text",
+    "text": "Luettelo: vain mallit, joiden nimi, slug, yhteenveto, image tai luokka sisältää tämän tekstin"
+  },
+  "cmd.templates.opt.category": {
+    "en": "List: only this category (base, llm, image, notebook, training or custom)",
+    "text": "Luettelo: vain tämä luokka (base, llm, image, notebook, training tai custom)"
+  },
+  "cmd.templates.opt.own": {
+    "en": "List: only your organization's own templates",
+    "text": "Luettelo: vain organisaatiosi omat mallit"
+  },
+  "cmd.templates.opt.builtin": {
+    "en": "List: only the public catalogue",
+    "text": "Luettelo: vain julkinen luettelo"
+  },
+  "cmd.templates.opt.vram": {
+    "en": "List: only templates that run on a GPU with this much memory (GB)",
+    "text": "Luettelo: vain mallit, jotka toimivat GPU:lla, jossa on näin paljon muistia (GB)"
+  },
+  "cmd.usage.opt.server": {
+    "en": "Only this server's compute and disk charges (with --by instance or day)",
+    "text": "Vain tämän palvelimen laskenta- ja levymaksut (kanssa --by instance tai day)"
+  },
+  "cmd.balance.opt.below": {
+    "en": "Exit with code 3 when the balance is below this many US dollars (scripts, cron); with --watch, stop at the first reading below it",
+    "text": "Lopeta koodilla 3, kun saldo on alle näin monta Yhdysvaltain dollaria (skriptit, cron); kanssa --watch pysähdy ensimmäiseen lukemaan sen alla"
+  },
+  "cmd.balance.opt.watch": {
+    "en": "Read the balance again every 60 seconds (or --interval) until Ctrl-C",
+    "text": "Lue saldo uudelleen 60 sekunnin välein (tai --interval) kunnes Ctrl-C"
+  },
+  "cmd.balance.opt.interval": {
+    "en": "--watch: seconds between readings, 10 to 3600",
+    "text": "--watch: sekunteja lukemien välillä, 10–3600"
+  },
+  "cmd.billing.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.avoided-machines.summary": {
+    "en": "Never place your servers on a machine again: mark one by its server, list, remove",
+    "text": "Älä enää koskaan sijoita palvelimiasi tietylle koneelle: merkitse se sen palvelimen kautta, listaa, poista"
+  },
+  "cmd.avoided-machines.opt.reason": {
+    "en": "Why you avoid it, for your own list (up to 200 characters)",
+    "text": "Miksi vältät sitä, omaa listaasi varten (enintään 200 merkkiä)"
+  },
+  "cmd.ssh-keys.opt.site": {
+    "en": "Where `import` reads the public keys: github (default) or gitlab",
+    "text": "Mistä `import` lukee julkiset avaimet: github (oletus) tai gitlab"
+  },
+  "cmd.avoided-machines.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.endpoints.opt.keep-request": {
+    "en": "submit: keep the request after the job ends, so retry-job can send it again",
+    "text": "submit: säilytä pyyntö työn päätyttyä, jotta retry-job voi lähettää sen uudelleen"
+  },
+  "cmd.endpoints.opt.wait": {
+    "en": "job: wait until the job has ended (each call waits up to 60 seconds on the server)",
+    "text": "job: odota, kunnes työ on päättynyt (jokainen kutsu odottaa palvelimella enintään 60 sekuntia)"
+  },
+  "cmd.endpoints.opt.wait-timeout": {
+    "en": "job --wait: give up after this many seconds, 1 to 86400 (default 600)",
+    "text": "job --wait: luovuta näin monen sekunnin jälkeen, 1–86400 (oletus 600)"
+  },
+  "cmd.endpoints.opt.older-than": {
+    "en": "purge: only jobs that have waited at least this many seconds, 0 to 3600",
+    "text": "purge: vain työt, jotka ovat odottaneet vähintään näin monta sekuntia, 0–3600"
+  },
+  "cmd.endpoints.opt.idempotency-key": {
+    "en": "retry-job: repeat with the same key to get the same new job instead of a second one",
+    "text": "retry-job: toista samalla avaimella, niin saat saman uuden työn etkä toista"
+  },
+  "cmd.servers.opt.file": {
+    "en": "export: write the launch file to FILE (default: print it; - also prints)",
+    "text": "export: kirjoita käynnistystiedosto tiedostoon FILE (oletus: tulosta; - tulostaa myös)"
+  },
+  "cmd.deploy.opt.file": {
+    "en": "Launch file (a `POST /servers` body, such as the one `apidly servers export ID` writes; - for stdin); options given as well win",
+    "text": "Käynnistystiedosto (`POST /servers`-runko, kuten se, jonka `apidly servers export ID` kirjoittaa; - stdinille); erikseen annetut valinnat voittavat"
+  },
+  "cmd.gateway.opt.clear": {
+    "en": "With allow: remove the IP allowlist (anyone may reach the address again)",
+    "text": "allow-alikomennon kanssa: poista IP-sallittujen lista (kuka tahansa pääsee taas osoitteeseen)"
+  },
+  "cmd.team.opt.clear": {
+    "en": "limit: remove the member's spending limit",
+    "text": "limit: poista jäsenen kulutusraja"
+  },
+  "cmd.endpoints.opt.window": {
+    "en": "metrics: time window, 1h, 24h or 7d (default 24h; same as --range)",
+    "text": "metrics: aikaikkuna, 1h, 24h tai 7d (oletus 24h; sama kuin --range)"
+  },
+  "cmd.endpoints.opt.worker": {
+    "en": "logs: only this worker (its server id)",
+    "text": "logs: vain tämä worker (sen palvelimen id)"
+  },
+  "cmd.endpoints.opt.monthly-cap": {
+    "en": "Hard monthly spending cap in USD (the endpoint pauses itself at it), or none",
+    "text": "Kiinteä kuukausittainen kulukatto dollareina (päätepiste keskeyttää itsensä siihen), tai none"
+  },
+  "cmd.update.summary": {
+    "en": "Check for a newer CLI and install it (checksum verified)",
+    "text": "Tarkistaa, onko uudempi CLI saatavilla, ja asentaa sen (tarkistussumma tarkistetaan)"
+  },
+  "cmd.config.opt.yes": {
+    "en": "Do not ask before removing a profile",
+    "text": "Älä kysy ennen profiilin poistamista"
+  },
+  "cmd.update.opt.check": {
+    "en": "Only say whether a newer version is out (exit 3 if so)",
+    "text": "Kertoo vain, onko uudempi versio julkaistu (silloin poistumiskoodi 3)"
+  },
+  "cmd.update.opt.print": {
+    "en": "Print the download and install commands, run nothing",
+    "text": "Tulostaa lataus- ja asennuskomennot suorittamatta mitään"
+  },
+  "cmd.update.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.servers.opt.for": {
+    "en": "wait: the state to wait for, running (default), stopped or destroyed",
+    "text": "wait: odotettava tila: running (oletus), stopped tai destroyed"
+  },
+  "cmd.servers.opt.timeout": {
+    "en": "wait: give up after this many seconds (default 600)",
+    "text": "wait: lopettaa odottamisen näin monen sekunnin jälkeen (oletus 600)"
+  },
+  "cmd.plans.opt.query": {
+    "en": "All filters as one line, for example 'vram>=24 gpus>=2 price<1.5' (keys: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)",
+    "text": "Kaikki suodattimet yhdellä rivillä, esimerkiksi 'vram>=24 gpus>=2 price<1.5' (avaimet: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)"
+  },
+  "cmd.endpoints.opt.resume-at-new-month": {
+    "en": "on: an endpoint paused by its monthly cap resumes by itself when a new month starts below the cap; off (default): it stays paused",
+    "text": "on: kuukausikaton keskeyttämä päätepiste jatkaa itsestään, kun uusi kuukausi alkaa katon alapuolella; off (oletus): se pysyy keskeytettynä"
+  },
+  "cmd.endpoints.opt.release-stopped-at-cap": {
+    "en": "on: a stopped endpoint releases its stopped workers at the monthly cap, so their disks stop billing; off (default): they are kept",
+    "text": "on: pysäytetty päätepiste vapauttaa pysäytetyt workerinsa kuukausikaton kohdalla, jolloin niiden levyt eivät enää kerrytä kuluja; off (oletus): ne säilytetään"
+  },
+  "cmd.variable-sets.summary": {
+    "en": "Save named sets of environment variables (secret values included) and attach them to a launch (values are write-only)",
+    "text": "Tallenna nimettyjä ympäristömuuttujajoukkoja (myös salaisia arvoja) ja liitä ne käynnistykseen (arvot ovat vain kirjoitettavia)"
+  },
+  "cmd.__complete.summary": {
+    "en": "Words for shell completion (used by the completion scripts)",
+    "text": "Sanat komentotulkin täydennykseen (täydennysskriptit käyttävät niitä)"
+  },
+  "cmd.deploy.opt.var-set": {
+    "en": "Attach a saved variable set (id or name, `apidly variable-sets`), repeatable up to 5; a later one wins, --env wins over all",
+    "text": "Liitä tallennettu muuttujajoukko (id tai nimi, `apidly variable-sets`), toistettavissa enintään 5 kertaa; myöhempi voittaa, --env voittaa kaikki"
+  },
+  "cmd.logs.opt.since": {
+    "en": "Only lines timed at or after TIME: 2026-11-24T10:00:00Z or 15m, 2h, 1d back (applies to lines that start with a date-time and its zone)",
+    "text": "Vain rivit, joiden aika on TIME tai myöhemmin: 2026-11-24T10:00:00Z tai 15m, 2h, 1d taaksepäin (koskee rivejä, jotka alkavat päivämäärällä, kellonajalla ja aikavyöhykkeellä)"
+  },
+  "cmd.logs.opt.until": {
+    "en": "Only lines timed before TIME (same forms as --since)",
+    "text": "Vain rivit, joiden aika on ennen TIME (samat muodot kuin --since)"
+  },
+  "cmd.volumes.opt.dest": {
+    "en": "upload: folder inside the volume (default its root)",
+    "text": "upload: kansio taltiossa (oletus sen juuri)"
+  },
+  "cmd.volumes.opt.template": {
+    "en": "upload: template of the short-lived server (default ubuntu-cuda)",
+    "text": "upload: lyhytikäisen palvelimen malli (oletus ubuntu-cuda)"
+  },
+  "cmd.volumes.opt.ssh-key": {
+    "en": "upload: SSH key id for the short-lived server (default: the organization's default keys, or your only key)",
+    "text": "upload: lyhytikäisen palvelimen SSH-avaimen id (oletus organisaation oletusavaimet tai ainoa avaimesi)"
+  },
+  "cmd.volumes.opt.identity": {
+    "en": "upload: private key file passed to scp -i",
+    "text": "upload: yksityisen avaimen tiedosto, joka annetaan scp -i:lle"
+  },
+  "cmd.volumes.opt.recursive": {
+    "en": "upload: copy a directory",
+    "text": "upload: kopioi kansio"
+  },
+  "cmd.volumes.opt.timeout": {
+    "en": "upload: seconds to wait for the short-lived server to start (default 600)",
+    "text": "upload: sekunnit, jotka odotetaan lyhytikäisen palvelimen käynnistymistä (oletus 600)"
+  },
+  "cmd.variable-sets.opt.env-file": {
+    "en": "create, update: file of KEY=VALUE lines (- reads stdin); values are never taken from arguments",
+    "text": "create, update: KEY=VALUE-rivien tiedosto (- lukee stdinin); arvoja ei koskaan oteta argumenteista"
+  },
+  "cmd.variable-sets.opt.unset": {
+    "en": "update: remove this variable from the set",
+    "text": "update: poista tämä muuttuja joukosta"
+  },
+  "cmd.variable-sets.opt.name": {
+    "en": "update: rename the set",
+    "text": "update: nimeä joukko uudelleen"
+  },
+  "cmd.variable-sets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Älä kysy"
+  },
+  "cmd.plans.opt.max-vram": {
+    "en": "Maximum VRAM of each GPU in GB (filtered by the API)",
+    "text": "Kunkin GPU:n VRAM-enimmäismäärä Gt (API suodattaa)"
+  },
+  "cmd.plans.opt.min-gpus": {
+    "en": "At least N GPUs per server (filtered by the API)",
+    "text": "Vähintään N GPU:ta palvelinta kohden (API suodattaa)"
+  },
+  "cmd.plans.opt.max-gpus": {
+    "en": "At most N GPUs per server (filtered by the API)",
+    "text": "Enintään N GPU:ta palvelinta kohden (API suodattaa)"
+  },
+  "cmd.servers.opt.budget": {
+    "en": "benchmark: seconds the tests may take, 60 to 900 (default 240)",
+    "text": "benchmark: sekunnit, jotka testit saavat kestää, 60–900 (oletus 240)"
+  },
+  "cmd.servers.opt.identity": {
+    "en": "benchmark: private key file passed to ssh -i",
+    "text": "benchmark: yksityisen avaimen tiedosto, joka annetaan ssh -i:lle"
+  },
+  "cmd.servers.opt.no-save": {
+    "en": "benchmark: print the result without recording it",
+    "text": "benchmark: tulosta tulos tallentamatta sitä"
+  },
+  "cmd.servers.opt.print": {
+    "en": "benchmark: print the ssh command instead of running it",
+    "text": "benchmark: tulosta ssh-komento sen ajamisen sijaan"
+  },
+  "cmd.servers.opt.preview": {
+    "en": "bulk --tag: list the servers the tags select and change nothing",
+    "text": "bulk --tag: luettele tunnisteiden valitsemat palvelimet muuttamatta mitään"
+  },
+  "cmd.deployments.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Uudelleen annettu arvo muuttujalle, jonka tallennettu arvo on poistettu (secret_values_cleared), KEY=VALUE, toistettava"
+  },
+  "cmd.deployments.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Lue nämä KEY=VALUE-rivit tiedostosta FILE (- = stdin); --env voittaa"
+  },
+  "cmd.clone.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Uudelleen annettu arvo muuttujalle, jonka tallennettu arvo on poistettu (secret_values_cleared), KEY=VALUE, toistettava"
+  },
+  "cmd.clone.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Lue nämä KEY=VALUE-rivit tiedostosta FILE (- = stdin); --env voittaa"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": true,
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["src", "bin", "vitest.config.ts"]
+}

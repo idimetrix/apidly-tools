@@ -1,0 +1,2622 @@
+{
+  "page.title": {
+    "en": "Command-line tool",
+    "text": "Εργαλείο γραμμής εντολών"
+  },
+  "page.description": {
+    "en": "Install the apidly command, sign in with an API key and manage servers, endpoints, storage, keys, billing and teams from your terminal or scripts.",
+    "text": "Εγκαταστήστε την εντολή apidly, συνδεθείτε με κλειδί API και διαχειριστείτε διακομιστές, endpoints, αποθήκευση, κλειδιά, χρέωση και ομάδες από το τερματικό ή από σενάρια."
+  },
+  "p.intro": {
+    "en": "The `apidly` command does from a terminal what the console does: list prices, deploy servers, open SSH sessions, read logs, run serverless endpoints, manage storage, keys, budget and billing. It uses the [public API](/docs/api-reference) and an [API key](/docs/api-keys), and covers every operation in the API. It needs Node 18 or newer and has no other dependencies.",
+    "text": "Η εντολή `apidly` κάνει στο τερματικό ό,τι κάνει η κονσόλα: εμφανίζει τιμές, αναπτύσσει διακομιστές, ανοίγει συνεδρίες SSH, διαβάζει αρχεία καταγραφής, εκτελεί serverless endpoints και διαχειρίζεται αποθήκευση, κλειδιά, προϋπολογισμό και χρέωση. Χρησιμοποιεί το [δημόσιο API](/docs/api-reference) και ένα [κλειδί API](/docs/api-keys) και καλύπτει κάθε λειτουργία του API. Απαιτεί Node 18 ή νεότερο και δεν έχει άλλες εξαρτήσεις."
+  },
+  "h.install": {
+    "en": "Install and sign in",
+    "text": "Εγκατάσταση και σύνδεση"
+  },
+  "p.install.download": {
+    "en": "The CLI is not on the npm registry yet. Download it from this site, check it against the checksum list and install the file. You need Node 18 or newer.",
+    "text": "Το CLI δεν βρίσκεται ακόμη στο μητρώο npm. Κατεβάστε το από αυτόν τον ιστότοπο, επαληθεύστε το με τη λίστα αθροισμάτων ελέγχου και εγκαταστήστε το αρχείο. Χρειάζεστε Node 18 ή νεότερο."
+  },
+  "p.install.checksum": {
+    "en": "The checksum catches a damaged or truncated download. The file and the list come from the same site, so it is not a defence against that site itself being compromised. `https://apidly.com/downloads/latest.json` lists the current version and the hash of every file; to update, repeat the commands with the new file name.",
+    "text": "Το άθροισμα ελέγχου εντοπίζει μια κατεστραμμένη ή ημιτελή λήψη. Το αρχείο και η λίστα προέρχονται από τον ίδιο ιστότοπο, οπότε δεν προστατεύει από παραβίαση του ίδιου του ιστότοπου. Η διεύθυνση `https://apidly.com/downloads/latest.json` αναφέρει την τρέχουσα έκδοση και το hash κάθε αρχείου· για ενημέρωση, επαναλάβετε τις εντολές με το νέο όνομα αρχείου."
+  },
+  "p.install.npm": {
+    "en": "npm 11 and older can also install straight from the address that always points at the newest release; npm 12 refuses remote addresses unless you add `--allow-remote=root`:",
+    "text": "Το npm 11 και τα παλαιότερα μπορούν επίσης να εγκαταστήσουν απευθείας από μια διεύθυνση που δείχνει πάντα στην τελευταία έκδοση· το npm 12 απορρίπτει απομακρυσμένες διευθύνσεις εκτός αν προσθέσετε `--allow-remote=root`:"
+  },
+  "p.install.planned": {
+    "en": "Packages on the npm registry (`@apidly/cli`) and on PyPI are planned; this page will change when they exist.",
+    "text": "Πακέτα στο μητρώο npm (`@apidly/cli`) και στο PyPI είναι προγραμματισμένα· αυτή η σελίδα θα αλλάξει όταν υπάρξουν."
+  },
+  "p.install.init": {
+    "en": "`apidly init` is the guided first run. It says where to create a key in the console (API keys), asks for it (the text is hidden), checks it, and saves it in `~/.config/apidly/config.json`, readable only by you. If you have no SSH key registered yet it offers to upload `~/.ssh/id_ed25519.pub` (or the file you name with `--ssh-key-file`), then shows your balance and the cheapest server in stock. When stdin is not a terminal it asks nothing: pass `--key KEY` (or set `APIDLY_API_KEY`) and `--upload-ssh-key` if you want the key uploaded; without a key it stops with exit code 1. `apidly login` only saves a key. For CI, set the `APIDLY_API_KEY` environment variable instead. `apidly logout` removes the saved key.",
+    "text": "Το `apidly init` είναι η καθοδηγούμενη πρώτη εκτέλεση. Λέει πού δημιουργείτε κλειδί στην κονσόλα (Κλειδιά API), το ζητά (το κείμενο κρύβεται), το ελέγχει και το αποθηκεύει στο `~/.config/apidly/config.json`, που μπορείτε να διαβάσετε μόνο εσείς. Αν δεν έχετε ακόμη καταχωρίσει κλειδί SSH, προτείνει να ανεβάσει το `~/.ssh/id_ed25519.pub` (ή το αρχείο που ορίζετε με `--ssh-key-file`) και μετά δείχνει το υπόλοιπό σας και τον φθηνότερο διαθέσιμο διακομιστή. Όταν το stdin δεν είναι τερματικό, δεν ρωτά τίποτα: δώστε `--key KEY` (ή ορίστε `APIDLY_API_KEY`) και `--upload-ssh-key` αν θέλετε να ανέβει το κλειδί· χωρίς κλειδί σταματά με κωδικό εξόδου 1. Το `apidly login` απλώς αποθηκεύει ένα κλειδί. Για CI, ορίστε αντί γι' αυτό τη μεταβλητή περιβάλλοντος `APIDLY_API_KEY`. Το `apidly logout` αφαιρεί το αποθηκευμένο κλειδί."
+  },
+  "p.install.scopes": {
+    "en": "What a command may do depends on the scope of the key: `read` lists and shows, `servers` also starts, stops and deploys, `full` does everything its creator may do. See [API keys](/docs/api-keys).",
+    "text": "Τι επιτρέπεται να κάνει μια εντολή εξαρτάται από το πεδίο του κλειδιού: το `read` εμφανίζει λίστες και στοιχεία, το `servers` επιπλέον ξεκινά, σταματά και αναπτύσσει, το `full` κάνει ό,τι μπορεί να κάνει ο δημιουργός του. Δείτε [Κλειδιά API](/docs/api-keys)."
+  },
+  "p.install.doctor": {
+    "en": "Something not working? Run `apidly doctor`. It checks the version, your saved key, the connection to the API, your balance and your SSH keys, and says how to fix what is wrong. `apidly doctor --offline` skips the checks that need the network.",
+    "text": "Κάτι δεν λειτουργεί; Εκτελέστε `apidly doctor`. Ελέγχει την έκδοση, το αποθηκευμένο κλειδί σας, τη σύνδεση με το API, το υπόλοιπό σας και τα κλειδιά SSH, και λέει πώς να διορθώσετε ό,τι δεν πάει καλά. Το `apidly doctor --offline` παραλείπει τους ελέγχους που χρειάζονται δίκτυο."
+  },
+  "h.up": {
+    "en": "From a goal to a running server",
+    "text": "Από έναν στόχο σε έναν διακομιστή που τρέχει"
+  },
+  "p.up.goal": {
+    "en": "`apidly up GOAL` chooses the app and the server the same way Quick start in the console does: the goals are `chat`, `images`, `notebook`, `train` and `api` (also `transcribe` and `server`). It prints the server, the price per hour while it runs, the cost for the hours you asked for (`--hours`, default 2) and what the disk costs while the server is stopped, and asks before it starts anything (`--yes` skips the question). `--budget` is the most you want to pay per running hour, disk included; when nothing fits within it, the cheapest server that fits is shown and marked as over the budget.",
+    "text": "Το `apidly up GOAL` επιλέγει εφαρμογή και διακομιστή όπως η Γρήγορη έναρξη της κονσόλας: οι στόχοι είναι `chat`, `images`, `notebook`, `train` και `api` (επίσης `transcribe` και `server`). Εμφανίζει τον διακομιστή, την τιμή ανά ώρα όσο τρέχει, το κόστος για τις ώρες που ζητήσατε (`--hours`, προεπιλογή 2) και τι κοστίζει ο δίσκος όσο ο διακομιστής είναι σταματημένος, και ρωτά πριν ξεκινήσει οτιδήποτε (το `--yes` παραλείπει την ερώτηση). Το `--budget` είναι το μέγιστο που θέλετε να πληρώνετε ανά ώρα λειτουργίας, μαζί με τον δίσκο· αν δεν χωράει τίποτα, εμφανίζεται ο φθηνότερος κατάλληλος διακομιστής, σημειωμένος ως πάνω από τον προϋπολογισμό."
+  },
+  "p.up.autostop": {
+    "en": "The server gets an automatic stop after `--hours` of running (`--no-auto-stop` leaves it off; the disk is kept when it stops). The command then waits with one progress line and prints the address to open and the sign-in. Ctrl-C ends the waiting only: the server keeps starting, and the command prints how to stop it. `--detach` does not wait at all.",
+    "text": "Ο διακομιστής παίρνει αυτόματη διακοπή μετά από `--hours` λειτουργίας (το `--no-auto-stop` την απενεργοποιεί· ο δίσκος διατηρείται όταν σταματά). Έπειτα η εντολή περιμένει με μία γραμμή προόδου και εμφανίζει τη διεύθυνση για άνοιγμα και τα στοιχεία σύνδεσης. Το Ctrl-C τερματίζει μόνο την αναμονή: ο διακομιστής συνεχίζει να ξεκινά και η εντολή λέει πώς να τον σταματήσετε. Το `--detach` δεν περιμένει καθόλου."
+  },
+  "p.up.status": {
+    "en": "`apidly status` is one screen: balance and how long it lasts, every server with its cost so far and when it stops by itself, and what needs you: a low balance, a running server without an automatic stop, a launch that failed with \"Try instead\" commands for servers that are in stock.",
+    "text": "Το `apidly status` είναι μία οθόνη: το υπόλοιπο και πόσο διαρκεί, κάθε διακομιστής με το κόστος ως τώρα και πότε σταματά μόνος του, και ό,τι χρειάζεται την προσοχή σας: χαμηλό υπόλοιπο, διακομιστής που τρέχει χωρίς αυτόματη διακοπή, μια αποτυχημένη εκκίνηση με εντολές \"Try instead\" για διαθέσιμους διακομιστές."
+  },
+  "p.up.all": {
+    "en": "`apidly stop --all` and `apidly destroy --all` list the servers they would touch and what keeps costing money (a stopped server still pays for its disk) before they ask. `--older-than 2h` keeps only servers created at least that long ago.",
+    "text": "Τα `apidly stop --all` και `apidly destroy --all` πριν ρωτήσουν εμφανίζουν τους διακομιστές που θα επηρεάσουν και ό,τι συνεχίζει να κοστίζει (ένας σταματημένος διακομιστής πληρώνει ακόμη τον δίσκο του). Το `--older-than 2h` κρατά μόνο διακομιστές που δημιουργήθηκαν τουλάχιστον τόσο πριν."
+  },
+  "h.deploy": {
+    "en": "Deploy a server",
+    "text": "Ανάπτυξη διακομιστή"
+  },
+  "p.deploy.confirm": {
+    "en": "Before it sends anything, `deploy` shows the hourly price and the storage price and asks you to confirm. Add `--yes` to skip the question in scripts. If your organization [requires approval](/docs/why-was-my-request-reviewed) for new servers, the command says the request is waiting; nothing is charged until an owner or admin approves it.",
+    "text": "Πριν σταλεί οτιδήποτε, το `deploy` εμφανίζει την τιμή ανά ώρα και την τιμή αποθήκευσης και ζητά επιβεβαίωση. Προσθέστε `--yes` για να παραλείψετε την ερώτηση σε σενάρια. Αν ο οργανισμός σας [απαιτεί έγκριση](/docs/why-was-my-request-reviewed) για νέους διακομιστές, η εντολή αναφέρει ότι το αίτημα αναμένει· δεν χρεώνεται τίποτα μέχρι να το εγκρίνει κάποιος κάτοχος ή διαχειριστής."
+  },
+  "p.deploy.env": {
+    "en": "`--env-file FILE` reads `KEY=VALUE` lines (comments, `export` and quotes are understood); `--env K=V` overrides single values. Placement flags (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) narrow which machines may be used. `--wait` (also on `start` and `stop`) polls until the server is `running` or `stopped`; it stops with an error if the server fails or if `--timeout` seconds (default 600) pass. Progress goes to stderr, so a script can still read stdout.",
+    "text": "Το `--env-file FILE` διαβάζει γραμμές `KEY=VALUE` (σχόλια, `export` και εισαγωγικά γίνονται κατανοητά)· το `--env K=V` παρακάμπτει μεμονωμένες τιμές. Οι σημαίες τοποθέτησης (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) περιορίζουν ποια μηχανήματα μπορούν να χρησιμοποιηθούν. Το `--wait` (και στα `start` και `stop`) ελέγχει περιοδικά μέχρι ο διακομιστής να γίνει `running` ή `stopped`· σταματά με σφάλμα αν ο διακομιστής αποτύχει ή περάσουν `--timeout` δευτερόλεπτα (προεπιλογή 600). Η πρόοδος πηγαίνει στο stderr, ώστε ένα σενάριο να μπορεί να συνεχίσει να διαβάζει το stdout."
+  },
+  "p.deploy.idempotency": {
+    "en": "`deploy` and `topup` send an `Idempotency-Key` so a retry cannot create a second server or checkout. The command makes one up; pass `--idempotency-key KEY` to reuse your own.",
+    "text": "Τα `deploy` και `topup` στέλνουν ένα `Idempotency-Key`, ώστε μια επανάληψη να μην μπορεί να δημιουργήσει δεύτερο διακομιστή ή πληρωμή. Η εντολή φτιάχνει ένα· δώστε `--idempotency-key KEY` για να επαναχρησιμοποιήσετε δικό σας."
+  },
+  "p.deploy.filters": {
+    "en": "The plan catalogue is filtered in two places. The API applies `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` and `--availability`, and orders by `recommended`, `price`, `perf`, `perf-per-dollar` or `vram`. `plans` applies `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` and the remaining sort keys (`price-desc`, `ram`, `cpu`, `gpus`, `name`) itself on what comes back.",
+    "text": "Ο κατάλογος πλάνων φιλτράρεται σε δύο σημεία. Το API εφαρμόζει τα `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` και `--availability` και ταξινομεί κατά `recommended`, `price`, `perf`, `perf-per-dollar` ή `vram`. Το `plans` εφαρμόζει το ίδιο τα `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` και τα υπόλοιπα κλειδιά ταξινόμησης (`price-desc`, `ram`, `cpu`, `gpus`, `name`) σε ό,τι παίρνει πίσω."
+  },
+  "h.bulk": {
+    "en": "Several servers at once",
+    "text": "Πολλοί διακομιστές ταυτόχρονα"
+  },
+  "p.bulk.ids": {
+    "en": "`start`, `stop`, `restart`, `reboot`, `recreate` and `destroy` take any number of ids. They run in order, a failure does not stop the rest, and the exit code is `1` if any id failed. `apidly servers start|stop|...` is the same command; `servers` also routes `create`, `logs`, `exec`, `ssh`, `scp` and `automation`.",
+    "text": "Τα `start`, `stop`, `restart`, `reboot`, `recreate` και `destroy` δέχονται οποιονδήποτε αριθμό αναγνωριστικών. Εκτελούνται με τη σειρά, μια αποτυχία δεν σταματά τα υπόλοιπα και ο κωδικός εξόδου είναι `1` αν κάποιο αναγνωριστικό απέτυχε. Το `apidly servers start|stop|...` είναι η ίδια εντολή· το `servers` δρομολογεί επίσης τα `create`, `logs`, `exec`, `ssh`, `scp` και `automation`."
+  },
+  "p.bulk.reboot": {
+    "en": "`reboot` is `restart`: the API has one restart action.",
+    "text": "Το `reboot` είναι το `restart`: το API έχει μία ενέργεια επανεκκίνησης."
+  },
+  "h.secrets": {
+    "en": "Secrets are never arguments",
+    "text": "Τα μυστικά δεν είναι ποτέ ορίσματα"
+  },
+  "p.secrets.intro": {
+    "en": "Values for secrets and registry tokens are read from a hidden prompt or from stdin, never from an argument, because arguments end up in shell history and the process list:",
+    "text": "Οι τιμές για μυστικά και διακριτικά μητρώου διαβάζονται από κρυφή προτροπή ή από το stdin, ποτέ από όρισμα, επειδή τα ορίσματα καταλήγουν στο ιστορικό του κελύφους και στη λίστα διεργασιών:"
+  },
+  "p.secrets.printed": {
+    "en": "The only secrets the CLI ever prints are the ones the API returns once, when you create them: a new API key (`api-keys create`) and a webhook signing secret (`webhooks add`). Store them then.",
+    "text": "Τα μόνα μυστικά που εκτυπώνει ποτέ το CLI είναι αυτά που το API επιστρέφει μία φορά κατά τη δημιουργία: ένα νέο κλειδί API (`api-keys create`) και ένα μυστικό υπογραφής webhook (`webhooks add`). Αποθηκεύστε τα τότε."
+  },
+  "h.reference": {
+    "en": "Command reference",
+    "text": "Αναφορά εντολών"
+  },
+  "label.command": {
+    "en": "Command",
+    "text": "Εντολή"
+  },
+  "label.commandDoes": {
+    "en": "What it does",
+    "text": "Τι κάνει"
+  },
+  "cmd.login.summary": {
+    "en": "Save your API key",
+    "text": "Αποθηκεύει το κλειδί API σας"
+  },
+  "cmd.logout.summary": {
+    "en": "Remove the saved API key",
+    "text": "Αφαιρεί το αποθηκευμένο κλειδί API"
+  },
+  "cmd.whoami.summary": {
+    "en": "Show the organization, balance and runway",
+    "text": "Εμφανίζει τον οργανισμό, το υπόλοιπο και τον υπολειπόμενο χρόνο λειτουργίας"
+  },
+  "cmd.plans.summary": {
+    "en": "List GPU plans with price and availability, or one plan's price history",
+    "text": "Εμφανίζει τα πλάνα GPU με τιμή και διαθεσιμότητα ή το ιστορικό τιμής ενός πλάνου"
+  },
+  "cmd.templates.summary": {
+    "en": "List, show, create, update or delete templates",
+    "text": "Εμφανίζει λίστα, εμφανίζει, δημιουργεί, ενημερώνει ή διαγράφει πρότυπα"
+  },
+  "cmd.ssh-keys.summary": {
+    "en": "List, add, rename or remove SSH keys",
+    "text": "Εμφανίζει λίστα, προσθέτει, μετονομάζει ή αφαιρεί κλειδιά SSH"
+  },
+  "cmd.servers.summary": {
+    "en": "List servers, show one, rename it or read its events",
+    "text": "Εμφανίζει λίστα διακομιστών, εμφανίζει έναν, τον μετονομάζει ή διαβάζει τα συμβάντα του"
+  },
+  "cmd.deploy.summary": {
+    "en": "Request a new server",
+    "text": "Ζητά νέο διακομιστή"
+  },
+  "cmd.start.summary": {
+    "en": "Start stopped servers",
+    "text": "Ξεκινά διακομιστές που έχουν σταματήσει"
+  },
+  "cmd.stop.summary": {
+    "en": "Stop running servers (the disk is kept and still billed)",
+    "text": "Σταματά διακομιστές που εκτελούνται (ο δίσκος διατηρείται και εξακολουθεί να χρεώνεται)"
+  },
+  "cmd.restart.summary": {
+    "en": "Restart servers",
+    "text": "Επανεκκινεί διακομιστές"
+  },
+  "cmd.reboot.summary": {
+    "en": "Reboot servers (same as restart; --hard stops them first and starts them again)",
+    "text": "Επανεκκινεί διακομιστές (όπως το restart· το --hard τους σταματά πρώτα και τους ξεκινά ξανά)"
+  },
+  "cmd.recreate.summary": {
+    "en": "Erase every file on servers, /workspace included, and recreate them from a freshly pulled image (asks first)",
+    "text": "Διαγραφή κάθε αρχείου στους διακομιστές, μαζί με το /workspace, και νέα δημιουργία τους από φρεσκοκατεβασμένο image (ρωτά πρώτα)"
+  },
+  "cmd.recycle.summary": {
+    "en": "Deprecated name of `apidly recreate`: erase every file on servers and recreate them (asks first)",
+    "text": "Παρωχημένο όνομα του `apidly recreate`: διαγράφει κάθε αρχείο στους διακομιστές και τους δημιουργεί ξανά (ρωτά πρώτα)"
+  },
+  "cmd.destroy.summary": {
+    "en": "Delete servers and their disks (cannot be undone)",
+    "text": "Διαγράφει διακομιστές και τους δίσκους τους (δεν αναιρείται)"
+  },
+  "cmd.logs.summary": {
+    "en": "Show server logs",
+    "text": "Εμφανίζει τα αρχεία καταγραφής ενός διακομιστή"
+  },
+  "cmd.ssh.summary": {
+    "en": "Open an SSH session to a running server",
+    "text": "Ανοίγει συνεδρία SSH σε διακομιστή που εκτελείται"
+  },
+  "cmd.usage.summary": {
+    "en": "What you were charged",
+    "text": "Τι έχει χρεωθεί σε εσάς"
+  },
+  "cmd.init.summary": {
+    "en": "First run: save an API key, add your SSH key, see balance and prices",
+    "text": "Πρώτη εκτέλεση: αποθηκεύστε κλειδί API, προσθέστε το κλειδί SSH σας, δείτε υπόλοιπο και τιμές"
+  },
+  "cmd.up.summary": {
+    "en": "One command from a goal to a running server (chat, images, notebook, train, api)",
+    "text": "Μία εντολή από έναν στόχο σε έναν διακομιστή που τρέχει (chat, images, notebook, train, api)"
+  },
+  "cmd.status.summary": {
+    "en": "One screen: balance and runway, running servers and their cost, anything that needs you",
+    "text": "Μία οθόνη: υπόλοιπο και διάρκεια, διακομιστές που τρέχουν και το κόστος τους, ό,τι χρειάζεται την προσοχή σας"
+  },
+  "cmd.deployments.summary": {
+    "en": "List server requests, show one, cancel one, or launch one again",
+    "text": "Εμφανίζει λίστα αιτημάτων διακομιστών, εμφανίζει ένα, ακυρώνει ένα ή το ξεκινά ξανά"
+  },
+  "cmd.balance.summary": {
+    "en": "Show the prepaid balance, burn rate and runway",
+    "text": "Εμφανίζει το προπληρωμένο υπόλοιπο, τον ρυθμό δαπάνης και τον υπολειπόμενο χρόνο λειτουργίας"
+  },
+  "cmd.ledger.summary": {
+    "en": "List credits and charges, newest first",
+    "text": "Εμφανίζει πιστώσεις και χρεώσεις, οι νεότερες πρώτα"
+  },
+  "cmd.invoices.summary": {
+    "en": "List invoices, receipts and statements",
+    "text": "Εμφανίζει τιμολόγια, αποδείξεις και καταστάσεις"
+  },
+  "cmd.statements.summary": {
+    "en": "List monthly statements, or show one month (totals, servers, volumes)",
+    "text": "Εμφανίζει μηνιαίες καταστάσεις ή έναν μήνα (σύνολα, διακομιστές, τόμοι)"
+  },
+  "cmd.topup.summary": {
+    "en": "Start a checkout to add credit (prints the payment link)",
+    "text": "Ξεκινά μια πληρωμή για προσθήκη πίστωσης (εκτυπώνει τον σύνδεσμο πληρωμής)"
+  },
+  "cmd.team.summary": {
+    "en": "List the members and roles of your organization",
+    "text": "Εμφανίζει τα μέλη και τους ρόλους του οργανισμού σας"
+  },
+  "cmd.benchmarks.summary": {
+    "en": "Measured performance per GPU class (our own benchmark runs)",
+    "text": "Μετρημένες επιδόσεις ανά κατηγορία GPU (δικές μας μετρήσεις)"
+  },
+  "cmd.gpus.summary": {
+    "en": "List GPU models with the lowest price and availability",
+    "text": "Εμφανίζει τα μοντέλα GPU με τη χαμηλότερη τιμή και διαθεσιμότητα"
+  },
+  "cmd.regions.summary": {
+    "en": "List the regions your servers run in",
+    "text": "Εμφανίζει τις περιοχές όπου εκτελούνται οι διακομιστές σας"
+  },
+  "cmd.webhooks.summary": {
+    "en": "List, add or remove webhook endpoints and read their deliveries",
+    "text": "Εμφανίζει λίστα, προσθέτει ή αφαιρεί endpoints webhook και διαβάζει τις παραδόσεις τους"
+  },
+  "cmd.support.summary": {
+    "en": "Open, read, reply to and close support tickets",
+    "text": "Ανοίγει, διαβάζει, απαντά και κλείνει αιτήματα υποστήριξης"
+  },
+  "cmd.groups.summary": {
+    "en": "Manage server groups (a desired number of identical servers)",
+    "text": "Διαχειρίζεται ομάδες διακομιστών (ένας επιθυμητός αριθμός πανομοιότυπων διακομιστών)"
+  },
+  "cmd.exec.summary": {
+    "en": "Run a command on a server: over your own ssh when it runs, ls/du/rm through the API when it is stopped",
+    "text": "Εκτελεί μια εντολή σε διακομιστή: μέσω του δικού σας ssh όταν εκτελείται, ls/du/rm μέσω του API όταν είναι σταματημένος"
+  },
+  "cmd.terminal.summary": {
+    "en": "Address and password of a running server's browser terminal (deploy with --web-terminal)",
+    "text": "Η διεύθυνση και ο κωδικός του τερματικού προγράμματος περιήγησης ενός διακομιστή που εκτελείται (ανάπτυξη με --web-terminal)"
+  },
+  "cmd.save-image.summary": {
+    "en": "Script that saves a running server as an image in your own registry (you run it on the server)",
+    "text": "Σενάριο που αποθηκεύει έναν διακομιστή σε λειτουργία ως εικόνα στο δικό σας registry (το εκτελείτε στον διακομιστή)"
+  },
+  "cmd.secrets.summary": {
+    "en": "List, set or delete organization secrets (values are write-only)",
+    "text": "Εμφανίζει λίστα, ορίζει ή διαγράφει μυστικά οργανισμού (οι τιμές είναι μόνο για εγγραφή)"
+  },
+  "cmd.scp.summary": {
+    "en": "Copy files to or from a running server with scp",
+    "text": "Αντιγράφει αρχεία προς ή από διακομιστή που εκτελείται με scp"
+  },
+  "cmd.openapi.summary": {
+    "en": "Print the address of the OpenAPI document, or download it",
+    "text": "Εκτυπώνει τη διεύθυνση του εγγράφου OpenAPI ή το κατεβάζει"
+  },
+  "cmd.config.summary": {
+    "en": "Read or change saved settings (api-url) and switch between saved profiles",
+    "text": "Διαβάζει ή αλλάζει αποθηκευμένες ρυθμίσεις (api-url) και εναλλάσσει τα αποθηκευμένα προφίλ"
+  },
+  "cmd.automation.summary": {
+    "en": "Read, set or clear a server's automation rules",
+    "text": "Διαβάζει, ορίζει ή καθαρίζει τους κανόνες αυτοματοποίησης ενός διακομιστή"
+  },
+  "cmd.volumes.summary": {
+    "en": "List, show, create, price, rename or delete persistent volumes",
+    "text": "Λίστα, προβολή, δημιουργία, τιμολόγηση, μετονομασία ή διαγραφή μόνιμων τόμων"
+  },
+  "cmd.transfers.summary": {
+    "en": "Copy data between servers",
+    "text": "Αντιγράφει δεδομένα μεταξύ διακομιστών ή δημιουργεί αντίγραφο ασφαλείας σε αποθήκευση cloud και το επαναφέρει"
+  },
+  "cmd.registries.summary": {
+    "en": "List, add or remove private image registry logins",
+    "text": "Εμφανίζει λίστα, προσθέτει ή αφαιρεί συνδέσεις σε ιδιωτικά μητρώα εικόνων"
+  },
+  "cmd.api-keys.summary": {
+    "en": "List, create, edit, rotate or revoke API keys",
+    "text": "Λίστα, δημιουργία, επεξεργασία, ανανέωση ή ανάκληση κλειδιών API"
+  },
+  "cmd.endpoints.summary": {
+    "en": "Serverless endpoints: create, scale, pause, read metrics and call them",
+    "text": "Serverless endpoints: δημιουργία, κλιμάκωση, παύση, ανάγνωση μετρήσεων και κλήση τους"
+  },
+  "cmd.budget.summary": {
+    "en": "Show or change the monthly budget and alert levels",
+    "text": "Εμφανίζει ή αλλάζει τον μηνιαίο προϋπολογισμό και τα όρια ειδοποίησης"
+  },
+  "cmd.billing.summary": {
+    "en": "Balance, ledger, invoices, usage, top-up and billing details",
+    "text": "Υπόλοιπο, καθολικό, τιμολόγια, χρήση, ανανέωση και στοιχεία χρέωσης"
+  },
+  "cmd.activity.summary": {
+    "en": "Read the organization's activity trail",
+    "text": "Διαβάζει το αρχείο δραστηριότητας του οργανισμού"
+  },
+  "cmd.notifications.summary": {
+    "en": "Show or change notification switches",
+    "text": "Εμφανίζει ή αλλάζει τους διακόπτες ειδοποιήσεων"
+  },
+  "cmd.filters.summary": {
+    "en": "List, save or delete saved plan filters (the deploy wizard's saved searches)",
+    "text": "Εμφάνιση, αποθήκευση ή διαγραφή αποθηκευμένων φίλτρων πακέτων (οι αποθηκευμένες αναζητήσεις του οδηγού ανάπτυξης)"
+  },
+  "cmd.watch.summary": {
+    "en": "Get one email when an unavailable plan is back (14-day watch)",
+    "text": "Ένα email όταν ένα μη διαθέσιμο πακέτο επιστρέψει (παρακολούθηση 14 ημερών)"
+  },
+  "cmd.cost.summary": {
+    "en": "What one server has cost, since creation and this month",
+    "text": "Πόσο κόστισε ένας διακομιστής, από τη δημιουργία του και αυτόν τον μήνα"
+  },
+  "cmd.ports.summary": {
+    "en": "Check whether each port of a running server answers",
+    "text": "Έλεγχος αν απαντά κάθε θύρα ενός διακομιστή σε λειτουργία"
+  },
+  "cmd.invoice.summary": {
+    "en": "Save one invoice as its printable HTML page",
+    "text": "Αποθήκευση ενός τιμολογίου ως εκτυπώσιμη σελίδα HTML"
+  },
+  "cmd.export.summary": {
+    "en": "Write your servers, volumes and SSH keys as an apidly.yaml file, or download usage, ledger or activity as a CSV file",
+    "text": "Γράφει τους διακομιστές, τους τόμους και τα κλειδιά SSH σας σε αρχείο apidly.yaml ή κατεβάζει χρήση, καθολικό ή δραστηριότητα ως αρχείο CSV"
+  },
+  "cmd.refund.summary": {
+    "en": "Ask for a refund (opens a billing ticket; no money moves until a person decides)",
+    "text": "Αίτημα επιστροφής χρημάτων (ανοίγει αίτημα χρέωσης· δεν μετακινούνται χρήματα πριν αποφασίσει ένας άνθρωπος)"
+  },
+  "cmd.org.summary": {
+    "en": "Rename the organization, change its billing email or country, or its launch defaults",
+    "text": "Μετονομασία του οργανισμού, αλλαγή του e-mail χρέωσης ή της χώρας, ή των προεπιλογών εκκίνησης"
+  },
+  "cmd.completion.summary": {
+    "en": "Print a shell completion script (bash, zsh or fish)",
+    "text": "Εκτυπώνει σενάριο αυτόματης συμπλήρωσης του κελύφους (bash, zsh ή fish)"
+  },
+  "cmd.doctor.summary": {
+    "en": "Check your setup (version, config, key, API, balance, SSH, completion) and say how to fix what is wrong",
+    "text": "Έλεγχος της ρύθμισής σας (έκδοση, ρυθμίσεις, κλειδί, API, υπόλοιπο, SSH, συμπλήρωση) και οδηγίες για να διορθώσετε ό,τι δεν πάει καλά"
+  },
+  "cmd.doctor.opt.offline": {
+    "en": "Skip the checks that need the network (version, API, key, balance, account SSH keys, servers)",
+    "text": "Παράλειψη των ελέγχων που χρειάζονται δίκτυο (έκδοση, API, κλειδί, υπόλοιπο, κλειδιά SSH του λογαριασμού, διακομιστές)"
+  },
+  "cmd.gateway.summary": {
+    "en": "HTTPS addresses of a server's ports: list, add, public or private, IP allowlist, domains",
+    "text": "Διευθύνσεις HTTPS των θυρών ενός διακομιστή: λίστα, προσθήκη, δημόσια ή ιδιωτική, επιτρεπόμενες IP, domains"
+  },
+  "tpl.limited": {
+    "en": "{summary} (not available on every account yet)",
+    "text": "{summary} (δεν είναι ακόμη διαθέσιμο σε όλους τους λογαριασμούς)"
+  },
+  "cmd.quote.summary": {
+    "en": "Price the reserved terms (1, 3 or 6 months) for a running server",
+    "text": "Τιμολογεί περιόδους κράτησης (1, 3 ή 6 μήνες) για διακομιστή που εκτελείται"
+  },
+  "cmd.reserve.summary": {
+    "en": "Reserve a running server for 1, 3 or 6 months at a lower hourly price",
+    "text": "Κρατά διακομιστή που εκτελείται για 1, 3 ή 6 μήνες με χαμηλότερη τιμή ανά ώρα"
+  },
+  "cmd.extend.summary": {
+    "en": "Add 1, 3 or 6 months to a server's active reservation (priced by `apidly quote ID`)",
+    "text": "Προσθέτει 1, 3 ή 6 μήνες στην ενεργή κράτηση ενός διακομιστή (τιμή με `apidly quote ID`)"
+  },
+  "cmd.reservations.summary": {
+    "en": "List reserved terms, or end one early",
+    "text": "Εμφανίζει λίστα κρατημένων περιόδων ή τερματίζει μία νωρίτερα"
+  },
+  "cmd.cloud-connections.summary": {
+    "en": "List, add or remove cloud storage connections (S3-compatible or B2)",
+    "text": "Εμφανίζει λίστα, προσθέτει ή αφαιρεί συνδέσεις αποθήκευσης cloud (συμβατές με S3 ή B2)"
+  },
+  "cmd.referrals.summary": {
+    "en": "Show your referral code and statistics",
+    "text": "Εμφανίζει τον κωδικό παραπομπής σας και τα στατιστικά"
+  },
+  "p.reference.confirm": {
+    "en": "Commands that delete or revoke something ask you to confirm on a terminal and need `--yes` in a script. `apidly COMMAND --help` prints the same usage and options as below.",
+    "text": "Οι εντολές που διαγράφουν ή ανακαλούν κάτι ζητούν επιβεβαίωση σε τερματικό και χρειάζονται `--yes` σε σενάριο. Το `apidly COMMAND --help` εκτυπώνει την ίδια χρήση και τις ίδιες επιλογές με τα παρακάτω."
+  },
+  "group.Account": {
+    "en": "Account",
+    "text": "Λογαριασμός"
+  },
+  "tpl.summary": {
+    "en": "{summary}.",
+    "text": "{summary}."
+  },
+  "label.option": {
+    "en": "Option",
+    "text": "Επιλογή"
+  },
+  "label.optionDoes": {
+    "en": "What it does",
+    "text": "Τι κάνει"
+  },
+  "cmd.login.opt.key": {
+    "en": "API key (otherwise asked, or read from piped stdin)",
+    "text": "Κλειδί API (αλλιώς ζητείται ή διαβάζεται από stdin μέσω σωλήνα)"
+  },
+  "tpl.listSep": {
+    "en": ", ",
+    "text": ", "
+  },
+  "tpl.alsoAvailable": {
+    "en": "Also available as {names}.",
+    "text": "Διαθέσιμη και ως {names}."
+  },
+  "cmd.init.opt.key": {
+    "en": "API key (asked on a terminal; required when stdin is not a terminal unless APIDLY_API_KEY is set)",
+    "text": "Κλειδί API (ζητείται σε τερματικό· απαιτείται όταν το stdin δεν είναι τερματικό, εκτός αν έχει οριστεί το APIDLY_API_KEY)"
+  },
+  "cmd.init.opt.ssh-key-file": {
+    "en": "SSH public key to offer (default ~/.ssh/id_ed25519.pub, id_ecdsa.pub or id_rsa.pub)",
+    "text": "Δημόσιο κλειδί SSH προς πρόταση (προεπιλογή ~/.ssh/id_ed25519.pub, id_ecdsa.pub ή id_rsa.pub)"
+  },
+  "cmd.init.opt.upload-ssh-key": {
+    "en": "Upload the SSH public key without asking when none is registered",
+    "text": "Ανέβασμα του δημόσιου κλειδιού SSH χωρίς ερώτηση όταν δεν υπάρχει καταχωρισμένο"
+  },
+  "cmd.init.opt.skip-ssh-key": {
+    "en": "Do not offer to upload an SSH key",
+    "text": "Να μην προτείνεται ανέβασμα κλειδιού SSH"
+  },
+  "cmd.openapi.opt.fetch": {
+    "en": "Download the document and print it as JSON",
+    "text": "Κατεβάζει το έγγραφο και το εκτυπώνει ως JSON"
+  },
+  "cmd.org.opt.name": {
+    "en": "New organization name",
+    "text": "Νέο όνομα οργανισμού"
+  },
+  "cmd.org.opt.billing-email": {
+    "en": "Billing email, or none",
+    "text": "Email χρέωσης, ή none"
+  },
+  "cmd.org.opt.country": {
+    "en": "Two-letter country code, or none",
+    "text": "Διψήφιος κωδικός χώρας, ή none"
+  },
+  "group.Servers": {
+    "en": "Servers",
+    "text": "Διακομιστές"
+  },
+  "tpl.shortcut": {
+    "en": "{from} runs {to}",
+    "text": "{from} εκτελεί το {to}"
+  },
+  "tpl.shortcutSep": {
+    "en": "; ",
+    "text": "· το "
+  },
+  "tpl.shortcuts": {
+    "en": "Shortcuts: {list}.",
+    "text": "Συντομεύσεις: το {list}."
+  },
+  "tpl.shortcutsMore": {
+    "en": "{list}.",
+    "text": "το {list}."
+  },
+  "cmd.servers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.servers.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.servers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.servers.opt.from": {
+    "en": "usage: first day (YYYY-MM-DD)",
+    "text": "usage: πρώτη ημέρα (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.to": {
+    "en": "usage: last day (YYYY-MM-DD)",
+    "text": "usage: τελευταία ημέρα (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.include-destroyed": {
+    "en": "Include destroyed servers",
+    "text": "Συμπεριλαμβάνει διακομιστές που έχουν καταστραφεί"
+  },
+  "cmd.servers.opt.status": {
+    "en": "Only these statuses, comma-separated (running, stopped, interrupted, error, ...); destroyed also lists destroyed servers",
+    "text": "Μόνο αυτές οι καταστάσεις, χωρισμένες με κόμμα (running, stopped, interrupted, error, ...)· το destroyed εμφανίζει και τους διακομιστές που έχουν καταστραφεί"
+  },
+  "cmd.servers.opt.pricing": {
+    "en": "Only on_demand or interruptible servers",
+    "text": "Μόνο διακομιστές on_demand ή interruptible"
+  },
+  "cmd.servers.opt.search": {
+    "en": "Only servers whose ID, label, GPU model, note or a tag contains TEXT",
+    "text": "Μόνο διακομιστές των οποίων το ID, η ετικέτα, το μοντέλο GPU, η σημείωση ή ένα tag περιέχει TEXT"
+  },
+  "cmd.servers.opt.force": {
+    "en": "bulk: stop, restart or destroy even while a copy or backup on the server is unfinished",
+    "text": "bulk: διακοπή, επανεκκίνηση ή διαγραφή ακόμη κι αν μια αντιγραφή ή ένα αντίγραφο ασφαλείας στον διακομιστή δεν έχει ολοκληρωθεί"
+  },
+  "cmd.servers.opt.range": {
+    "en": "metrics: 1h (default), 6h, 24h or 48h",
+    "text": "metrics: 1h (προεπιλογή), 6h, 24h ή 48h"
+  },
+  "tpl.repeatable": {
+    "en": "{flag} (repeatable)",
+    "text": "{flag} (επαναλαμβάνεται)"
+  },
+  "cmd.servers.opt.tag": {
+    "en": "Only servers that carry every one of these tags (repeat or comma-separate)",
+    "text": "Μόνο διακομιστές που έχουν όλες αυτές τις ετικέτες (επαναλάβετε ή χωρίστε με κόμμα)"
+  },
+  "cmd.servers.opt.add": {
+    "en": "tag: add this tag, repeatable (up to 10 tags per server)",
+    "text": "tag: προσθέτει αυτή την ετικέτα, επαναλαμβάνεται (έως 10 ετικέτες ανά διακομιστή)"
+  },
+  "cmd.servers.opt.remove": {
+    "en": "tag: remove this tag, repeatable",
+    "text": "tag: αφαιρεί αυτή την ετικέτα, επαναλαμβάνεται"
+  },
+  "cmd.servers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.deploy.opt.plan": {
+    "en": "Plan slug or id (see `apidly plans`)",
+    "text": "Slug ή αναγνωριστικό πλάνου (δείτε `apidly plans`)"
+  },
+  "cmd.deploy.opt.template": {
+    "en": "Template slug or id (see `apidly templates`)",
+    "text": "Slug ή αναγνωριστικό προτύπου (δείτε `apidly templates`)"
+  },
+  "cmd.deploy.opt.disk": {
+    "en": "Disk in GB (default: the larger of plan minimum and template default)",
+    "text": "Δίσκος σε GB (προεπιλογή: το μεγαλύτερο από το ελάχιστο του πλάνου και την προεπιλογή του προτύπου)"
+  },
+  "cmd.deploy.opt.ssh-key": {
+    "en": "SSH key id, repeatable (see `apidly ssh-keys`)",
+    "text": "Αναγνωριστικό κλειδιού SSH, επαναλαμβάνεται (δείτε `apidly ssh-keys`)"
+  },
+  "cmd.deploy.opt.label": {
+    "en": "Server label, up to 60 characters",
+    "text": "Ετικέτα διακομιστή, έως 60 χαρακτήρες"
+  },
+  "cmd.deploy.opt.tag": {
+    "en": "Tag for the new server, repeatable (up to 10)",
+    "text": "Ετικέτα για τον νέο διακομιστή, επαναλαμβάνεται (έως 10)"
+  },
+  "cmd.deploy.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable",
+    "text": "Μεταβλητή περιβάλλοντος KEY=VALUE, επαναλαμβάνεται"
+  },
+  "cmd.deploy.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Διαβάζει γραμμές KEY=VALUE από το FILE (- για stdin)· το --env υπερισχύει"
+  },
+  "cmd.deploy.opt.interruptible": {
+    "en": "Cheaper price; the server can be paused when demand rises",
+    "text": "Χαμηλότερη τιμή· ο διακομιστής μπορεί να τεθεί σε παύση όταν αυξηθεί η ζήτηση"
+  },
+  "cmd.deploy.opt.on-demand": {
+    "en": "Fixed price, never paused (the default)",
+    "text": "Σταθερή τιμή, δεν τίθεται ποτέ σε παύση (προεπιλογή)"
+  },
+  "cmd.deploy.opt.web-terminal": {
+    "en": "Also run a browser terminal on the server (only where the platform offers it; read it with `apidly terminal ID`)",
+    "text": "Εκτελεί επίσης τερματικό προγράμματος περιήγησης στον διακομιστή (μόνο όπου το προσφέρει η πλατφόρμα· διαβάστε το με `apidly terminal ID`)"
+  },
+  "cmd.deploy.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap ή other"
+  },
+  "cmd.deploy.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter ή independent"
+  },
+  "cmd.deploy.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Ορίστε high για να χρησιμοποιούνται μόνο μηχανήματα υψηλής αξιοπιστίας"
+  },
+  "cmd.deploy.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "Ελάχιστος αριθμός πυρήνων CPU, από 1 έως 512"
+  },
+  "cmd.deploy.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "Ελάχιστη RAM σε GB, από 1 έως 4096"
+  },
+  "cmd.deploy.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Ελάχιστη ταχύτητα λήψης σε Mbps"
+  },
+  "cmd.deploy.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Ελάχιστη ταχύτητα αποστολής σε Mbps"
+  },
+  "cmd.deploy.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "Ελάχιστη κύρια έκδοση CUDA, από 11 έως 30"
+  },
+  "cmd.deploy.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Μόνο μηχανήματα με άμεσα προσβάσιμες θύρες"
+  },
+  "cmd.deploy.opt.fallback-plan": {
+    "en": "Plan slug or id to try when the main plan has no machine, repeatable (up to 2)",
+    "text": "Slug ή αναγνωριστικό πλάνου που δοκιμάζεται όταν το κύριο πλάνο δεν έχει μηχάνημα, επαναλαμβάνεται (έως 2)"
+  },
+  "cmd.deploy.opt.volume": {
+    "en": "Persistent volume id to mount",
+    "text": "Αναγνωριστικό του μόνιμου τόμου προς σύνδεση"
+  },
+  "cmd.deploy.opt.mount": {
+    "en": "Mount path for --volume",
+    "text": "Διαδρομή σύνδεσης για το --volume"
+  },
+  "cmd.deploy.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Επαναχρησιμοποιήστε το ώστε η επανάληψη να είναι ασφαλής (προεπιλογή: τυχαίο)"
+  },
+  "cmd.deploy.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Περιμένει μέχρι ο διακομιστής να φτάσει στην κατάσταση-στόχο"
+  },
+  "cmd.deploy.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Δευτερόλεπτα αναμονής με το --wait (προεπιλογή 600)"
+  },
+  "cmd.deploy.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Δεν ζητά επιβεβαίωση"
+  },
+  "cmd.start.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Περιμένει μέχρι ο διακομιστής να φτάσει στην κατάσταση-στόχο"
+  },
+  "cmd.start.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Δευτερόλεπτα αναμονής με το --wait (προεπιλογή 600)"
+  },
+  "cmd.stop.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Περιμένει μέχρι ο διακομιστής να φτάσει στην κατάσταση-στόχο"
+  },
+  "cmd.stop.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Δευτερόλεπτα αναμονής με το --wait (προεπιλογή 600)"
+  },
+  "cmd.stop.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Κάθε διακομιστής (stop: όσοι τρέχουν)· τους εμφανίζει και ρωτά πρώτα"
+  },
+  "cmd.stop.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "Με --all: μόνο διακομιστές που δημιουργήθηκαν τουλάχιστον τόσο πριν (30m, 2h, 1d)"
+  },
+  "cmd.stop.opt.yes": {
+    "en": "With --all: do not ask first",
+    "text": "Με --all: χωρίς ερώτηση"
+  },
+  "cmd.reboot.opt.hard": {
+    "en": "Stop the server and start it again (the next minute job starts it), a cleaner restart; files, /workspace included, are kept",
+    "text": "Διακοπή του διακομιστή και νέα εκκίνηση (τον ξεκινά η εργασία του επόμενου λεπτού), πιο καθαρή επανεκκίνηση· τα αρχεία, μαζί με το /workspace, διατηρούνται"
+  },
+  "cmd.destroy.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Κάθε διακομιστής (stop: όσοι τρέχουν)· τους εμφανίζει και ρωτά πρώτα"
+  },
+  "cmd.destroy.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "Με --all: μόνο διακομιστές που δημιουργήθηκαν τουλάχιστον τόσο πριν (30m, 2h, 1d)"
+  },
+  "cmd.destroy.opt.yes": {
+    "en": "Skip the typed confirmation",
+    "text": "Παραλείπει την πληκτρολογημένη επιβεβαίωση"
+  },
+  "cmd.logs.opt.download": {
+    "en": "Save the last 1000 lines to a text file instead of printing",
+    "text": "Αποθηκεύει τις τελευταίες 1000 γραμμές σε αρχείο κειμένου αντί να τις εκτυπώσει"
+  },
+  "cmd.logs.opt.out": {
+    "en": "--download: file name (default ID-logs.txt)",
+    "text": "--download: όνομα αρχείου (προεπιλογή ID-logs.txt)"
+  },
+  "cmd.logs.opt.tail": {
+    "en": "Number of lines, 1 to 1000 (default 200)",
+    "text": "Αριθμός γραμμών, από 1 έως 1000 (προεπιλογή 200)"
+  },
+  "cmd.logs.opt.follow": {
+    "en": "Keep printing new lines until Ctrl-C (with --since, older lines stay hidden)",
+    "text": "Συνεχίζει να εμφανίζει νέες γραμμές μέχρι το Ctrl-C (με --since οι παλαιότερες γραμμές μένουν κρυφές)"
+  },
+  "cmd.up.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "Το μέγιστο ανά ώρα λειτουργίας, σε USD, μαζί με τον δίσκο (για παράδειγμα 0.50)"
+  },
+  "cmd.up.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Πόσο καιρό τον χρειάζεστε: τιμή εκ των προτέρων και αυτόματη διακοπή (προεπιλογή 2, 0.25 έως 720)"
+  },
+  "cmd.up.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Χωρίς αυτόματη διακοπή (τρέχει μέχρι να τον σταματήσετε)"
+  },
+  "cmd.up.opt.ssh-key": {
+    "en": "SSH key id for templates used over SSH (default: your only key)",
+    "text": "Αναγνωριστικό κλειδιού SSH για πρότυπα που χρησιμοποιούνται μέσω SSH (προεπιλογή: το μοναδικό σας κλειδί)"
+  },
+  "cmd.up.opt.label": {
+    "en": "Server label",
+    "text": "Ετικέτα διακομιστή"
+  },
+  "cmd.up.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Χωρίς αναμονή μέχρι να τρέξει ο διακομιστής"
+  },
+  "cmd.up.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Δευτερόλεπτα αναμονής για τον διακομιστή (προεπιλογή 900)"
+  },
+  "cmd.up.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Δεν ζητά επιβεβαίωση"
+  },
+  "cmd.deployments.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.deployments.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.deployments.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.deployments.opt.status": {
+    "en": "pending_approval, approved, provisioning, active, rejected, failed or cancelled",
+    "text": "pending_approval, approved, provisioning, active, rejected, failed ή cancelled"
+  },
+  "cmd.exec.opt.identity": {
+    "en": "Private key file passed to ssh -i (running server)",
+    "text": "Αρχείο ιδιωτικού κλειδιού που περνά στο ssh -i (διακομιστής που εκτελείται)"
+  },
+  "cmd.exec.opt.print": {
+    "en": "Print the ssh command instead of running it (running server)",
+    "text": "Εκτυπώνει την εντολή ssh αντί να την εκτελέσει (διακομιστής που εκτελείται)"
+  },
+  "cmd.terminal.opt.show-password": {
+    "en": "Print the password in the table output (JSON output always includes it)",
+    "text": "Εκτυπώνει τον κωδικό στην έξοδο πίνακα (η έξοδος JSON τον περιλαμβάνει πάντα)"
+  },
+  "cmd.save-image.opt.registry": {
+    "en": "Registry login to push to (`apidly registries` lists them)",
+    "text": "Σύνδεση registry όπου θα γίνει push (το `apidly registries` τις εμφανίζει)"
+  },
+  "cmd.save-image.opt.name": {
+    "en": "Image name on that registry, without the host (for example myteam/my-model)",
+    "text": "Όνομα εικόνας σε εκείνο το registry, χωρίς τον host (για παράδειγμα myteam/my-model)"
+  },
+  "cmd.save-image.opt.tag": {
+    "en": "Image tag (default latest)",
+    "text": "Ετικέτα εικόνας (προεπιλογή latest)"
+  },
+  "cmd.save-image.opt.include-workspace": {
+    "en": "Also save the /workspace folder (usually large data; anyone who can pull the image can read it)",
+    "text": "Αποθήκευση και του φακέλου /workspace (συνήθως μεγάλα δεδομένα· όποιος μπορεί να κατεβάσει την εικόνα μπορεί να τα διαβάσει)"
+  },
+  "cmd.save-image.opt.script": {
+    "en": "Print only the script (to read it or keep it)",
+    "text": "Εμφάνιση μόνο του σεναρίου (για ανάγνωση ή φύλαξη)"
+  },
+  "cmd.automation.opt.max-runtime-hours": {
+    "en": "Stop after this many hours (0.25 to 2160)",
+    "text": "Σταματά μετά από τόσες ώρες (από 0.25 έως 2160)"
+  },
+  "cmd.automation.opt.idle-threshold": {
+    "en": "GPU use below this percent (1 to 50) counts as idle",
+    "text": "Χρήση GPU κάτω από αυτό το ποσοστό (από 1 έως 50) θεωρείται αδράνεια"
+  },
+  "cmd.automation.opt.idle-minutes": {
+    "en": "Minutes idle before stopping (10 to 1440)",
+    "text": "Λεπτά αδράνειας πριν τη διακοπή (από 10 έως 1440)"
+  },
+  "cmd.automation.opt.destroy-at": {
+    "en": "Destroy at this time (ISO timestamp ending in Z)",
+    "text": "Καταστρέφει τον διακομιστή αυτή την ώρα (χρονική σήμανση ISO που τελειώνει σε Z)"
+  },
+  "cmd.automation.opt.stop-at": {
+    "en": "Stop the server at this time (ISO timestamp ending in Z; it must be at least a minute ahead)",
+    "text": "Σταματά τον διακομιστή αυτή την ώρα (χρονική σήμανση ISO που τελειώνει σε Z· πρέπει να είναι τουλάχιστον ένα λεπτό στο μέλλον)"
+  },
+  "cmd.automation.opt.stop-after-hours": {
+    "en": "Stop the server this many hours from now (same rule as --stop-at)",
+    "text": "Σταματά τον διακομιστή σε τόσες ώρες από τώρα (ίδιος κανόνας με το --stop-at)"
+  },
+  "cmd.automation.opt.spend-cap": {
+    "en": "Stop after this much spend in USD (0.10 and up)",
+    "text": "Σταματά όταν δαπανηθούν τόσα USD (από 0.10)"
+  },
+  "cmd.automation.opt.schedule-file": {
+    "en": "JSON {timezone, windows:[{days,start,stop,count?}]} (- for stdin)",
+    "text": "JSON {timezone, windows:[{days,start,stop,count?}]} (- για stdin)"
+  },
+  "cmd.automation.opt.clear": {
+    "en": "Remove a rule: max-runtime, idle, destroy-at, stop-at, spend-cap or schedule",
+    "text": "Αφαίρεση κανόνα: max-runtime, idle, destroy-at, stop-at, spend-cap ή schedule"
+  },
+  "cmd.automation.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "group.SSH": {
+    "en": "SSH",
+    "text": "SSH"
+  },
+  "cmd.ssh-keys.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.ssh-keys.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.ssh-keys.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.ssh-keys.opt.name": {
+    "en": "Name for the new key (default: the key comment or file name)",
+    "text": "Όνομα του νέου κλειδιού (προεπιλογή: το σχόλιο του κλειδιού ή το όνομα αρχείου)"
+  },
+  "cmd.ssh-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.ssh.opt.print": {
+    "en": "Print the ssh command instead of running it",
+    "text": "Εκτυπώνει την εντολή ssh αντί να την εκτελέσει"
+  },
+  "cmd.ssh.opt.identity": {
+    "en": "Private key file passed to ssh -i",
+    "text": "Αρχείο ιδιωτικού κλειδιού που περνά στο ssh -i"
+  },
+  "cmd.scp.opt.print": {
+    "en": "Print the scp command instead of running it",
+    "text": "Εκτυπώνει την εντολή scp αντί να την εκτελέσει"
+  },
+  "cmd.scp.opt.identity": {
+    "en": "Private key file passed to scp -i",
+    "text": "Αρχείο ιδιωτικού κλειδιού που περνά στο scp -i"
+  },
+  "cmd.scp.opt.recursive": {
+    "en": "Copy directories",
+    "text": "Αντιγράφει καταλόγους"
+  },
+  "group.HTTPS addresses": {
+    "en": "HTTPS addresses",
+    "text": "Διευθύνσεις HTTPS"
+  },
+  "cmd.gateway.opt.public": {
+    "en": "With add: make the new address public (default: private)",
+    "text": "Με add: κάνει τη νέα διεύθυνση δημόσια (προεπιλογή: ιδιωτική)"
+  },
+  "cmd.gateway.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "group.Plans and templates": {
+    "en": "Plans and templates",
+    "text": "Πλάνα και πρότυπα"
+  },
+  "cmd.plans.opt.gpu": {
+    "en": "GPU model contains NAME (case-insensitive)",
+    "text": "Το μοντέλο GPU περιέχει NAME (χωρίς διάκριση πεζών-κεφαλαίων)"
+  },
+  "cmd.plans.opt.gpus": {
+    "en": "Exactly N GPUs per server",
+    "text": "Ακριβώς N GPU ανά διακομιστή"
+  },
+  "cmd.plans.opt.tier": {
+    "en": "standard, performance or enterprise",
+    "text": "standard, performance ή enterprise"
+  },
+  "cmd.plans.opt.min-vram": {
+    "en": "Minimum VRAM of each GPU in GB (filtered by the API)",
+    "text": "Ελάχιστη VRAM κάθε GPU σε GB (φιλτράρεται από το API)"
+  },
+  "cmd.plans.opt.min-ram": {
+    "en": "Minimum system RAM in GB (filtered by the API)",
+    "text": "Ελάχιστη RAM συστήματος σε GB (φιλτράρεται από το API)"
+  },
+  "cmd.plans.opt.min-cpu": {
+    "en": "Minimum vCPUs (filtered by the API)",
+    "text": "Ελάχιστα vCPU (φιλτράρεται από το API)"
+  },
+  "cmd.plans.opt.min-disk": {
+    "en": "Minimum disk in GB",
+    "text": "Ελάχιστος δίσκος σε GB"
+  },
+  "cmd.plans.opt.max-price": {
+    "en": "Maximum price per hour in USD (filtered by the API)",
+    "text": "Μέγιστη τιμή ανά ώρα σε USD (φιλτράρεται από το API)"
+  },
+  "cmd.plans.opt.region": {
+    "en": "na, eu, ap or other (filtered by the API)",
+    "text": "na, eu, ap ή other (φιλτράρεται από το API)"
+  },
+  "cmd.plans.opt.hosting": {
+    "en": "datacenter, independent or any (filtered by the API)",
+    "text": "datacenter, independent ή any (φιλτράρεται από το API)"
+  },
+  "cmd.plans.opt.min-perf": {
+    "en": "Minimum Apidly performance index, reference GPU = 100 (filtered by the API)",
+    "text": "Ελάχιστος δείκτης απόδοσης Apidly, GPU αναφοράς = 100 (φιλτράρεται από το API)"
+  },
+  "cmd.plans.opt.availability": {
+    "en": "available, limited or unavailable (filtered by the API)",
+    "text": "available, limited ή unavailable (φιλτράρεται από το API)"
+  },
+  "cmd.plans.opt.available": {
+    "en": "Only plans that can be requested now",
+    "text": "Μόνο πλάνα που μπορούν να ζητηθούν τώρα"
+  },
+  "cmd.plans.opt.sort": {
+    "en": "recommended (default), price (cheapest first), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus or name",
+    "text": "recommended (προεπιλογή), price (πρώτα τα φθηνότερα), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus ή name"
+  },
+  "cmd.plans.opt.limit": {
+    "en": "Show at most N plans",
+    "text": "Εμφανίζει έως N πλάνα"
+  },
+  "cmd.templates.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.templates.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.templates.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.templates.opt.reason": {
+    "en": "report: malware, illegal, secrets or other",
+    "text": "report: malware, illegal, secrets ή other"
+  },
+  "cmd.templates.opt.details": {
+    "en": "report: what you saw",
+    "text": "report: τι είδατε"
+  },
+  "cmd.templates.opt.file": {
+    "en": "JSON body for create/update (- for stdin)",
+    "text": "Σώμα JSON για create/update (- για stdin)"
+  },
+  "cmd.templates.opt.name": {
+    "en": "Display name on a share link; save: the new template's name (default: the server's label)",
+    "text": "Όνομα που εμφανίζεται σε σύνδεσμο κοινής χρήσης; save: το όνομα του νέου προτύπου (προεπιλογή: η ετικέτα του διακομιστή)"
+  },
+  "cmd.templates.opt.summary": {
+    "en": "save: a short summary of the new template",
+    "text": "save: μια σύντομη περίληψη του νέου προτύπου"
+  },
+  "cmd.templates.opt.idempotency-key": {
+    "en": "save: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "save: Το δικό σας Idempotency-Key (μια επανάληψη με αυτό δεν διπλασιάζεται ποτέ)"
+  },
+  "cmd.templates.opt.include-start-script": {
+    "en": "Let people who open the share link see the start script",
+    "text": "Επιτρέπει σε όσους ανοίγουν τον σύνδεσμο κοινής χρήσης να βλέπουν το σενάριο εκκίνησης"
+  },
+  "cmd.templates.opt.expires-days": {
+    "en": "Share link lifetime in days, 1 to 365 (default: no expiry)",
+    "text": "Διάρκεια ζωής του συνδέσμου κοινής χρήσης σε ημέρες, από 1 έως 365 (προεπιλογή: χωρίς λήξη)"
+  },
+  "cmd.templates.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.benchmarks.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.benchmarks.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.benchmarks.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.benchmarks.opt.gpu": {
+    "en": "Only this GPU model (exact name)",
+    "text": "Μόνο αυτό το μοντέλο GPU (ακριβές όνομα)"
+  },
+  "cmd.gpus.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.gpus.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.gpus.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.regions.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.regions.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.regions.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.filters.opt.file": {
+    "en": "Filter set as JSON (- for stdin)",
+    "text": "Σύνολο φίλτρων ως JSON (- για stdin)"
+  },
+  "cmd.filters.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Το δικό σας Idempotency-Key (μια επανάληψη με αυτό δεν εκτελείται ποτέ δεύτερη φορά)"
+  },
+  "cmd.filters.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.watch.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "group.Reservations": {
+    "en": "Reservations",
+    "text": "Κρατήσεις"
+  },
+  "cmd.reserve.opt.months": {
+    "en": "Term length: 1, 3 or 6",
+    "text": "Διάρκεια περιόδου: 1, 3 ή 6"
+  },
+  "cmd.reserve.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Επιβεβαιώνει ότι διαβάσατε τους όρους κράτησης στην κονσόλα"
+  },
+  "cmd.reserve.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Δέχεται περίοδο που λήγει μετά τη διαθεσιμότητα του μηχανήματος"
+  },
+  "cmd.reserve.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Αρνείται αν το σύνολο διαφέρει από αυτό το ποσό σε USD (προεπιλογή: το προσφερόμενο σύνολο)"
+  },
+  "cmd.reserve.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Επαναχρησιμοποιήστε το ώστε η επανάληψη να είναι ασφαλής (προεπιλογή: τυχαίο)"
+  },
+  "cmd.reserve.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Δεν ζητά επιβεβαίωση"
+  },
+  "cmd.extend.opt.months": {
+    "en": "Term to add: 1, 3 or 6",
+    "text": "Περίοδος προς προσθήκη: 1, 3 ή 6"
+  },
+  "cmd.extend.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Επιβεβαιώνει ότι διαβάσατε τους όρους κράτησης στην κονσόλα"
+  },
+  "cmd.extend.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Δέχεται περίοδο που λήγει μετά τη διαθεσιμότητα του μηχανήματος"
+  },
+  "cmd.extend.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Αρνείται αν το σύνολο διαφέρει από αυτό το ποσό σε USD (προεπιλογή: το προσφερόμενο σύνολο)"
+  },
+  "cmd.extend.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Επαναχρησιμοποιήστε το ώστε η επανάληψη να είναι ασφαλής (προεπιλογή: τυχαίο)"
+  },
+  "cmd.extend.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Δεν ζητά επιβεβαίωση"
+  },
+  "cmd.reservations.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.reservations.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.reservations.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.reservations.opt.idempotency-key": {
+    "en": "cancel: reuse a key to make a retry safe",
+    "text": "cancel: επαναχρησιμοποιήστε ένα κλειδί ώστε η επανάληψη να είναι ασφαλής"
+  },
+  "cmd.reservations.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.reservations.opt.status": {
+    "en": "pending, active, expired, ended_early, machine_failed or failed",
+    "text": "pending, active, expired, ended_early, machine_failed ή failed"
+  },
+  "group.Server groups": {
+    "en": "Server groups",
+    "text": "Ομάδες διακομιστών"
+  },
+  "cmd.groups.opt.file": {
+    "en": "JSON body for create (- for stdin)",
+    "text": "Σώμα JSON για create (- για stdin)"
+  },
+  "cmd.groups.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "group.Serverless endpoints": {
+    "en": "Serverless endpoints",
+    "text": "Serverless endpoints"
+  },
+  "cmd.endpoints.opt.file": {
+    "en": "JSON body for create/update; flags override it (- for stdin)",
+    "text": "Σώμα JSON για create/update· οι σημαίες το παρακάμπτουν (- για stdin)"
+  },
+  "cmd.endpoints.opt.name": {
+    "en": "Endpoint name, up to 40 characters",
+    "text": "Όνομα endpoint, έως 40 χαρακτήρες"
+  },
+  "cmd.endpoints.opt.plan": {
+    "en": "Plan slug or id (create)",
+    "text": "Slug ή αναγνωριστικό πλάνου (create)"
+  },
+  "cmd.endpoints.opt.template": {
+    "en": "Template slug or id (create; update starts a rolling update)",
+    "text": "Slug ή αναγνωριστικό προτύπου (create)"
+  },
+  "cmd.endpoints.opt.disk": {
+    "en": "Disk in GB (create; default: the larger of plan minimum and template default; update starts a rolling update)",
+    "text": "Δίσκος σε GB (create· προεπιλογή: το μεγαλύτερο από το ελάχιστο του πλάνου και την προεπιλογή του προτύπου)"
+  },
+  "cmd.endpoints.opt.clear": {
+    "en": "set-groups: remove all groups (one implicit group again)",
+    "text": "set-groups: αφαίρεση όλων των ομάδων (πάλι μία έμμεση ομάδα)"
+  },
+  "cmd.endpoints.opt.tail": {
+    "en": "Log lines per worker for `logs` (1-500, default 100)",
+    "text": "Γραμμές καταγραφής ανά worker για το `logs` (1-500, προεπιλογή 100)"
+  },
+  "cmd.endpoints.opt.health-path": {
+    "en": "Health check path",
+    "text": "Διαδρομή ελέγχου υγείας"
+  },
+  "cmd.endpoints.opt.cold-start-note": {
+    "en": "Note shown while a worker starts",
+    "text": "Σημείωση που εμφανίζεται όσο ξεκινά ένας worker"
+  },
+  "cmd.endpoints.opt.max-spend": {
+    "en": "Hourly spend cap in USD, or none",
+    "text": "Ωριαίο όριο δαπάνης σε USD ή none"
+  },
+  "cmd.endpoints.opt.rate-limit": {
+    "en": "Proxy requests per minute for the endpoint, all keys together (1 to 1200), or none for the platform limit of 1200",
+    "text": "Αιτήματα proxy ανά λεπτό για το endpoint, όλα τα κλειδιά μαζί (1 έως 1200), ή none για το όριο της πλατφόρμας των 1200"
+  },
+  "cmd.endpoints.opt.auto-rollback": {
+    "en": "on: roll back by itself when a new worker fails its health check during a rolling update; off (default): the update pauses",
+    "text": "on: αυτόματη επαναφορά όταν ένας νέος worker αποτυγχάνει στον έλεγχο υγείας κατά τη διάρκεια μιας σταδιακής ενημέρωσης· off (προεπιλογή): η ενημέρωση τίθεται σε παύση"
+  },
+  "cmd.endpoints.opt.fallback-plan": {
+    "en": "Alternative plan slug or id, repeatable (up to 2)",
+    "text": "Slug ή αναγνωριστικό εναλλακτικού πλάνου, επαναλαμβάνεται (έως 2)"
+  },
+  "cmd.endpoints.opt.job-mode": {
+    "en": "sync or kit",
+    "text": "sync ή kit"
+  },
+  "cmd.endpoints.opt.model-cache": {
+    "en": "Model cache: GB (10 to 1000) added to each worker's disk, billed as disk, with HF_HOME and MODEL_CACHE_DIR pointing there; off removes it (update starts a rolling update)",
+    "text": "Κρυφή μνήμη μοντέλων: GB (10 έως 1000) επιπλέον του δίσκου κάθε worker, χρεώνονται ως δίσκος, με τα HF_HOME και MODEL_CACHE_DIR να δείχνουν εκεί· το off την αφαιρεί (το update ξεκινά σταδιακή ενημέρωση)"
+  },
+  "cmd.endpoints.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable (create; on update it replaces all variables and starts a rolling update)",
+    "text": "Μεταβλητή περιβάλλοντος KEY=VALUE, επαναλαμβάνεται (create)"
+  },
+  "cmd.endpoints.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (create, update)",
+    "text": "Διαβάζει γραμμές KEY=VALUE από το FILE (create)"
+  },
+  "cmd.endpoints.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap ή other"
+  },
+  "cmd.endpoints.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter ή independent"
+  },
+  "cmd.endpoints.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Ορίστε high για να χρησιμοποιούνται μόνο μηχανήματα υψηλής αξιοπιστίας"
+  },
+  "cmd.endpoints.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "Ελάχιστος αριθμός πυρήνων CPU, από 1 έως 512"
+  },
+  "cmd.endpoints.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "Ελάχιστη RAM σε GB, από 1 έως 4096"
+  },
+  "cmd.endpoints.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Ελάχιστη ταχύτητα λήψης σε Mbps"
+  },
+  "cmd.endpoints.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Ελάχιστη ταχύτητα αποστολής σε Mbps"
+  },
+  "cmd.endpoints.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "Ελάχιστη κύρια έκδοση CUDA, από 11 έως 30"
+  },
+  "cmd.endpoints.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Μόνο μηχανήματα με άμεσα προσβάσιμες θύρες"
+  },
+  "cmd.endpoints.opt.http-port": {
+    "en": "Port the worker listens on (1 to 65535)",
+    "text": "Θύρα στην οποία ακούει ο worker (από 1 έως 65535)"
+  },
+  "cmd.endpoints.opt.min-workers": {
+    "en": "Workers kept running (0 to 10)",
+    "text": "Workers που διατηρούνται σε λειτουργία (από 0 έως 10)"
+  },
+  "cmd.endpoints.opt.max-workers": {
+    "en": "Most workers at once (1 to 20)",
+    "text": "Μέγιστος αριθμός workers ταυτόχρονα (από 1 έως 20)"
+  },
+  "cmd.endpoints.opt.idle-seconds": {
+    "en": "Idle seconds before a worker is released (60 to 86400)",
+    "text": "Δευτερόλεπτα αδράνειας πριν αποδεσμευτεί ένας worker (από 60 έως 86400)"
+  },
+  "cmd.endpoints.opt.target-concurrency": {
+    "en": "Requests one worker handles at once (1 to 256)",
+    "text": "Αιτήματα που χειρίζεται ένας worker ταυτόχρονα (από 1 έως 256)"
+  },
+  "cmd.endpoints.opt.startup-seconds": {
+    "en": "Seconds a worker may take to become ready (120 to 7200)",
+    "text": "Δευτερόλεπτα που μπορεί να χρειαστεί ένας worker για να γίνει έτοιμος (από 120 έως 7200)"
+  },
+  "cmd.endpoints.opt.min-warm-workers": {
+    "en": "Workers kept warm (0 to 10)",
+    "text": "Workers που διατηρούνται ζεστοί (από 0 έως 10)"
+  },
+  "cmd.endpoints.opt.warm-percent": {
+    "en": "Extra warm capacity in percent (0 to 500)",
+    "text": "Επιπλέον ζεστή χωρητικότητα ως ποσοστό (από 0 έως 500)"
+  },
+  "cmd.endpoints.opt.max-queue-seconds": {
+    "en": "Longest a request may queue (0 to 120)",
+    "text": "Μέγιστος χρόνος που μπορεί να περιμένει ένα αίτημα στην ουρά (από 0 έως 120)"
+  },
+  "cmd.endpoints.opt.target-queue-seconds": {
+    "en": "Queue time the scaler aims for (1 to 120)",
+    "text": "Χρόνος στην ουρά που στοχεύει ο scaler (από 1 έως 120)"
+  },
+  "cmd.endpoints.opt.job-timeout-seconds": {
+    "en": "Job timeout (10 to 3600)",
+    "text": "Χρονικό όριο εργασίας (από 10 έως 3600)"
+  },
+  "cmd.endpoints.opt.max-surge": {
+    "en": "New workers started above the wanted count during a rolling update (1 to 5)",
+    "text": "Νέοι workers που ξεκινούν πάνω από τον επιθυμητό αριθμό κατά τη σταδιακή ενημέρωση (1 έως 5)"
+  },
+  "cmd.endpoints.opt.range": {
+    "en": "Metrics window: 1h, 24h or 7d (default 24h)",
+    "text": "Παράθυρο μετρήσεων: 1h, 24h ή 7d (προεπιλογή 24h)"
+  },
+  "cmd.endpoints.opt.method": {
+    "en": "HTTP method for invoke (GET or POST)",
+    "text": "Μέθοδος HTTP για το invoke (GET ή POST)"
+  },
+  "cmd.endpoints.opt.data": {
+    "en": "Request body for invoke: text, @FILE or - for stdin",
+    "text": "Σώμα αιτήματος για το invoke: κείμενο, @FILE ή - για stdin"
+  },
+  "cmd.endpoints.opt.content-type": {
+    "en": "Content type of the body (default application/json)",
+    "text": "Τύπος περιεχομένου του σώματος (προεπιλογή application/json)"
+  },
+  "cmd.endpoints.opt.openai": {
+    "en": "Send through the OpenAI-style base URL: PATH is relative to the worker's /v1",
+    "text": "Αποστολή μέσω βασικού URL τύπου OpenAI: το PATH είναι σχετικό με το /v1 του worker"
+  },
+  "cmd.endpoints.opt.query": {
+    "en": "Query string for submit (without ?)",
+    "text": "Συμβολοσειρά ερωτήματος για το submit (χωρίς ?)"
+  },
+  "cmd.endpoints.opt.webhook": {
+    "en": "Send an endpoint.job.completed webhook when the job ends",
+    "text": "Στέλνει ένα webhook endpoint.job.completed όταν τελειώσει η εργασία"
+  },
+  "cmd.endpoints.opt.cost": {
+    "en": "Load units of a job, 1 to 100",
+    "text": "Μονάδες φορτίου της εργασίας, από 1 έως 100"
+  },
+  "cmd.endpoints.opt.priority": {
+    "en": "submit: priority -10 to 10 (default 0); waiting jobs with a higher priority go to a worker first. Write a negative value as --priority=-5",
+    "text": "submit: προτεραιότητα -10 έως 10 (προεπιλογή 0)· τα jobs σε αναμονή με υψηλότερη προτεραιότητα πηγαίνουν πρώτα σε worker. Γράψτε μια αρνητική τιμή ως --priority=-5"
+  },
+  "cmd.endpoints.opt.queue-ttl": {
+    "en": "submit: seconds the job may wait for a worker before it expires, 60 to 3600 (default 3600)",
+    "text": "submit: δευτερόλεπτα που μπορεί να περιμένει το job για worker πριν λήξει, 60 έως 3600 (προεπιλογή 3600)"
+  },
+  "cmd.endpoints.opt.result-ttl": {
+    "en": "submit: seconds the answer is kept, 60 to 86400 (default 86400)",
+    "text": "submit: δευτερόλεπτα διατήρησης της απάντησης, 60 έως 86400 (προεπιλογή 86400)"
+  },
+  "cmd.endpoints.opt.status": {
+    "en": "Request log filter: all, 2xx, 4xx, 5xx or queued_out",
+    "text": "Φίλτρο αρχείου αιτημάτων: all, 2xx, 4xx, 5xx ή queued_out"
+  },
+  "cmd.endpoints.opt.kind": {
+    "en": "Request log filter: all, proxy or job",
+    "text": "Φίλτρο αρχείου αιτημάτων: all, proxy ή job"
+  },
+  "cmd.endpoints.opt.limit": {
+    "en": "Rows to return (jobs, requests)",
+    "text": "Γραμμές προς επιστροφή (jobs, requests)"
+  },
+  "cmd.endpoints.opt.before": {
+    "en": "Request log: rows older than this cursor",
+    "text": "Αρχείο αιτημάτων: γραμμές παλαιότερες από αυτόν τον δρομέα"
+  },
+  "cmd.endpoints.opt.csv": {
+    "en": "Request log as CSV text",
+    "text": "Αρχείο αιτημάτων ως κείμενο CSV"
+  },
+  "cmd.endpoints.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "group.Storage": {
+    "en": "Storage",
+    "text": "Αποθήκευση"
+  },
+  "cmd.secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.volumes.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.volumes.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.volumes.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.volumes.opt.size": {
+    "en": "Size in GB, 10 to 2000",
+    "text": "Μέγεθος σε GB, από 10 έως 2000"
+  },
+  "cmd.volumes.opt.plan": {
+    "en": "GPU plan (id or slug) the volume is for: it is created on a machine that offers this plan, and servers with it run there",
+    "text": "Πακέτο GPU (id ή slug) για το οποίο προορίζεται ο τόμος: δημιουργείται σε μηχάνημα που προσφέρει αυτό το πακέτο, και οι διακομιστές με αυτό τρέχουν εκεί"
+  },
+  "cmd.volumes.opt.region": {
+    "en": "No longer used for create (a volume is placed by --plan)",
+    "text": "Δεν χρησιμοποιείται πλέον στη δημιουργία (ο τόμος τοποθετείται με το --plan)"
+  },
+  "cmd.volumes.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.transfers.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.transfers.opt.frequency": {
+    "en": "schedule: hourly, daily (default) or weekly",
+    "text": "schedule: hourly, daily (προεπιλογή) ή weekly"
+  },
+  "cmd.transfers.opt.weekday": {
+    "en": "schedule, weekly: sunday to saturday (or 0 to 6, 0 = Sunday), UTC",
+    "text": "schedule, weekly: sunday έως saturday (ή 0 έως 6, 0 = Κυριακή), UTC"
+  },
+  "cmd.transfers.opt.hour": {
+    "en": "schedule, daily and weekly: hour of the day 0-23, UTC (daily without it: 24 hours after the last backup)",
+    "text": "schedule, daily και weekly: ώρα της ημέρας 0-23, UTC (daily χωρίς αυτή: 24 ώρες μετά το τελευταίο αντίγραφο)"
+  },
+  "cmd.transfers.opt.ends": {
+    "en": "schedule: no backup starts after this date and time (such as 2026-12-31T23:59:59Z)",
+    "text": "schedule: κανένα αντίγραφο δεν ξεκινά μετά από αυτή την ημερομηνία και ώρα (π.χ. 2026-12-31T23:59:59Z)"
+  },
+  "cmd.transfers.opt.target": {
+    "en": "restore-backup: restore onto this server instead of the backup's own",
+    "text": "restore-backup: επαναφορά σε αυτόν τον διακομιστή αντί για τον διακομιστή του αντιγράφου"
+  },
+  "cmd.transfers.opt.acknowledge-insecure-host": {
+    "en": "backup, restore: confirm that your cloud credentials may reach a server that is not on a data-centre host (needed only when the platform requires it)",
+    "text": "backup, restore: επιβεβαιώνει ότι τα διαπιστευτήρια cloud σας επιτρέπεται να φτάσουν σε διακομιστή που δεν βρίσκεται σε οικοδεσπότη κέντρου δεδομένων (χρειάζεται μόνο όταν το απαιτεί η πλατφόρμα)"
+  },
+  "cmd.cloud-connections.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.cloud-connections.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.cloud-connections.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.cloud-connections.opt.kind": {
+    "en": "s3 or b2",
+    "text": "s3 ή b2"
+  },
+  "cmd.cloud-connections.opt.bucket": {
+    "en": "Bucket name",
+    "text": "Όνομα bucket"
+  },
+  "cmd.cloud-connections.opt.access-key-id": {
+    "en": "Access key id",
+    "text": "Αναγνωριστικό κλειδιού πρόσβασης"
+  },
+  "cmd.cloud-connections.opt.endpoint": {
+    "en": "S3 endpoint URL (s3 only, required)",
+    "text": "URL endpoint S3 (μόνο s3, υποχρεωτικό)"
+  },
+  "cmd.cloud-connections.opt.region": {
+    "en": "S3 region (s3 only)",
+    "text": "Περιοχή S3 (μόνο s3)"
+  },
+  "cmd.cloud-connections.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.registries.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.registries.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.registries.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.registries.opt.username": {
+    "en": "Registry user name",
+    "text": "Όνομα χρήστη μητρώου"
+  },
+  "cmd.registries.opt.rotate-token": {
+    "en": "update: read a new token from stdin",
+    "text": "update: διαβάζει το νέο διακριτικό από το stdin"
+  },
+  "cmd.registries.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "group.Access": {
+    "en": "Access",
+    "text": "Πρόσβαση"
+  },
+  "cmd.team.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.team.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.team.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.team.opt.permissions": {
+    "en": "role-create, role-update: comma-separated permission names (see `team roles`)",
+    "text": "role-create, role-update: ονόματα δικαιωμάτων χωρισμένα με κόμμα (δείτε `team roles`)"
+  },
+  "cmd.team.opt.description": {
+    "en": "role-create, role-update: short note, up to 200 characters",
+    "text": "role-create, role-update: σύντομη σημείωση, έως 200 χαρακτήρες"
+  },
+  "cmd.team.opt.role": {
+    "en": "invite: admin, member (default) or a custom role id",
+    "text": "invite: admin, member (προεπιλογή) ή το αναγνωριστικό ενός προσαρμοσμένου ρόλου"
+  },
+  "cmd.team.opt.idempotency-key": {
+    "en": "invite: reuse a key to make a retry safe",
+    "text": "invite: επαναχρησιμοποιήστε ένα κλειδί ώστε η επανάληψη να είναι ασφαλής"
+  },
+  "cmd.team.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.webhooks.opt.url": {
+    "en": "update: the new HTTPS address",
+    "text": "update: η νέα διεύθυνση HTTPS"
+  },
+  "cmd.webhooks.opt.active": {
+    "en": "update: on or off (off pauses deliveries)",
+    "text": "update: on ή off (το off θέτει τις παραδόσεις σε παύση)"
+  },
+  "cmd.webhooks.opt.events": {
+    "en": "Comma-separated event types (see `webhooks list`)",
+    "text": "Τύποι συμβάντων χωρισμένοι με κόμμα (δείτε `webhooks list`)"
+  },
+  "cmd.webhooks.opt.description": {
+    "en": "Short note, up to 120 characters",
+    "text": "Σύντομη σημείωση, έως 120 χαρακτήρες"
+  },
+  "cmd.webhooks.opt.limit": {
+    "en": "Deliveries to show, 1 to 100",
+    "text": "Παραδόσεις προς εμφάνιση, από 1 έως 100"
+  },
+  "cmd.webhooks.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.support.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.support.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.support.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.support.opt.status": {
+    "en": "Only open, pending or closed tickets",
+    "text": "Μόνο ανοιχτά, εκκρεμή ή κλειστά αιτήματα"
+  },
+  "cmd.support.opt.message": {
+    "en": "open: the text of the ticket (- reads stdin)",
+    "text": "open: το κείμενο του αιτήματος (- διαβάζει το stdin)"
+  },
+  "cmd.support.opt.category": {
+    "en": "open: ticket category",
+    "text": "open: η κατηγορία του αιτήματος"
+  },
+  "cmd.support.opt.priority": {
+    "en": "open: low, normal or high",
+    "text": "open: low, normal ή high"
+  },
+  "cmd.support.opt.server": {
+    "en": "open: a related server ID",
+    "text": "open: το αναγνωριστικό ενός σχετικού διακομιστή"
+  },
+  "cmd.support.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.api-keys.opt.scope": {
+    "en": "read, servers or full (default full)",
+    "text": "read, servers ή full (προεπιλογή full)"
+  },
+  "cmd.api-keys.opt.expires": {
+    "en": "Expiry: 30d, 12h, a date (2027-01-31) or an ISO timestamp",
+    "text": "Λήξη: 30d, 12h, μια ημερομηνία (2027-01-31) ή μια χρονική σήμανση ISO"
+  },
+  "cmd.api-keys.opt.allowed-ip": {
+    "en": "Only accept the key from this IP or CIDR, repeatable (up to 20)",
+    "text": "Δέχεται το κλειδί μόνο από αυτή τη διεύθυνση IP ή CIDR, επαναλαμβάνεται (έως 20)"
+  },
+  "cmd.api-keys.opt.permission": {
+    "en": "Limit the key to this permission (for example servers.view), repeatable",
+    "text": "Περιορίζει το κλειδί σε αυτό το δικαίωμα (για παράδειγμα servers.view), επαναλαμβάνεται"
+  },
+  "cmd.api-keys.opt.endpoint": {
+    "en": "Bind the key to one serverless endpoint (ID): it can then only call that endpoint",
+    "text": "Δέσμευση του κλειδιού σε ένα serverless endpoint (ID): τότε μπορεί να καλεί μόνο αυτό"
+  },
+  "cmd.api-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.activity.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.activity.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.activity.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.activity.opt.category": {
+    "en": "signIn, team, keys, servers, billing or settings",
+    "text": "signIn, team, keys, servers, billing ή settings"
+  },
+  "cmd.activity.opt.actor": {
+    "en": "Only this actor (a member user id or an API key id)",
+    "text": "Μόνο αυτός ο δράστης (αναγνωριστικό χρήστη μέλους ή αναγνωριστικό κλειδιού API)"
+  },
+  "cmd.activity.opt.from": {
+    "en": "Start (inclusive)",
+    "text": "Αρχή (συμπεριλαμβάνεται)"
+  },
+  "cmd.activity.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Τέλος (δεν συμπεριλαμβάνεται)"
+  },
+  "cmd.notifications.opt.limit": {
+    "en": "inbox: 1 to 100 (default 20)",
+    "text": "inbox: από 1 έως 100 (προεπιλογή 20)"
+  },
+  "cmd.notifications.opt.email": {
+    "en": "Email for this category: on or off",
+    "text": "Email για αυτή την κατηγορία: on ή off"
+  },
+  "cmd.notifications.opt.in-app": {
+    "en": "In-app for this category: on or off",
+    "text": "Εντός εφαρμογής για αυτή την κατηγορία: on ή off"
+  },
+  "cmd.notifications.opt.webhook": {
+    "en": "Organization webhook for this category: on or off",
+    "text": "Webhook οργανισμού για αυτή την κατηγορία: on ή off"
+  },
+  "group.Billing": {
+    "en": "Billing",
+    "text": "Χρέωση"
+  },
+  "cmd.usage.opt.from": {
+    "en": "Start (inclusive), 2026-11-01 or a timestamp",
+    "text": "Αρχή (συμπεριλαμβάνεται), 2026-11-01 ή χρονική σήμανση"
+  },
+  "cmd.usage.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Τέλος (δεν συμπεριλαμβάνεται)"
+  },
+  "cmd.usage.opt.by-day": {
+    "en": "Group by day instead of by server",
+    "text": "Ομαδοποιεί ανά ημέρα αντί ανά διακομιστή"
+  },
+  "cmd.usage.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.usage.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.usage.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.ledger.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.ledger.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.ledger.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.ledger.opt.type": {
+    "en": "topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "topup, usage, refund, adjustment, subscription_credit, promo ή reservation"
+  },
+  "cmd.ledger.opt.server": {
+    "en": "Only the charges and credits of this server",
+    "text": "Μόνο οι χρεώσεις και οι πιστώσεις αυτού του διακομιστή"
+  },
+  "cmd.ledger.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "Από αυτή την ημερομηνία ή ώρα (συμπεριλαμβάνεται), π.χ. 2026-11-01"
+  },
+  "cmd.ledger.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Πριν από αυτή την ημερομηνία ή ώρα (δεν συμπεριλαμβάνεται)"
+  },
+  "cmd.ledger.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "Αρχείο εξόδου PDF (προεπιλογή: apidly-statement-YYYY-MM.pdf ή apidly-receipt-ID.pdf)"
+  },
+  "cmd.ledger.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "Γλώσσα των ετικετών του PDF (κωδικός γλώσσας όπως de· αγγλικά όταν η γραμματοσειρά του PDF δεν μπορεί να τις σχεδιάσει)"
+  },
+  "cmd.invoices.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.invoices.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.invoices.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.invoices.opt.kind": {
+    "en": "topup, subscription or statement",
+    "text": "topup, subscription ή statement"
+  },
+  "cmd.invoices.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "Από αυτή την ημερομηνία ή ώρα (συμπεριλαμβάνεται), π.χ. 2026-11-01"
+  },
+  "cmd.invoices.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Πριν από αυτή την ημερομηνία ή ώρα (δεν συμπεριλαμβάνεται)"
+  },
+  "cmd.statements.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.statements.opt.all": {
+    "en": "Follow every page",
+    "text": "Ακολουθεί κάθε σελίδα"
+  },
+  "cmd.statements.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.statements.opt.csv": {
+    "en": "show: print the CSV download",
+    "text": "show: εκτυπώνει τη λήψη CSV"
+  },
+  "cmd.statements.opt.pdf": {
+    "en": "show: save the statement as a PDF file",
+    "text": "show: αποθηκεύει την κατάσταση ως αρχείο PDF"
+  },
+  "cmd.statements.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "Αρχείο εξόδου PDF (προεπιλογή: apidly-statement-YYYY-MM.pdf ή apidly-receipt-ID.pdf)"
+  },
+  "cmd.statements.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "Γλώσσα των ετικετών του PDF (κωδικός γλώσσας όπως de· αγγλικά όταν η γραμματοσειρά του PDF δεν μπορεί να τις σχεδιάσει)"
+  },
+  "cmd.topup.opt.accept-terms": {
+    "en": "Confirm the express request and acknowledgement the console asks for",
+    "text": "Επιβεβαιώνει το ρητό αίτημα και την αναγνώριση που ζητά η κονσόλα"
+  },
+  "cmd.topup.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Επαναχρησιμοποιήστε το ώστε η επανάληψη να είναι ασφαλής (προεπιλογή: τυχαίο)"
+  },
+  "cmd.budget.opt.monthly": {
+    "en": "Monthly budget in USD, or none",
+    "text": "Μηνιαίος προϋπολογισμός σε USD ή none"
+  },
+  "cmd.budget.opt.alert": {
+    "en": "Comma-separated percent levels from 50, 80, 100",
+    "text": "Ποσοστιαία όρια χωρισμένα με κόμμα από τα 50, 80, 100"
+  },
+  "cmd.budget.opt.hard-stop": {
+    "en": "Stop servers when the budget is reached",
+    "text": "Σταματά τους διακομιστές όταν επιτευχθεί ο προϋπολογισμός"
+  },
+  "cmd.budget.opt.no-hard-stop": {
+    "en": "Only alert at the budget",
+    "text": "Ειδοποιεί μόνο στον προϋπολογισμό"
+  },
+  "cmd.budget.opt.confirm-hard-stop": {
+    "en": "Acknowledge that a hard stop stops running servers",
+    "text": "Επιβεβαιώνει ότι η σκληρή διακοπή σταματά τους διακομιστές που εκτελούνται"
+  },
+  "cmd.budget.opt.low-balance": {
+    "en": "Warn when the balance falls below this many USD, or none",
+    "text": "Προειδοποιεί όταν το υπόλοιπο πέσει κάτω από τόσα USD ή none"
+  },
+  "cmd.billing-details.summary": {
+    "en": "Show or change the billing name, address and tax ID",
+    "text": "Εμφανίζει ή αλλάζει το όνομα χρέωσης, τη διεύθυνση και το φορολογικό αναγνωριστικό"
+  },
+  "cmd.billing-details.opt.name": {
+    "en": "Billing name",
+    "text": "Όνομα χρέωσης"
+  },
+  "cmd.billing-details.opt.line1": {
+    "en": "Address line 1",
+    "text": "Διεύθυνση, γραμμή 1"
+  },
+  "cmd.billing-details.opt.line2": {
+    "en": "Address line 2",
+    "text": "Διεύθυνση, γραμμή 2"
+  },
+  "cmd.billing-details.opt.city": {
+    "en": "City",
+    "text": "Πόλη"
+  },
+  "cmd.billing-details.opt.state": {
+    "en": "State or region",
+    "text": "Πολιτεία ή περιοχή"
+  },
+  "cmd.billing-details.opt.postal-code": {
+    "en": "Postal code",
+    "text": "Ταχυδρομικός κώδικας"
+  },
+  "cmd.billing-details.opt.country": {
+    "en": "Country code",
+    "text": "Κωδικός χώρας"
+  },
+  "cmd.billing-details.opt.tax-id": {
+    "en": "Tax or VAT id",
+    "text": "Φορολογικό αναγνωριστικό ή ΑΦΜ ΦΠΑ"
+  },
+  "cmd.billing-details.opt.file": {
+    "en": "JSON with the fields to change (- for stdin)",
+    "text": "JSON με τα πεδία προς αλλαγή (- για stdin)"
+  },
+  "cmd.invoice.opt.out": {
+    "en": "Output file (default: apidly-invoice-ID.html; - prints it)",
+    "text": "Αρχείο εξόδου (προεπιλογή: apidly-invoice-ID.html· το - το εμφανίζει)"
+  },
+  "cmd.invoice.opt.lang": {
+    "en": "Label language (a locale code such as de)",
+    "text": "Γλώσσα των ετικετών (κωδικός γλώσσας όπως de)"
+  },
+  "cmd.export.opt.group-by": {
+    "en": "usage: how rows are grouped (default instance)",
+    "text": "usage: πώς ομαδοποιούνται οι γραμμές (προεπιλογή instance)"
+  },
+  "cmd.export.opt.type": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "ledger: topup, usage, refund, adjustment, subscription_credit, promo ή reservation"
+  },
+  "cmd.export.opt.category": {
+    "en": "activity: signIn, team, keys, servers, billing or settings",
+    "text": "activity: signIn, team, keys, servers, billing ή settings"
+  },
+  "cmd.export.opt.actor": {
+    "en": "activity: a member user id or an API key id",
+    "text": "activity: το αναγνωριστικό χρήστη ενός μέλους ή ενός κλειδιού API"
+  },
+  "cmd.export.opt.from": {
+    "en": "Start (inclusive), e.g. 2026-11-01",
+    "text": "Αρχή (περιλαμβάνεται), π.χ. 2026-11-01"
+  },
+  "cmd.export.opt.to": {
+    "en": "End (usage and ledger: exclusive; activity: last day)",
+    "text": "Τέλος (usage και ledger: δεν περιλαμβάνεται· activity: τελευταία ημέρα)"
+  },
+  "cmd.export.opt.out": {
+    "en": "Output file (default: prints the file)",
+    "text": "Αρχείο εξόδου (προεπιλογή: τυπώνει το αρχείο)"
+  },
+  "cmd.refund.opt.reason": {
+    "en": "Why, 10 to 2000 characters",
+    "text": "Γιατί, 10 έως 2000 χαρακτήρες"
+  },
+  "cmd.refund.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Το δικό σας Idempotency-Key (μια επανάληψη με αυτό δεν εκτελείται ποτέ δεύτερη φορά)"
+  },
+  "cmd.refund.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "h.output": {
+    "en": "Lists, pages and output",
+    "text": "Λίστες, σελίδες και έξοδος"
+  },
+  "p.output.pages": {
+    "en": "Every list command takes `--limit N` (default 50), `--all` to follow every page, and `--cursor C` to continue from a `nextCursor`. When a list is cut short the command says so on stderr.",
+    "text": "Κάθε εντολή λίστας δέχεται `--limit N` (προεπιλογή 50), `--all` για να ακολουθεί κάθε σελίδα και `--cursor C` για να συνεχίσει από ένα `nextCursor`. Όταν μια λίστα περικόπτεται, η εντολή το αναφέρει στο stderr."
+  },
+  "p.output.formats": {
+    "en": "`--output table` is the default. `--output json` (or `--json`) prints the API's own JSON, including `nextCursor`. `--output yaml` prints the same data as YAML. Errors go to stderr, as JSON when the output is not a table. Exit code `0` is success, `1` a failure, `2` a typing mistake, `3` from `apidly plan --detailed-exitcode` when applying would change something, and `130` when Ctrl-C interrupted a wait (the server is left as it is).",
+    "text": "Το `--output table` είναι η προεπιλογή. Το `--output json` (ή `--json`) εκτυπώνει το δικό του JSON του API, συμπεριλαμβανομένου του `nextCursor`. Το `--output yaml` εκτυπώνει τα ίδια δεδομένα ως YAML. Τα σφάλματα πηγαίνουν στο stderr, ως JSON όταν η έξοδος δεν είναι πίνακας. Ο κωδικός εξόδου `0` σημαίνει επιτυχία, το `1` αποτυχία, το `2` τυπογραφικό λάθος, το `3` προέρχεται από το `apidly plan --detailed-exitcode` όταν η εφαρμογή θα άλλαζε κάτι, και το `130` όταν το Ctrl-C διέκοψε μια αναμονή (ο διακομιστής μένει όπως είναι)."
+  },
+  "h.completion": {
+    "en": "Shell completion",
+    "text": "Αυτόματη συμπλήρωση κελύφους"
+  },
+  "p.completion": {
+    "en": "Generated from the same command table, so new commands and flags appear without any change to the scripts.",
+    "text": "Παράγεται από τον ίδιο πίνακα εντολών, οπότε οι νέες εντολές και σημαίες εμφανίζονται χωρίς καμία αλλαγή στα σενάρια."
+  },
+  "h.errors": {
+    "en": "Errors",
+    "text": "Σφάλματα"
+  },
+  "p.errors.intro": {
+    "en": "Every API error prints the API's own sentence, the error code, a `Next:` line with the command to run where there is one, a help link when the API sends one, and the request id to quote to support. `--debug` also prints the raw response (address, status, headers and body). An unknown command suggests the closest one.",
+    "text": "Κάθε σφάλμα του API εμφανίζει την πρόταση του ίδιου του API, τον κωδικό σφάλματος, μια γραμμή `Next:` με την εντολή που πρέπει να τρέξετε όταν υπάρχει, έναν σύνδεσμο βοήθειας όταν το API στέλνει, και το αναγνωριστικό αιτήματος για την υποστήριξη. Το `--debug` εμφανίζει επίσης την ακατέργαστη απάντηση (διεύθυνση, κατάσταση, κεφαλίδες και σώμα). Μια άγνωστη εντολή προτείνει την πιο κοντινή."
+  },
+  "li.errors.key": {
+    "en": "Key missing or rejected: run `apidly init`.",
+    "text": "Το κλειδί λείπει ή απορρίπτεται: τρέξτε `apidly init`."
+  },
+  "li.errors.balance": {
+    "en": "Balance too low: the message links to the billing page in the console. See [billing and balance](/docs/billing-and-balance).",
+    "text": "Πολύ χαμηλό υπόλοιπο: το μήνυμα παραπέμπει στη σελίδα χρέωσης της κονσόλας. Δείτε [χρέωση και υπόλοιπο](/docs/billing-and-balance)."
+  },
+  "li.errors.rate": {
+    "en": "Too many requests: the message says how many seconds to wait. Limits are in the [API reference](/docs/api-reference#rate-limits).",
+    "text": "Πάρα πολλά αιτήματα: το μήνυμα λέει πόσα δευτερόλεπτα να περιμένετε. Τα όρια βρίσκονται στην [αναφορά API](/docs/api-reference#όρια-ρυθμού)."
+  },
+  "p.errors.delete": {
+    "en": "Deleting a server needs a key created by an owner or admin.",
+    "text": "Η διαγραφή διακομιστή απαιτεί κλειδί που δημιουργήθηκε από κάτοχο ή διαχειριστή."
+  },
+  "h.settings": {
+    "en": "Settings",
+    "text": "Ρυθμίσεις"
+  },
+  "p.settings": {
+    "en": "`APIDLY_API_KEY` overrides the saved key. `--api-url`, `APIDLY_API_URL` or `apidly config set api-url URL` sets the address of the service, for example when you use your own domain.",
+    "text": "Το `APIDLY_API_KEY` παρακάμπτει το αποθηκευμένο κλειδί. Το `--api-url`, το `APIDLY_API_URL` ή το `apidly config set api-url URL` ορίζει τη διεύθυνση της υπηρεσίας, για παράδειγμα όταν χρησιμοποιείτε δικό σας τομέα."
+  },
+  "p.settings.sdks": {
+    "en": "For code instead of a shell, see the [SDKs](/docs/sdks).",
+    "text": "Αν χρειάζεστε κώδικα αντί για κέλυφος, δείτε τα [SDK](/docs/sdks)."
+  },
+  "cmd.ledger.opt.type.off": {
+    "en": "topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "topup, usage, refund, adjustment, subscription_credit ή promo"
+  },
+  "cmd.export.opt.type.off": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "ledger: topup, usage, refund, adjustment, subscription_credit ή promo"
+  },
+  "cmd.recreate.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "Παράλειψη της πληκτρολογημένης επιβεβαίωσης (απαιτείται εκτός τερματικού)"
+  },
+  "cmd.recycle.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "Παράλειψη της πληκτρολογημένης επιβεβαίωσης (απαιτείται εκτός τερματικού)"
+  },
+  "cmd.clone.summary": {
+    "en": "Launch a copy of a server: same plan, template, disk, keys, variables and tags",
+    "text": "Εκκίνηση αντιγράφου διακομιστή: ίδιο πρόγραμμα, πρότυπο, δίσκος, κλειδιά, μεταβλητές και ετικέτες"
+  },
+  "cmd.deployments.opt.label": {
+    "en": "again: a label for the new server (default: the same)",
+    "text": "again: όνομα για τον νέο διακομιστή (προεπιλογή: το ίδιο)"
+  },
+  "cmd.deployments.opt.idempotency-key": {
+    "en": "again: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "again: το δικό σας Idempotency-Key (μια επανάληψη με αυτό δεν διπλασιάζεται ποτέ)"
+  },
+  "cmd.automation.opt.weeks": {
+    "en": "calendar: how many weeks ahead (1 to 12, default 4)",
+    "text": "calendar: πόσες εβδομάδες μπροστά (1 έως 12, προεπιλογή 4)"
+  },
+  "cmd.automation.opt.out": {
+    "en": "calendar: write to this file (default: print it)",
+    "text": "calendar: εγγραφή σε αυτό το αρχείο (προεπιλογή: εμφάνιση)"
+  },
+  "cmd.clone.opt.label": {
+    "en": "Label of the copy (default: \"<label> copy\")",
+    "text": "Όνομα του αντιγράφου (προεπιλογή: \"<label> copy\")"
+  },
+  "cmd.clone.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Το δικό σας Idempotency-Key (μια επανάληψη με αυτό δεν διπλασιάζεται ποτέ)"
+  },
+  "cmd.usage.opt.by": {
+    "en": "Group by instance, day, gpu, member, template, tag (a server with several tags counts under each) or api-key (the key each server was launched with)",
+    "text": "Ομαδοποίηση κατά instance, day, gpu, member, template, tag (ένας διακομιστής με πολλές ετικέτες μετράει σε καθεμία) ή api-key (το κλειδί με το οποίο ξεκίνησε κάθε διακομιστής)"
+  },
+  "cmd.profile.summary": {
+    "en": "Show or change your display name, language and time zone",
+    "text": "Εμφάνιση ή αλλαγή του εμφανιζόμενου ονόματος, της γλώσσας και της ζώνης ώρας"
+  },
+  "cmd.org.opt.ssh-key": {
+    "en": "defaults: SSH key preselected on every launch, repeatable; none = no key, unset = not chosen",
+    "text": "defaults: κλειδί SSH προεπιλεγμένο σε κάθε εκκίνηση, επαναλαμβανόμενο· none = κανένα κλειδί, unset = χωρίς επιλογή"
+  },
+  "cmd.org.opt.auto-stop": {
+    "en": "defaults: stop new servers after HOURS of running (1 to 720); none = no automatic stop, unset = not chosen",
+    "text": "defaults: διακοπή νέων διακομιστών μετά από HOURS ώρες λειτουργίας (1 έως 720)· none = χωρίς αυτόματη διακοπή, unset = χωρίς επιλογή"
+  },
+  "cmd.org.opt.region": {
+    "en": "defaults: preferred region for plan suggestions (na, eu, ap, other); any = no preference",
+    "text": "defaults: προτιμώμενη περιοχή για προτάσεις πλάνων (na, eu, ap, other)· any = καμία προτίμηση"
+  },
+  "cmd.profile.opt.name": {
+    "en": "set: display name (1 to 80 characters)",
+    "text": "set: εμφανιζόμενο όνομα (1 έως 80 χαρακτήρες)"
+  },
+  "cmd.profile.opt.locale": {
+    "en": "set: language of mail, for example de or pt-BR",
+    "text": "set: γλώσσα των e-mail, για παράδειγμα de ή pt-BR"
+  },
+  "cmd.profile.opt.time-zone": {
+    "en": "set: IANA time zone for dates in mail (Europe/Berlin), or utc",
+    "text": "set: ζώνη ώρας IANA για ημερομηνίες στα e-mail (Europe/Berlin) ή utc"
+  },
+  "cmd.servers.opt.clear": {
+    "en": "note: remove the note",
+    "text": "note: αφαίρεση της σημείωσης"
+  },
+  "cmd.sub-accounts.summary": {
+    "en": "List, create, limit, pause, resume and close sub-accounts of your organization",
+    "text": "Λίστα, δημιουργία, όριο, παύση, συνέχιση και κλείσιμο υπολογαριασμών του οργανισμού σας"
+  },
+  "cmd.credit-transfers.summary": {
+    "en": "Move paid credit between your organization and its sub-accounts",
+    "text": "Μεταφορά πληρωμένης πίστωσης μεταξύ του οργανισμού σας και των υπολογαριασμών του"
+  },
+  "cmd.sign-ins.summary": {
+    "en": "Your recent sign-ins: time, method, network and device family (needs a full key)",
+    "text": "Οι πρόσφατες συνδέσεις σας: ώρα, μέθοδος, δίκτυο και τύπος συσκευής (χρειάζεται κλειδί full)"
+  },
+  "cmd.networks.summary": {
+    "en": "Networks your organization was used from in the last 90 days",
+    "text": "Δίκτυα από τα οποία χρησιμοποιήθηκε ο οργανισμός σας τις τελευταίες 90 ημέρες"
+  },
+  "cmd.sub-accounts.opt.limit": {
+    "en": "create, set: monthly spending limit in US dollars, or none",
+    "text": "create, set: μηνιαίο όριο δαπανών σε δολάρια ΗΠΑ, ή none"
+  },
+  "cmd.sub-accounts.opt.name": {
+    "en": "set: new name",
+    "text": "set: νέο όνομα"
+  },
+  "cmd.credit-transfers.opt.note": {
+    "en": "to, from: note on both statements (up to 200 characters)",
+    "text": "to, from: σημείωση και στις δύο καταστάσεις (έως 200 χαρακτήρες)"
+  },
+  "cmd.sub-accounts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.credit-transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.credit-transfers.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Το δικό σας Idempotency-Key (μια επανάληψη με αυτό δεν εκτελείται ποτέ δεύτερη φορά)"
+  },
+  "cmd.webhooks.opt.format": {
+    "en": "json (signed envelope, default), slack, discord or teams (a short message posted to that app's incoming-webhook URL, no signature)",
+    "text": "json (υπογεγραμμένος φάκελος, προεπιλογή), slack, discord ή teams (σύντομο μήνυμα στο URL εισερχόμενου webhook της εφαρμογής, χωρίς υπογραφή)"
+  },
+  "cmd.promo.summary": {
+    "en": "Redeem a promo code (promotional credit, never refundable)",
+    "text": "Εξαργύρωση κωδικού προσφοράς (πίστωση προσφοράς, δεν επιστρέφεται ποτέ)"
+  },
+  "cmd.run.summary": {
+    "en": "Run an open model by name: we pick the template, the GPU and the disk, show the price, then start it",
+    "text": "Εκτελέστε ένα ανοιχτό μοντέλο με το όνομά του: επιλέγουμε το πρότυπο, τη GPU και τον δίσκο, δείχνουμε την τιμή και το ξεκινάμε"
+  },
+  "cmd.run.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "Το μέγιστο ανά ώρα λειτουργίας, σε USD, μαζί με τον δίσκο (για παράδειγμα 0.50)"
+  },
+  "cmd.run.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Πόσο καιρό τον χρειάζεστε: τιμή εκ των προτέρων και αυτόματη διακοπή (προεπιλογή 2, 0.25 έως 720)"
+  },
+  "cmd.run.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Χωρίς αυτόματη διακοπή (τρέχει μέχρι να τον σταματήσετε)"
+  },
+  "cmd.run.opt.label": {
+    "en": "Server label",
+    "text": "Ετικέτα διακομιστή"
+  },
+  "cmd.run.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Χωρίς αναμονή μέχρι να τρέξει ο διακομιστής"
+  },
+  "cmd.run.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Δευτερόλεπτα αναμονής για τον διακομιστή (προεπιλογή 900)"
+  },
+  "cmd.run.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Δεν ζητά επιβεβαίωση"
+  },
+  "cmd.endpoints.opt.session": {
+    "en": "invoke: sticky session; calls with the same ID reach the same worker (X-Session-Id)",
+    "text": "invoke: σταθερή συνεδρία· οι κλήσεις με το ίδιο ID φτάνουν στον ίδιο worker (X-Session-Id)"
+  },
+  "cmd.deploy.opt.self-stop": {
+    "en": "Give the server a key (GPU_SERVER_KEY) that can only stop or destroy this server, so a script can end it when done",
+    "text": "Δίνει στον διακομιστή ένα κλειδί (GPU_SERVER_KEY) που μπορεί μόνο να σταματήσει ή να διαγράψει αυτόν τον διακομιστή, ώστε ένα σενάριο να τον τερματίσει όταν τελειώσει"
+  },
+  "cmd.endpoints.opt.keep-env": {
+    "en": "update: keep this stored variable as it is, repeatable (its value is never shown again); variables not kept and not in --env are removed",
+    "text": "update: κρατά αυτή την αποθηκευμένη μεταβλητή ως έχει, επαναλαμβανόμενο (η τιμή της δεν εμφανίζεται ποτέ ξανά)· οι μεταβλητές που δεν κρατούνται και δεν είναι στο --env αφαιρούνται"
+  },
+  "cmd.endpoints.opt.keep-other-env": {
+    "en": "update: keep every stored variable not named in --env/--env-file, so you change one value without sending the others",
+    "text": "update: κρατά κάθε αποθηκευμένη μεταβλητή που δεν αναφέρεται στο --env/--env-file, ώστε να αλλάξετε μία τιμή χωρίς να στείλετε τις άλλες"
+  },
+  "cmd.api-keys.opt.name": {
+    "en": "update: the new name",
+    "text": "update: το νέο όνομα"
+  },
+  "cmd.api-keys.opt.any-ip": {
+    "en": "update: remove the IP allowlist",
+    "text": "update: αφαίρεση της λίστας επιτρεπόμενων IP"
+  },
+  "cmd.api-keys.opt.grace": {
+    "en": "rotate: how long the old secret keeps working: 0 (default, revoked at once), 30m, 1h ... up to 24h",
+    "text": "rotate: πόσο καιρό λειτουργεί ακόμη το παλιό μυστικό: 0 (προεπιλογή, ανακαλείται αμέσως), 30m, 1h ... έως 24h"
+  },
+  "cmd.api-keys.opt.monthly-limit": {
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
+    "text": "create, limit: μηνιαίο όριο δαπανών σε USD για τους διακομιστές και τα endpoints που εκκινήθηκαν με το κλειδί (το none το καταργεί). Στο όριο οι νέες εκκινήσεις με το κλειδί απορρίπτονται· οι διακομιστές που λειτουργούν δεν σταματούν"
+  },
+  "cmd.endpoints.opt.model": {
+    "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",
+    "text": "create: αναγνωριστικό μοντέλου (id του Hub, διεύθυνση ή slug σελίδας μοντέλου) αντί για --plan/--template/--disk· τα επιλέγει ο διακομιστής"
+  },
+  "cmd.endpoints.opt.hf-token-secret": {
+    "en": "create --model: name of a stored secret holding a Hub access token, for a gated model",
+    "text": "create --model: όνομα αποθηκευμένου μυστικού με διακριτικό πρόσβασης στο Hub, για μοντέλο περιορισμένης πρόσβασης"
+  },
+  "cmd.endpoints.opt.dry-run": {
+    "en": "create --model: show the GPU, disk and hourly price that would be chosen, without creating anything",
+    "text": "create --model: δείχνει τη GPU, τον δίσκο και την ωριαία τιμή που θα επιλέγονταν, χωρίς να δημιουργεί τίποτα"
+  },
+  "cmd.schedule.summary": {
+    "en": "Schedule one action for a set time: start, stop or delete a server, or launch a saved request again",
+    "text": "Προγραμματίστε μία ενέργεια για συγκεκριμένη ώρα: εκκίνηση, διακοπή ή διαγραφή διακομιστή, ή νέα εκκίνηση αποθηκευμένου αιτήματος"
+  },
+  "cmd.scoped-secrets.summary": {
+    "en": "List, set or delete secrets that only one template or endpoint can use (values are write-only)",
+    "text": "Λίστα, ορισμός ή διαγραφή μυστικών που μπορεί να χρησιμοποιεί μόνο ένα πρότυπο ή endpoint (οι τιμές είναι μόνο για εγγραφή)"
+  },
+  "cmd.schedule.opt.at": {
+    "en": "When: an ISO 8601 time with a zone, or +30m, +3h, +2d from now",
+    "text": "Πότε: ώρα ISO 8601 με ζώνη, ή +30m, +3h, +2d από τώρα"
+  },
+  "cmd.schedule.opt.tz": {
+    "en": "Time zone the console shows the time in (default: this computer's)",
+    "text": "Ζώνη ώρας στην οποία η κονσόλα δείχνει την ώρα (προεπιλογή: αυτού του υπολογιστή)"
+  },
+  "cmd.schedule.opt.label": {
+    "en": "launch: name of the new server",
+    "text": "launch: όνομα του νέου διακομιστή"
+  },
+  "cmd.schedule.opt.server": {
+    "en": "ls: only this server",
+    "text": "ls: μόνο αυτός ο διακομιστής"
+  },
+  "cmd.schedule.opt.status": {
+    "en": "ls: only this status",
+    "text": "ls: μόνο αυτή η κατάσταση"
+  },
+  "cmd.scoped-secrets.opt.template": {
+    "en": "Only launches of this template can use it",
+    "text": "Μόνο εκκινήσεις αυτού του προτύπου μπορούν να το χρησιμοποιήσουν"
+  },
+  "cmd.scoped-secrets.opt.endpoint": {
+    "en": "Only workers of this endpoint can use it",
+    "text": "Μόνο workers αυτού του endpoint μπορούν να το χρησιμοποιήσουν"
+  },
+  "cmd.schedule.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.scoped-secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.schedule.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Το δικό σας Idempotency-Key (μια επανάληψη με αυτό δεν εκτελείται ποτέ δεύτερη φορά)"
+  },
+  "cmd.alerts.summary": {
+    "en": "Notify-only alerts: GPU idle, disk or GPU memory full, server stopped, spend today",
+    "text": "Ειδοποιήσεις μόνο ενημέρωσης: αδρανής GPU, γεμάτος δίσκος ή μνήμη GPU, διακομιστής σε στάση, σημερινή δαπάνη"
+  },
+  "cmd.alerts.opt.server": {
+    "en": "One server (default: every server of the organization)",
+    "text": "Ένας διακομιστής (προεπιλογή: όλοι οι διακομιστές του οργανισμού)"
+  },
+  "cmd.alerts.opt.percent": {
+    "en": "gpu_idle: under this (1-50); disk_full, gpu_memory: at or above (50-99)",
+    "text": "gpu_idle: κάτω από αυτή την τιμή (1-50)· disk_full, gpu_memory: σε αυτή ή πάνω από αυτή (50-99)"
+  },
+  "cmd.alerts.opt.minutes": {
+    "en": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 or 1440",
+    "text": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 ή 1440"
+  },
+  "cmd.alerts.opt.amount": {
+    "en": "spend_today: US dollars",
+    "text": "spend_today: δολάρια ΗΠΑ"
+  },
+  "cmd.alerts.opt.enabled": {
+    "en": "on or off",
+    "text": "on ή off"
+  },
+  "cmd.alerts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.plan.summary": {
+    "en": "Show what `apidly apply` would create, change or leave for an apidly.yaml file, and the price; changes nothing",
+    "text": "Δείχνει τι θα δημιουργούσε, θα άλλαζε ή θα άφηνε το `apidly apply` για ένα αρχείο apidly.yaml, και την τιμή· δεν αλλάζει τίποτα"
+  },
+  "cmd.apply.summary": {
+    "en": "Create and change what an apidly.yaml file describes, after showing the plan and asking",
+    "text": "Δημιουργεί και αλλάζει ό,τι περιγράφει ένα αρχείο apidly.yaml, αφού δείξει το σχέδιο και ρωτήσει"
+  },
+  "cmd.plan.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "Το αρχείο (προεπιλογή apidly.yaml σε αυτόν τον φάκελο· - για stdin)"
+  },
+  "cmd.apply.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "Το αρχείο (προεπιλογή apidly.yaml σε αυτόν τον φάκελο· - για stdin)"
+  },
+  "cmd.plan.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Άρνηση όταν όσα θα δημιουργούνταν κοστίζουν περισσότερα από τόσα δολάρια ΗΠΑ την ώρα"
+  },
+  "cmd.apply.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Άρνηση όταν όσα θα δημιουργούνταν κοστίζουν περισσότερα από τόσα δολάρια ΗΠΑ την ώρα"
+  },
+  "cmd.plan.opt.prune": {
+    "en": "Show the servers of this stack that are no longer in the file as deleted",
+    "text": "Δείχνει ως διαγραμμένους τους διακομιστές αυτού του stack που δεν υπάρχουν πια στο αρχείο"
+  },
+  "cmd.plan.opt.detailed-exitcode": {
+    "en": "Exit with code 3 when apply would change something, 0 when it has nothing to do (1 is a failure, 2 a typing mistake)",
+    "text": "Έξοδος με κωδικό 3 όταν το apply θα άλλαζε κάτι, 0 όταν δεν έχει τίποτα να κάνει (1 είναι αποτυχία, 2 τυπογραφικό λάθος)"
+  },
+  "cmd.apply.opt.prune": {
+    "en": "Also destroy the servers that carry this stack's tag but are no longer in the file",
+    "text": "Καταστρέφει επίσης τους διακομιστές που φέρουν την ετικέτα αυτού του stack αλλά δεν υπάρχουν πια στο αρχείο"
+  },
+  "cmd.apply.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.export.opt.stack": {
+    "en": "stack: the stack name to write (default main); servers of other stacks are left out",
+    "text": "stack: το όνομα του stack που γράφεται (προεπιλογή main)· οι διακομιστές άλλων stack παραλείπονται"
+  },
+  "cmd.volumes.opt.url": {
+    "en": "import: a public https:// address to download",
+    "text": "import: μια δημόσια διεύθυνση https:// για λήψη"
+  },
+  "cmd.volumes.opt.file-name": {
+    "en": "import --url: file name in the volume",
+    "text": "import --url: όνομα αρχείου στον τόμο"
+  },
+  "cmd.volumes.opt.sha256": {
+    "en": "import --url: expected SHA-256 of the file",
+    "text": "import --url: αναμενόμενο SHA-256 του αρχείου"
+  },
+  "cmd.volumes.opt.hf": {
+    "en": "import: a Hugging Face repository id (owner/name)",
+    "text": "import: αναγνωριστικό αποθετηρίου Hugging Face (ιδιοκτήτης/όνομα)"
+  },
+  "cmd.volumes.opt.dataset": {
+    "en": "import --hf: the repository is a dataset",
+    "text": "import --hf: το αποθετήριο είναι σύνολο δεδομένων"
+  },
+  "cmd.volumes.opt.revision": {
+    "en": "import --hf: branch, tag or commit (default main)",
+    "text": "import --hf: κλάδος, ετικέτα ή commit (προεπιλογή main)"
+  },
+  "cmd.volumes.opt.bucket": {
+    "en": "import: id of the connection to your bucket",
+    "text": "import: αναγνωριστικό της σύνδεσης με το bucket σας"
+  },
+  "cmd.volumes.opt.path": {
+    "en": "import --bucket: folder inside the bucket",
+    "text": "import --bucket: φάκελος στο bucket"
+  },
+  "cmd.volumes.opt.folder": {
+    "en": "import: folder inside the volume (default its root)",
+    "text": "import: φάκελος στον τόμο (προεπιλογή η ρίζα)"
+  },
+  "cmd.volumes.opt.expected-gb": {
+    "en": "import: expected size in GB, for the estimate",
+    "text": "import: αναμενόμενο μέγεθος σε GB, για την εκτίμηση"
+  },
+  "cmd.volumes.opt.max-minutes": {
+    "en": "import: the import machine is destroyed after this many minutes (10 to 360, default 60)",
+    "text": "import: το μηχάνημα εισαγωγής διαγράφεται μετά από τόσα λεπτά (10 έως 360, προεπιλογή 60)"
+  },
+  "cmd.volumes.opt.token-secret": {
+    "en": "import --hf: name of a secret holding an access token (gated or private repositories)",
+    "text": "import --hf: όνομα μυστικού με διακριτικό πρόσβασης (προστατευμένα ή ιδιωτικά αποθετήρια)"
+  },
+  "cmd.credit-transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Επιστρέφει έως N στοιχεία (προεπιλογή 50)"
+  },
+  "cmd.credit-transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Συνεχίζει από ένα nextCursor"
+  },
+  "cmd.deploy.opt.dry-run": {
+    "en": "Check the request and show its price per hour (and anything that would refuse it, such as a low balance); creates nothing",
+    "text": "Ελέγχει το αίτημα και δείχνει την τιμή του ανά ώρα (και ό,τι θα το απέρριπτε, π.χ. χαμηλό υπόλοιπο)· δεν δημιουργεί τίποτα"
+  },
+  "cmd.ssh-config.summary": {
+    "en": "Print SSH config entries for your running servers, or keep them in ~/.ssh/config (then `ssh ID` just works)",
+    "text": "Εμφανίζει καταχωρίσεις ρυθμίσεων SSH για τους διακομιστές σας που λειτουργούν ή τις κρατά στο ~/.ssh/config (μετά το `ssh ID` απλώς λειτουργεί)"
+  },
+  "cmd.ssh-config.opt.identity": {
+    "en": "Private key file to add as IdentityFile",
+    "text": "Αρχείο ιδιωτικού κλειδιού που προστίθεται ως IdentityFile"
+  },
+  "cmd.ssh-config.opt.write": {
+    "en": "Keep the entries in a marked block of the SSH config file; a later run replaces only that block",
+    "text": "Κρατά τις καταχωρίσεις σε ένα σημαδεμένο μπλοκ του αρχείου ρυθμίσεων SSH· μια επόμενη εκτέλεση αντικαθιστά μόνο αυτό το μπλοκ"
+  },
+  "cmd.ssh-config.opt.file": {
+    "en": "--write: config file to update (default ~/.ssh/config)",
+    "text": "--write: αρχείο ρυθμίσεων προς ενημέρωση (προεπιλογή ~/.ssh/config)"
+  },
+  "cmd.servers.opt.watch": {
+    "en": "List: redraw the list every 5 seconds until Ctrl-C",
+    "text": "Λίστα: ανανεώνει τη λίστα κάθε 5 δευτερόλεπτα μέχρι το Ctrl-C"
+  },
+  "cmd.templates.opt.search": {
+    "en": "List: only templates whose name, slug, summary, image or category contains this text",
+    "text": "Λίστα: μόνο πρότυπα των οποίων το όνομα, το slug, η περίληψη, το image ή η κατηγορία περιέχει αυτό το κείμενο"
+  },
+  "cmd.templates.opt.category": {
+    "en": "List: only this category (base, llm, image, notebook, training or custom)",
+    "text": "Λίστα: μόνο αυτή η κατηγορία (base, llm, image, notebook, training ή custom)"
+  },
+  "cmd.templates.opt.own": {
+    "en": "List: only your organization's own templates",
+    "text": "Λίστα: μόνο τα δικά πρότυπα του οργανισμού σας"
+  },
+  "cmd.templates.opt.builtin": {
+    "en": "List: only the public catalogue",
+    "text": "Λίστα: μόνο ο δημόσιος κατάλογος"
+  },
+  "cmd.templates.opt.vram": {
+    "en": "List: only templates that run on a GPU with this much memory (GB)",
+    "text": "Λίστα: μόνο πρότυπα που τρέχουν σε GPU με τόση μνήμη (GB)"
+  },
+  "cmd.usage.opt.server": {
+    "en": "Only this server's compute and disk charges (with --by instance or day)",
+    "text": "Μόνο οι χρεώσεις υπολογισμού και δίσκου αυτού του διακομιστή (με --by instance ή day)"
+  },
+  "cmd.balance.opt.below": {
+    "en": "Exit with code 3 when the balance is below this many US dollars (scripts, cron); with --watch, stop at the first reading below it",
+    "text": "Έξοδος με κωδικό 3 όταν το υπόλοιπο είναι κάτω από τόσα δολάρια ΗΠΑ (scripts, cron)· με --watch, διακοπή στην πρώτη μέτρηση κάτω από αυτό"
+  },
+  "cmd.balance.opt.watch": {
+    "en": "Read the balance again every 60 seconds (or --interval) until Ctrl-C",
+    "text": "Νέα ανάγνωση του υπολοίπου κάθε 60 δευτερόλεπτα (ή --interval) μέχρι το Ctrl-C"
+  },
+  "cmd.balance.opt.interval": {
+    "en": "--watch: seconds between readings, 10 to 3600",
+    "text": "--watch: δευτερόλεπτα μεταξύ μετρήσεων, 10 έως 3600"
+  },
+  "cmd.billing.opt.yes": {
+    "en": "Do not ask",
+    "text": "Χωρίς ερώτηση"
+  },
+  "cmd.avoided-machines.summary": {
+    "en": "Never place your servers on a machine again: mark one by its server, list, remove",
+    "text": "Να μην τοποθετούνται ποτέ ξανά οι διακομιστές σας σε ένα μηχάνημα: σημειώστε το μέσω του διακομιστή του, εμφάνιση λίστας, αφαίρεση"
+  },
+  "cmd.avoided-machines.opt.reason": {
+    "en": "Why you avoid it, for your own list (up to 200 characters)",
+    "text": "Γιατί το αποφεύγετε, για τη δική σας λίστα (έως 200 χαρακτήρες)"
+  },
+  "cmd.ssh-keys.opt.site": {
+    "en": "Where `import` reads the public keys: github (default) or gitlab",
+    "text": "Από πού διαβάζει το `import` τα δημόσια κλειδιά: github (προεπιλογή) ή gitlab"
+  },
+  "cmd.avoided-machines.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.endpoints.opt.keep-request": {
+    "en": "submit: keep the request after the job ends, so retry-job can send it again",
+    "text": "submit: διατήρηση του αιτήματος μετά το τέλος της εργασίας, ώστε το retry-job να μπορεί να το ξαναστείλει"
+  },
+  "cmd.endpoints.opt.wait": {
+    "en": "job: wait until the job has ended (each call waits up to 60 seconds on the server)",
+    "text": "job: αναμονή μέχρι να τελειώσει η εργασία (κάθε κλήση περιμένει έως 60 δευτερόλεπτα στον διακομιστή)"
+  },
+  "cmd.endpoints.opt.wait-timeout": {
+    "en": "job --wait: give up after this many seconds, 1 to 86400 (default 600)",
+    "text": "job --wait: εγκατάλειψη μετά από τόσα δευτερόλεπτα, 1 έως 86400 (προεπιλογή 600)"
+  },
+  "cmd.endpoints.opt.older-than": {
+    "en": "purge: only jobs that have waited at least this many seconds, 0 to 3600",
+    "text": "purge: μόνο εργασίες που περιμένουν τουλάχιστον τόσα δευτερόλεπτα, 0 έως 3600"
+  },
+  "cmd.endpoints.opt.idempotency-key": {
+    "en": "retry-job: repeat with the same key to get the same new job instead of a second one",
+    "text": "retry-job: επανάληψη με το ίδιο κλειδί δίνει την ίδια νέα εργασία αντί για δεύτερη"
+  },
+  "cmd.servers.opt.file": {
+    "en": "export: write the launch file to FILE (default: print it; - also prints)",
+    "text": "export: γράψτε το αρχείο εκκίνησης στο FILE (προεπιλογή: εκτύπωση· το - επίσης εκτυπώνει)"
+  },
+  "cmd.deploy.opt.file": {
+    "en": "Launch file (a `POST /servers` body, such as the one `apidly servers export ID` writes; - for stdin); options given as well win",
+    "text": "Αρχείο εκκίνησης (σώμα `POST /servers`, όπως αυτό που γράφει το `apidly servers export ID`· - για stdin)· οι επιλογές που δίνονται επίσης υπερισχύουν"
+  },
+  "cmd.gateway.opt.clear": {
+    "en": "With allow: remove the IP allowlist (anyone may reach the address again)",
+    "text": "Με allow: αφαίρεση της λίστας επιτρεπόμενων IP (όλοι φτάνουν ξανά στη διεύθυνση)"
+  },
+  "cmd.team.opt.clear": {
+    "en": "limit: remove the member's spending limit",
+    "text": "limit: αφαίρεση του ορίου δαπανών του μέλους"
+  },
+  "cmd.endpoints.opt.window": {
+    "en": "metrics: time window, 1h, 24h or 7d (default 24h; same as --range)",
+    "text": "metrics: χρονικό παράθυρο, 1h, 24h ή 7d (προεπιλογή 24h· ίδιο με --range)"
+  },
+  "cmd.endpoints.opt.worker": {
+    "en": "logs: only this worker (its server id)",
+    "text": "logs: μόνο αυτός ο worker (το ID του server του)"
+  },
+  "cmd.endpoints.opt.monthly-cap": {
+    "en": "Hard monthly spending cap in USD (the endpoint pauses itself at it), or none",
+    "text": "Αυστηρό μηνιαίο όριο δαπανών σε USD (το endpoint μπαίνει μόνο του σε παύση εκεί), ή none"
+  },
+  "cmd.update.summary": {
+    "en": "Check for a newer CLI and install it (checksum verified)",
+    "text": "Ελέγχει αν υπάρχει νεότερο CLI και το εγκαθιστά (με έλεγχο αθροίσματος ελέγχου)"
+  },
+  "cmd.config.opt.yes": {
+    "en": "Do not ask before removing a profile",
+    "text": "Να μη ρωτήσει πριν αφαιρέσει ένα προφίλ"
+  },
+  "cmd.update.opt.check": {
+    "en": "Only say whether a newer version is out (exit 3 if so)",
+    "text": "Λέει μόνο αν κυκλοφόρησε νεότερη έκδοση (κωδικός εξόδου 3 αν ναι)"
+  },
+  "cmd.update.opt.print": {
+    "en": "Print the download and install commands, run nothing",
+    "text": "Εκτυπώνει τις εντολές λήψης και εγκατάστασης χωρίς να εκτελέσει τίποτα"
+  },
+  "cmd.update.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.servers.opt.for": {
+    "en": "wait: the state to wait for, running (default), stopped or destroyed",
+    "text": "wait: η κατάσταση που αναμένεται: running (προεπιλογή), stopped ή destroyed"
+  },
+  "cmd.servers.opt.timeout": {
+    "en": "wait: give up after this many seconds (default 600)",
+    "text": "wait: σταματά να περιμένει μετά από τόσα δευτερόλεπτα (προεπιλογή 600)"
+  },
+  "cmd.plans.opt.query": {
+    "en": "All filters as one line, for example 'vram>=24 gpus>=2 price<1.5' (keys: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)",
+    "text": "Όλα τα φίλτρα σε μία γραμμή, για παράδειγμα 'vram>=24 gpus>=2 price<1.5' (κλειδιά: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)"
+  },
+  "cmd.endpoints.opt.resume-at-new-month": {
+    "en": "on: an endpoint paused by its monthly cap resumes by itself when a new month starts below the cap; off (default): it stays paused",
+    "text": "on: ένα endpoint σε παύση από το μηνιαίο όριο συνεχίζει μόνο του όταν αρχίζει νέος μήνας κάτω από το όριο· off (προεπιλογή): παραμένει σε παύση"
+  },
+  "cmd.endpoints.opt.release-stopped-at-cap": {
+    "en": "on: a stopped endpoint releases its stopped workers at the monthly cap, so their disks stop billing; off (default): they are kept",
+    "text": "on: ένα σταματημένο endpoint αποδεσμεύει τους σταματημένους workers του στο μηνιαίο όριο, ώστε οι δίσκοι τους να μη χρεώνονται· off (προεπιλογή): διατηρούνται"
+  },
+  "cmd.variable-sets.summary": {
+    "en": "Save named sets of environment variables (secret values included) and attach them to a launch (values are write-only)",
+    "text": "Αποθηκεύστε ονομασμένα σύνολα μεταβλητών περιβάλλοντος (μαζί με μυστικές τιμές) και επισυνάψτε τα σε μια εκκίνηση (οι τιμές είναι μόνο για εγγραφή)"
+  },
+  "cmd.__complete.summary": {
+    "en": "Words for shell completion (used by the completion scripts)",
+    "text": "Λέξεις για συμπλήρωση στο shell (τις χρησιμοποιούν τα σενάρια συμπλήρωσης)"
+  },
+  "cmd.deploy.opt.var-set": {
+    "en": "Attach a saved variable set (id or name, `apidly variable-sets`), repeatable up to 5; a later one wins, --env wins over all",
+    "text": "Επισυνάψτε ένα αποθηκευμένο σύνολο μεταβλητών (id ή όνομα, `apidly variable-sets`), επαναλαμβανόμενο έως 5· το επόμενο υπερισχύει, το --env υπερισχύει όλων"
+  },
+  "cmd.logs.opt.since": {
+    "en": "Only lines timed at or after TIME: 2026-11-24T10:00:00Z or 15m, 2h, 1d back (applies to lines that start with a date-time and its zone)",
+    "text": "Μόνο γραμμές με ώρα από TIME: 2026-11-24T10:00:00Z ή 15m, 2h, 1d πίσω (ισχύει για γραμμές που ξεκινούν με ημερομηνία, ώρα και ζώνη)"
+  },
+  "cmd.logs.opt.until": {
+    "en": "Only lines timed before TIME (same forms as --since)",
+    "text": "Μόνο γραμμές με ώρα πριν από TIME (ίδιες μορφές με το --since)"
+  },
+  "cmd.volumes.opt.dest": {
+    "en": "upload: folder inside the volume (default its root)",
+    "text": "upload: φάκελος μέσα στον τόμο (προεπιλογή η ρίζα του)"
+  },
+  "cmd.volumes.opt.template": {
+    "en": "upload: template of the short-lived server (default ubuntu-cuda)",
+    "text": "upload: πρότυπο του βραχύβιου διακομιστή (προεπιλογή ubuntu-cuda)"
+  },
+  "cmd.volumes.opt.ssh-key": {
+    "en": "upload: SSH key id for the short-lived server (default: the organization's default keys, or your only key)",
+    "text": "upload: id κλειδιού SSH για τον βραχύβιο διακομιστή (προεπιλογή τα προεπιλεγμένα κλειδιά του οργανισμού ή το μοναδικό σας κλειδί)"
+  },
+  "cmd.volumes.opt.identity": {
+    "en": "upload: private key file passed to scp -i",
+    "text": "upload: αρχείο ιδιωτικού κλειδιού που δίνεται στο scp -i"
+  },
+  "cmd.volumes.opt.recursive": {
+    "en": "upload: copy a directory",
+    "text": "upload: αντιγραφή φακέλου"
+  },
+  "cmd.volumes.opt.timeout": {
+    "en": "upload: seconds to wait for the short-lived server to start (default 600)",
+    "text": "upload: δευτερόλεπτα αναμονής για την εκκίνηση του βραχύβιου διακομιστή (προεπιλογή 600)"
+  },
+  "cmd.variable-sets.opt.env-file": {
+    "en": "create, update: file of KEY=VALUE lines (- reads stdin); values are never taken from arguments",
+    "text": "create, update: αρχείο γραμμών KEY=VALUE (το - διαβάζει stdin)· οι τιμές δεν λαμβάνονται ποτέ από ορίσματα"
+  },
+  "cmd.variable-sets.opt.unset": {
+    "en": "update: remove this variable from the set",
+    "text": "update: αφαιρεί αυτή τη μεταβλητή από το σύνολο"
+  },
+  "cmd.variable-sets.opt.name": {
+    "en": "update: rename the set",
+    "text": "update: μετονομάζει το σύνολο"
+  },
+  "cmd.variable-sets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Να μη ρωτήσει"
+  },
+  "cmd.plans.opt.max-vram": {
+    "en": "Maximum VRAM of each GPU in GB (filtered by the API)",
+    "text": "Μέγιστη VRAM κάθε GPU σε GB (φιλτράρεται από το API)"
+  },
+  "cmd.plans.opt.min-gpus": {
+    "en": "At least N GPUs per server (filtered by the API)",
+    "text": "Τουλάχιστον N GPU ανά διακομιστή (φιλτράρεται από το API)"
+  },
+  "cmd.plans.opt.max-gpus": {
+    "en": "At most N GPUs per server (filtered by the API)",
+    "text": "Το πολύ N GPU ανά διακομιστή (φιλτράρεται από το API)"
+  },
+  "cmd.servers.opt.budget": {
+    "en": "benchmark: seconds the tests may take, 60 to 900 (default 240)",
+    "text": "benchmark: δευτερόλεπτα που μπορούν να διαρκέσουν οι δοκιμές, 60 έως 900 (προεπιλογή 240)"
+  },
+  "cmd.servers.opt.identity": {
+    "en": "benchmark: private key file passed to ssh -i",
+    "text": "benchmark: αρχείο ιδιωτικού κλειδιού που δίνεται στο ssh -i"
+  },
+  "cmd.servers.opt.no-save": {
+    "en": "benchmark: print the result without recording it",
+    "text": "benchmark: εμφάνιση του αποτελέσματος χωρίς καταγραφή"
+  },
+  "cmd.servers.opt.print": {
+    "en": "benchmark: print the ssh command instead of running it",
+    "text": "benchmark: εμφάνιση της εντολής ssh αντί για εκτέλεση"
+  },
+  "cmd.servers.opt.preview": {
+    "en": "bulk --tag: list the servers the tags select and change nothing",
+    "text": "bulk --tag: εμφάνιση των διακομιστών που επιλέγουν οι ετικέτες χωρίς καμία αλλαγή"
+  },
+  "cmd.deployments.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Τιμή που δίνεται ξανά για μεταβλητή της οποίας η αποθηκευμένη τιμή διαγράφηκε (secret_values_cleared), KEY=VALUE, επαναλαμβανόμενο"
+  },
+  "cmd.deployments.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Ανάγνωση αυτών των γραμμών KEY=VALUE από το FILE (- για stdin)· το --env υπερισχύει"
+  },
+  "cmd.clone.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Τιμή που δίνεται ξανά για μεταβλητή της οποίας η αποθηκευμένη τιμή διαγράφηκε (secret_values_cleared), KEY=VALUE, επαναλαμβανόμενο"
+  },
+  "cmd.clone.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Ανάγνωση αυτών των γραμμών KEY=VALUE από το FILE (- για stdin)· το --env υπερισχύει"
+  }
+}

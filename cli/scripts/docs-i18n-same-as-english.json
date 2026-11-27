@@ -1,0 +1,50 @@
+{
+  "_about": "Translations of the CLI page (docs-i18n/<locale>.json) that may equal the English text. gen-docs.mjs --check fails on any other entry whose text is a copy of the English, because that page would show English without saying so. Each entry: the key, the locales (or \"*\" for all) and why the English text is right there.",
+  "allow": [
+    {
+      "key": "group.SSH",
+      "locales": ["*"],
+      "reason": "SSH is the protocol's name, the same word in every language."
+    },
+    {
+      "key": "tpl.summary",
+      "locales": ["*"],
+      "reason": "Only a placeholder and a full stop ({summary}.); ja and th use their own punctuation."
+    },
+    {
+      "key": "tpl.listSep",
+      "locales": ["*"],
+      "reason": "A comma and a space between command names; ar and ja use their own separator."
+    },
+    {
+      "key": "tpl.shortcutSep",
+      "locales": ["*"],
+      "reason": "A semicolon between shortcut sentences; languages with their own punctuation set it."
+    },
+    {
+      "key": "tpl.shortcutsMore",
+      "locales": ["*"],
+      "reason": "Only a placeholder and a full stop ({list}.)."
+    },
+    {
+      "key": "label.option",
+      "locales": ["de", "fr"],
+      "reason": "\"Option\" is the German and the French word as well."
+    },
+    {
+      "key": "group.Account",
+      "locales": ["it", "nl"],
+      "reason": "\"Account\" is the word the Italian and Dutch console use for the account."
+    },
+    {
+      "key": "group.Servers",
+      "locales": ["nl"],
+      "reason": "\"Servers\" is the Dutch plural too."
+    },
+    {
+      "key": "group.Serverless endpoints",
+      "locales": ["el", "nl"],
+      "reason": "The Greek and Dutch console keep the English product term \"serverless endpoints\" (see the endpoints strings of those locales)."
+    }
+  ]
+}

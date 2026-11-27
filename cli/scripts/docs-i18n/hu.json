@@ -1,0 +1,2622 @@
+{
+  "page.title": {
+    "en": "Command-line tool",
+    "text": "Parancssori eszköz"
+  },
+  "page.description": {
+    "en": "Install the apidly command, sign in with an API key and manage servers, endpoints, storage, keys, billing and teams from your terminal or scripts.",
+    "text": "Telepítse az apidly parancsot, lépjen be API-kulccsal, és kezelje a szervereket, végpontokat, tárhelyet, kulcsokat, számlázást és csapatokat terminálból vagy szkriptből."
+  },
+  "p.intro": {
+    "en": "The `apidly` command does from a terminal what the console does: list prices, deploy servers, open SSH sessions, read logs, run serverless endpoints, manage storage, keys, budget and billing. It uses the [public API](/docs/api-reference) and an [API key](/docs/api-keys), and covers every operation in the API. It needs Node 18 or newer and has no other dependencies.",
+    "text": "Az `apidly` parancs a terminálban azt teszi, amit a konzol: árakat listáz, szervereket telepít, SSH-munkameneteket nyit, naplókat olvas, serverless végpontokat futtat, valamint kezeli a tárhelyet, a kulcsokat, a költségkeretet és a számlázást. A [nyilvános API-t](/docs/api-reference) és egy [API-kulcsot](/docs/api-keys) használja, és az API minden műveletét lefedi. Node 18 vagy újabb szükséges hozzá, más függősége nincs."
+  },
+  "h.install": {
+    "en": "Install and sign in",
+    "text": "Telepítés és bejelentkezés"
+  },
+  "p.install.download": {
+    "en": "The CLI is not on the npm registry yet. Download it from this site, check it against the checksum list and install the file. You need Node 18 or newer.",
+    "text": "A CLI még nem érhető el az npm-regisztrben. Töltse le erről a webhelyről, ellenőrizze az ellenőrzőösszeg-listával, és telepítse a fájlt. Node 18 vagy újabb szükséges."
+  },
+  "p.install.checksum": {
+    "en": "The checksum catches a damaged or truncated download. The file and the list come from the same site, so it is not a defence against that site itself being compromised. `https://apidly.com/downloads/latest.json` lists the current version and the hash of every file; to update, repeat the commands with the new file name.",
+    "text": "Az ellenőrzőösszeg kiszűri a sérült vagy megszakadt letöltést. A fájl és a lista ugyanarról a webhelyről származik, ezért nem véd az ellen, ha maga a webhely kerül kompromittálásra. A `https://apidly.com/downloads/latest.json` felsorolja az aktuális verziót és minden fájl hash-ét; frissítéshez ismételje meg a parancsokat az új fájlnévvel."
+  },
+  "p.install.npm": {
+    "en": "npm 11 and older can also install straight from the address that always points at the newest release; npm 12 refuses remote addresses unless you add `--allow-remote=root`:",
+    "text": "Az npm 11 és a régebbiek közvetlenül is telepíthetnek egy olyan címről, amely mindig a legfrissebb kiadásra mutat; az npm 12 elutasítja a távoli címeket, hacsak nem adja meg a `--allow-remote=root` kapcsolót:"
+  },
+  "p.install.planned": {
+    "en": "Packages on the npm registry (`@apidly/cli`) and on PyPI are planned; this page will change when they exist.",
+    "text": "Csomagok az npm-regiszterben (`@apidly/cli`) és a PyPI-n tervezettek; ez az oldal megváltozik, ha elkészülnek."
+  },
+  "p.install.init": {
+    "en": "`apidly init` is the guided first run. It says where to create a key in the console (API keys), asks for it (the text is hidden), checks it, and saves it in `~/.config/apidly/config.json`, readable only by you. If you have no SSH key registered yet it offers to upload `~/.ssh/id_ed25519.pub` (or the file you name with `--ssh-key-file`), then shows your balance and the cheapest server in stock. When stdin is not a terminal it asks nothing: pass `--key KEY` (or set `APIDLY_API_KEY`) and `--upload-ssh-key` if you want the key uploaded; without a key it stops with exit code 1. `apidly login` only saves a key. For CI, set the `APIDLY_API_KEY` environment variable instead. `apidly logout` removes the saved key.",
+    "text": "Az `apidly init` a vezetett első indítás. Megmondja, hol hozhat létre kulcsot a konzolban (API-kulcsok), bekéri (a szöveg rejtve marad), ellenőrzi, és a `~/.config/apidly/config.json` fájlba menti, amelyet csak Ön olvashat. Ha még nincs regisztrált SSH-kulcsa, felajánlja a `~/.ssh/id_ed25519.pub` (vagy a `--ssh-key-file` kapcsolóval megadott fájl) feltöltését, majd megmutatja az egyenlegét és a legolcsóbb elérhető szervert. Ha a stdin nem terminál, semmit sem kérdez: adja meg a `--key KEY` kapcsolót (vagy állítsa be az `APIDLY_API_KEY` változót) és a `--upload-ssh-key` kapcsolót, ha a kulcsot fel kell tölteni; kulcs nélkül 1-es kilépési kóddal leáll. Az `apidly login` csak elment egy kulcsot. CI-hez inkább az `APIDLY_API_KEY` környezeti változót állítsa be. Az `apidly logout` eltávolítja a mentett kulcsot."
+  },
+  "p.install.scopes": {
+    "en": "What a command may do depends on the scope of the key: `read` lists and shows, `servers` also starts, stops and deploys, `full` does everything its creator may do. See [API keys](/docs/api-keys).",
+    "text": "Hogy egy parancs mit tehet, a kulcs hatókörétől függ: a `read` listáz és megjelenít, a `servers` ezen felül indít, leállít és telepít, a `full` mindent megtesz, amit a létrehozója megtehet. Lásd az [API-kulcsok](/docs/api-keys) oldalt."
+  },
+  "p.install.doctor": {
+    "en": "Something not working? Run `apidly doctor`. It checks the version, your saved key, the connection to the API, your balance and your SSH keys, and says how to fix what is wrong. `apidly doctor --offline` skips the checks that need the network.",
+    "text": "Valami nem működik? Futtassa az `apidly doctor` parancsot. Ellenőrzi a verziót, a mentett kulcsot, az API-kapcsolatot, az egyenleget és az SSH-kulcsokat, és megmondja, hogyan javíthatja, ami hibás. Az `apidly doctor --offline` kihagyja a hálózatot igénylő ellenőrzéseket."
+  },
+  "h.up": {
+    "en": "From a goal to a running server",
+    "text": "Céltól a futó szerverig"
+  },
+  "p.up.goal": {
+    "en": "`apidly up GOAL` chooses the app and the server the same way Quick start in the console does: the goals are `chat`, `images`, `notebook`, `train` and `api` (also `transcribe` and `server`). It prints the server, the price per hour while it runs, the cost for the hours you asked for (`--hours`, default 2) and what the disk costs while the server is stopped, and asks before it starts anything (`--yes` skips the question). `--budget` is the most you want to pay per running hour, disk included; when nothing fits within it, the cheapest server that fits is shown and marked as over the budget.",
+    "text": "Az `apidly up GOAL` ugyanúgy választ alkalmazást és szervert, mint a konzol Gyors indítása: a célok `chat`, `images`, `notebook`, `train` és `api` (valamint `transcribe` és `server`). Kiírja a szervert, az óradíjat futás közben, a kért órák költségét (`--hours`, alapértelmezés 2) és azt, mennyibe kerül a lemez, amíg a szerver le van állítva, és mielőtt bármit elindítana, rákérdez (`--yes` kihagyja a kérdést). A `--budget` a legtöbb, amit egy futó óráért fizetne, lemezzel együtt; ha semmi sem fér bele, a legolcsóbb megfelelő szervert mutatja, kereten felülinek jelölve."
+  },
+  "p.up.autostop": {
+    "en": "The server gets an automatic stop after `--hours` of running (`--no-auto-stop` leaves it off; the disk is kept when it stops). The command then waits with one progress line and prints the address to open and the sign-in. Ctrl-C ends the waiting only: the server keeps starting, and the command prints how to stop it. `--detach` does not wait at all.",
+    "text": "A szerver automatikus leállítást kap `--hours` futás után (`--no-auto-stop` kikapcsolja; leállításkor a lemez megmarad). Ezután a parancs egy folyamatsorral vár, majd kiírja a megnyitandó címet és a bejelentkezési adatokat. A Ctrl-C csak a várakozást szakítja meg: a szerver tovább indul, és a parancs kiírja, hogyan állíthatja le. A `--detach` egyáltalán nem vár."
+  },
+  "p.up.status": {
+    "en": "`apidly status` is one screen: balance and how long it lasts, every server with its cost so far and when it stops by itself, and what needs you: a low balance, a running server without an automatic stop, a launch that failed with \"Try instead\" commands for servers that are in stock.",
+    "text": "Az `apidly status` egyetlen képernyő: az egyenleg és hogy meddig elég, minden szerver az eddigi költségével és azzal, mikor áll le magától, és ami az Ön figyelmét kéri: alacsony egyenleg, automatikus leállítás nélkül futó szerver, sikertelen indítás \"Try instead\" parancsokkal az elérhető szerverekhez."
+  },
+  "p.up.all": {
+    "en": "`apidly stop --all` and `apidly destroy --all` list the servers they would touch and what keeps costing money (a stopped server still pays for its disk) before they ask. `--older-than 2h` keeps only servers created at least that long ago.",
+    "text": "Az `apidly stop --all` és az `apidly destroy --all` kérdezés előtt felsorolja az érintett szervereket és azt, ami továbbra is pénzbe kerül (a leállított szerver is fizet a lemezéért). Az `--older-than 2h` csak a legalább ennyi ideje létrehozott szervereket tartja meg."
+  },
+  "h.deploy": {
+    "en": "Deploy a server",
+    "text": "Szerver telepítése"
+  },
+  "p.deploy.confirm": {
+    "en": "Before it sends anything, `deploy` shows the hourly price and the storage price and asks you to confirm. Add `--yes` to skip the question in scripts. If your organization [requires approval](/docs/why-was-my-request-reviewed) for new servers, the command says the request is waiting; nothing is charged until an owner or admin approves it.",
+    "text": "Mielőtt bármi elmenne, a `deploy` megmutatja az óradíjat és a tárhely árát, és megerősítést kér. Szkriptekben a kérdés kihagyásához adja meg a `--yes` kapcsolót. Ha a szervezete [jóváhagyást kér](/docs/why-was-my-request-reviewed) az új szerverekhez, a parancs jelzi, hogy a kérés várakozik; addig semmit nem számláznak, amíg egy tulajdonos vagy adminisztrátor jóvá nem hagyja."
+  },
+  "p.deploy.env": {
+    "en": "`--env-file FILE` reads `KEY=VALUE` lines (comments, `export` and quotes are understood); `--env K=V` overrides single values. Placement flags (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) narrow which machines may be used. `--wait` (also on `start` and `stop`) polls until the server is `running` or `stopped`; it stops with an error if the server fails or if `--timeout` seconds (default 600) pass. Progress goes to stderr, so a script can still read stdout.",
+    "text": "Az `--env-file FILE` `KEY=VALUE` sorokat olvas (a megjegyzéseket, az `export` szót és az idézőjeleket érti); a `--env K=V` egyes értékeket felülír. Az elhelyezési kapcsolók (`--region`, `--hosting`, `--min-cpu`, `--min-ram`, `--min-down`, `--min-up`, `--min-cuda`, `--direct-ports`) szűkítik, mely gépek használhatók. A `--wait` (a `start` és `stop` parancsnál is) lekérdez, amíg a szerver `running` vagy `stopped` állapotba nem kerül; hibával leáll, ha a szerver meghibásodik, vagy letelik a `--timeout` másodperc (alapértelmezés 600). Az előrehaladás a stderr-re megy, így egy szkript továbbra is olvashatja a stdout-ot."
+  },
+  "p.deploy.idempotency": {
+    "en": "`deploy` and `topup` send an `Idempotency-Key` so a retry cannot create a second server or checkout. The command makes one up; pass `--idempotency-key KEY` to reuse your own.",
+    "text": "A `deploy` és a `topup` `Idempotency-Key` fejlécet küld, hogy egy újrapróbálkozás ne hozhasson létre második szervert vagy fizetést. A parancs generál egyet; a `--idempotency-key KEY` megadásával saját kulcsot használhat újra."
+  },
+  "p.deploy.filters": {
+    "en": "The plan catalogue is filtered in two places. The API applies `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` and `--availability`, and orders by `recommended`, `price`, `perf`, `perf-per-dollar` or `vram`. `plans` applies `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` and the remaining sort keys (`price-desc`, `ram`, `cpu`, `gpus`, `name`) itself on what comes back.",
+    "text": "A csomagkatalógus két helyen szűrődik. Az API a `--gpu`, `--min-vram`, `--min-ram`, `--min-cpu`, `--max-price`, `--region`, `--hosting`, `--min-perf` és `--availability` kapcsolót alkalmazza, és `recommended`, `price`, `perf`, `perf-per-dollar` vagy `vram` szerint rendez. A `plans` maga alkalmazza a `--gpus`, `--tier`, `--min-disk`, `--available`, `--limit` kapcsolót és a többi rendezési kulcsot (`price-desc`, `ram`, `cpu`, `gpus`, `name`) a visszakapott eredményre."
+  },
+  "h.bulk": {
+    "en": "Several servers at once",
+    "text": "Több szerver egyszerre"
+  },
+  "p.bulk.ids": {
+    "en": "`start`, `stop`, `restart`, `reboot`, `recreate` and `destroy` take any number of ids. They run in order, a failure does not stop the rest, and the exit code is `1` if any id failed. `apidly servers start|stop|...` is the same command; `servers` also routes `create`, `logs`, `exec`, `ssh`, `scp` and `automation`.",
+    "text": "A `start`, `stop`, `restart`, `reboot`, `recreate` és `destroy` tetszőleges számú azonosítót fogad. Sorban futnak, egy hiba nem állítja le a többit, és a kilépési kód `1`, ha bármelyik azonosító meghiúsult. Az `apidly servers start|stop|...` ugyanaz a parancs; a `servers` a `create`, `logs`, `exec`, `ssh`, `scp` és `automation` parancsot is továbbítja."
+  },
+  "p.bulk.reboot": {
+    "en": "`reboot` is `restart`: the API has one restart action.",
+    "text": "A `reboot` a `restart`: az API-nak egyetlen újraindítási művelete van."
+  },
+  "h.secrets": {
+    "en": "Secrets are never arguments",
+    "text": "A titkok sosem argumentumok"
+  },
+  "p.secrets.intro": {
+    "en": "Values for secrets and registry tokens are read from a hidden prompt or from stdin, never from an argument, because arguments end up in shell history and the process list:",
+    "text": "A titkok és a regisztertokenek értékét rejtett promptból vagy stdin-ről olvassa be, soha nem argumentumból, mert az argumentumok a shell előzményeibe és a folyamatlistába kerülnek:"
+  },
+  "p.secrets.printed": {
+    "en": "The only secrets the CLI ever prints are the ones the API returns once, when you create them: a new API key (`api-keys create`) and a webhook signing secret (`webhooks add`). Store them then.",
+    "text": "Az egyetlen titkok, amelyeket a CLI valaha kiír, azok, amelyeket az API egyszer ad vissza létrehozáskor: egy új API-kulcs (`api-keys create`) és egy webhook-aláírási titok (`webhooks add`). Ilyenkor mentse el őket."
+  },
+  "h.reference": {
+    "en": "Command reference",
+    "text": "Parancsreferencia"
+  },
+  "label.command": {
+    "en": "Command",
+    "text": "Parancs"
+  },
+  "label.commandDoes": {
+    "en": "What it does",
+    "text": "Mit csinál"
+  },
+  "cmd.login.summary": {
+    "en": "Save your API key",
+    "text": "Elmenti az API-kulcsát"
+  },
+  "cmd.logout.summary": {
+    "en": "Remove the saved API key",
+    "text": "Eltávolítja a mentett API-kulcsot"
+  },
+  "cmd.whoami.summary": {
+    "en": "Show the organization, balance and runway",
+    "text": "Megjeleníti a szervezetet, az egyenleget és a hátralévő futásidőt"
+  },
+  "cmd.plans.summary": {
+    "en": "List GPU plans with price and availability, or one plan's price history",
+    "text": "Listázza a GPU-csomagokat árral és elérhetőséggel, vagy egy csomag ártörténetét"
+  },
+  "cmd.templates.summary": {
+    "en": "List, show, create, update or delete templates",
+    "text": "Sablonokat listáz, megjelenít, létrehoz, frissít vagy töröl"
+  },
+  "cmd.ssh-keys.summary": {
+    "en": "List, add, rename or remove SSH keys",
+    "text": "SSH-kulcsokat listáz, hozzáad, átnevez vagy eltávolít"
+  },
+  "cmd.servers.summary": {
+    "en": "List servers, show one, rename it or read its events",
+    "text": "Szervereket listáz, megjelenít egyet, átnevezi, vagy olvassa az eseményeit"
+  },
+  "cmd.deploy.summary": {
+    "en": "Request a new server",
+    "text": "Új szervert kér"
+  },
+  "cmd.start.summary": {
+    "en": "Start stopped servers",
+    "text": "Elindítja a leállított szervereket"
+  },
+  "cmd.stop.summary": {
+    "en": "Stop running servers (the disk is kept and still billed)",
+    "text": "Leállítja a futó szervereket (a lemez megmarad, és tovább számlázódik)"
+  },
+  "cmd.restart.summary": {
+    "en": "Restart servers",
+    "text": "Újraindítja a szervereket"
+  },
+  "cmd.reboot.summary": {
+    "en": "Reboot servers (same as restart; --hard stops them first and starts them again)",
+    "text": "Újraindítja a szervereket (mint a restart; a --hard előbb leállítja, majd újra elindítja őket)"
+  },
+  "cmd.recreate.summary": {
+    "en": "Erase every file on servers, /workspace included, and recreate them from a freshly pulled image (asks first)",
+    "text": "A kiszolgálók minden fájljának törlése, a /workspace-t is, és újbóli létrehozásuk egy frissen letöltött image-ből (előbb rákérdez)"
+  },
+  "cmd.recycle.summary": {
+    "en": "Deprecated name of `apidly recreate`: erase every file on servers and recreate them (asks first)",
+    "text": "Az `apidly recreate` elavult neve: a szervereken minden fájlt töröl, és újra létrehozza őket (előbb rákérdez)"
+  },
+  "cmd.destroy.summary": {
+    "en": "Delete servers and their disks (cannot be undone)",
+    "text": "Törli a szervereket és a lemezeiket (nem vonható vissza)"
+  },
+  "cmd.logs.summary": {
+    "en": "Show server logs",
+    "text": "Megjeleníti a szerver naplóit"
+  },
+  "cmd.ssh.summary": {
+    "en": "Open an SSH session to a running server",
+    "text": "SSH-munkamenetet nyit egy futó szerverre"
+  },
+  "cmd.usage.summary": {
+    "en": "What you were charged",
+    "text": "Mit számláztak Önnek"
+  },
+  "cmd.init.summary": {
+    "en": "First run: save an API key, add your SSH key, see balance and prices",
+    "text": "Első indítás: API-kulcs mentése, SSH-kulcs hozzáadása, egyenleg és árak megtekintése"
+  },
+  "cmd.up.summary": {
+    "en": "One command from a goal to a running server (chat, images, notebook, train, api)",
+    "text": "Egy parancs a céltól a futó szerverig (chat, images, notebook, train, api)"
+  },
+  "cmd.status.summary": {
+    "en": "One screen: balance and runway, running servers and their cost, anything that needs you",
+    "text": "Egy képernyő: egyenleg és kitartás, futó szerverek és költségük, minden, ami az Ön figyelmét kéri"
+  },
+  "cmd.deployments.summary": {
+    "en": "List server requests, show one, cancel one, or launch one again",
+    "text": "Szerverkéréseket listáz, megjelenít egyet, visszavon egyet vagy újraindít egyet"
+  },
+  "cmd.balance.summary": {
+    "en": "Show the prepaid balance, burn rate and runway",
+    "text": "Megjeleníti az előre fizetett egyenleget, az elhasználás ütemét és a hátralévő futásidőt"
+  },
+  "cmd.ledger.summary": {
+    "en": "List credits and charges, newest first",
+    "text": "Listázza a jóváírásokat és terheléseket, a legújabbak elöl"
+  },
+  "cmd.invoices.summary": {
+    "en": "List invoices, receipts and statements",
+    "text": "Listázza a számlákat, nyugtákat és kivonatokat"
+  },
+  "cmd.statements.summary": {
+    "en": "List monthly statements, or show one month (totals, servers, volumes)",
+    "text": "Listázza a havi kivonatokat, vagy megjelenít egy hónapot (összegek, szerverek, kötetek)"
+  },
+  "cmd.topup.summary": {
+    "en": "Start a checkout to add credit (prints the payment link)",
+    "text": "Fizetést indít egyenleg feltöltéséhez (kiírja a fizetési hivatkozást)"
+  },
+  "cmd.team.summary": {
+    "en": "List the members and roles of your organization",
+    "text": "Listázza a szervezet tagjait és szerepköreit"
+  },
+  "cmd.benchmarks.summary": {
+    "en": "Measured performance per GPU class (our own benchmark runs)",
+    "text": "Mért teljesítmény GPU-osztályonként (saját méréseink)"
+  },
+  "cmd.gpus.summary": {
+    "en": "List GPU models with the lowest price and availability",
+    "text": "Listázza a GPU-modelleket a legalacsonyabb árral és elérhetőséggel"
+  },
+  "cmd.regions.summary": {
+    "en": "List the regions your servers run in",
+    "text": "Listázza azokat a régiókat, ahol a szerverei futnak"
+  },
+  "cmd.webhooks.summary": {
+    "en": "List, add or remove webhook endpoints and read their deliveries",
+    "text": "Webhook-végpontokat listáz, hozzáad vagy eltávolít, és olvassa a kézbesítéseiket"
+  },
+  "cmd.support.summary": {
+    "en": "Open, read, reply to and close support tickets",
+    "text": "Támogatási jegyeket nyit, olvas, megválaszol és lezár"
+  },
+  "cmd.groups.summary": {
+    "en": "Manage server groups (a desired number of identical servers)",
+    "text": "Szervercsoportokat kezel (kívánt számú azonos szerver)"
+  },
+  "cmd.exec.summary": {
+    "en": "Run a command on a server: over your own ssh when it runs, ls/du/rm through the API when it is stopped",
+    "text": "Parancsot futtat egy szerveren: futás közben a saját ssh-jával, leállított állapotban ls/du/rm az API-n keresztül"
+  },
+  "cmd.terminal.summary": {
+    "en": "Address and password of a running server's browser terminal (deploy with --web-terminal)",
+    "text": "Egy futó szerver böngészős termináljának címe és jelszava (telepítéskor a --web-terminal kapcsolóval)"
+  },
+  "cmd.save-image.summary": {
+    "en": "Script that saves a running server as an image in your own registry (you run it on the server)",
+    "text": "Szkript, amely egy futó szervert képként ment a saját registryjébe (a szerveren futtatja)"
+  },
+  "cmd.secrets.summary": {
+    "en": "List, set or delete organization secrets (values are write-only)",
+    "text": "Szervezeti titkokat listáz, beállít vagy töröl (az értékek csak írhatók)"
+  },
+  "cmd.scp.summary": {
+    "en": "Copy files to or from a running server with scp",
+    "text": "Fájlokat másol egy futó szerverre vagy onnan scp-vel"
+  },
+  "cmd.openapi.summary": {
+    "en": "Print the address of the OpenAPI document, or download it",
+    "text": "Kiírja az OpenAPI-dokumentum címét, vagy letölti azt"
+  },
+  "cmd.config.summary": {
+    "en": "Read or change saved settings (api-url) and switch between saved profiles",
+    "text": "Mentett beállításokat olvas vagy módosít (api-url), és vált a mentett profilok között"
+  },
+  "cmd.automation.summary": {
+    "en": "Read, set or clear a server's automation rules",
+    "text": "Egy szerver automatizálási szabályait olvassa, állítja be vagy törli"
+  },
+  "cmd.volumes.summary": {
+    "en": "List, show, create, price, rename or delete persistent volumes",
+    "text": "Tartós kötetek listázása, megjelenítése, létrehozása, árazása, átnevezése vagy törlése"
+  },
+  "cmd.transfers.summary": {
+    "en": "Copy data between servers",
+    "text": "Adatot másol szerverek között, vagy felhőtárhelyre menti és onnan visszaállítja"
+  },
+  "cmd.registries.summary": {
+    "en": "List, add or remove private image registry logins",
+    "text": "Privát image-regiszterek bejelentkezési adatait listázza, hozzáadja vagy eltávolítja"
+  },
+  "cmd.api-keys.summary": {
+    "en": "List, create, edit, rotate or revoke API keys",
+    "text": "API-kulcsok listázása, létrehozása, szerkesztése, cseréje vagy visszavonása"
+  },
+  "cmd.endpoints.summary": {
+    "en": "Serverless endpoints: create, scale, pause, read metrics and call them",
+    "text": "Serverless végpontok: létrehozás, skálázás, szüneteltetés, metrikák olvasása és hívásuk"
+  },
+  "cmd.budget.summary": {
+    "en": "Show or change the monthly budget and alert levels",
+    "text": "Megjeleníti vagy módosítja a havi költségkeretet és a riasztási szinteket"
+  },
+  "cmd.billing.summary": {
+    "en": "Balance, ledger, invoices, usage, top-up and billing details",
+    "text": "Egyenleg, főkönyv, számlák, felhasználás, feltöltés és számlázási adatok"
+  },
+  "cmd.activity.summary": {
+    "en": "Read the organization's activity trail",
+    "text": "Olvassa a szervezet tevékenységnaplóját"
+  },
+  "cmd.notifications.summary": {
+    "en": "Show or change notification switches",
+    "text": "Megjeleníti vagy módosítja az értesítési kapcsolókat"
+  },
+  "cmd.filters.summary": {
+    "en": "List, save or delete saved plan filters (the deploy wizard's saved searches)",
+    "text": "Mentett csomagszűrők listázása, mentése vagy törlése (a telepítési varázsló mentett keresései)"
+  },
+  "cmd.watch.summary": {
+    "en": "Get one email when an unavailable plan is back (14-day watch)",
+    "text": "Egy e-mail, amikor egy nem elérhető csomag újra elérhető (14 napos figyelés)"
+  },
+  "cmd.cost.summary": {
+    "en": "What one server has cost, since creation and this month",
+    "text": "Mennyibe került egy szerver a létrehozása óta és ebben a hónapban"
+  },
+  "cmd.ports.summary": {
+    "en": "Check whether each port of a running server answers",
+    "text": "Annak ellenőrzése, hogy egy futó szerver minden portja válaszol-e"
+  },
+  "cmd.invoice.summary": {
+    "en": "Save one invoice as its printable HTML page",
+    "text": "Egy számla mentése nyomtatható HTML-oldalként"
+  },
+  "cmd.export.summary": {
+    "en": "Write your servers, volumes and SSH keys as an apidly.yaml file, or download usage, ledger or activity as a CSV file",
+    "text": "A szervereit, köteteit és SSH-kulcsait apidly.yaml fájlba írja, vagy letölti a használatot, a főkönyvet vagy a tevékenységet CSV-fájlként"
+  },
+  "cmd.refund.summary": {
+    "en": "Ask for a refund (opens a billing ticket; no money moves until a person decides)",
+    "text": "Visszatérítés kérése (számlázási jegyet nyit; nem mozdul pénz, amíg ember nem dönt)"
+  },
+  "cmd.org.summary": {
+    "en": "Rename the organization, change its billing email or country, or its launch defaults",
+    "text": "A szervezet átnevezése, a számlázási e-mail vagy az ország, illetve az indítási alapértékek módosítása"
+  },
+  "cmd.completion.summary": {
+    "en": "Print a shell completion script (bash, zsh or fish)",
+    "text": "Shell-kiegészítő szkriptet ír ki (bash, zsh vagy fish)"
+  },
+  "cmd.doctor.summary": {
+    "en": "Check your setup (version, config, key, API, balance, SSH, completion) and say how to fix what is wrong",
+    "text": "A beállítás ellenőrzése (verzió, konfiguráció, kulcs, API, egyenleg, SSH, kiegészítés), és annak megmondása, hogyan javíthatja ki, ami hibás"
+  },
+  "cmd.doctor.opt.offline": {
+    "en": "Skip the checks that need the network (version, API, key, balance, account SSH keys, servers)",
+    "text": "A hálózatot igénylő ellenőrzések kihagyása (verzió, API, kulcs, egyenleg, a fiók SSH-kulcsai, szerverek)"
+  },
+  "cmd.gateway.summary": {
+    "en": "HTTPS addresses of a server's ports: list, add, public or private, IP allowlist, domains",
+    "text": "Egy szerver portjainak HTTPS-címei: listázás, hozzáadás, nyilvános vagy privát, engedélyezett IP-k, domainek"
+  },
+  "tpl.limited": {
+    "en": "{summary} (not available on every account yet)",
+    "text": "{summary} (még nem érhető el minden fiókban)"
+  },
+  "cmd.quote.summary": {
+    "en": "Price the reserved terms (1, 3 or 6 months) for a running server",
+    "text": "Árazza a foglalási időszakokat (1, 3 vagy 6 hónap) egy futó szerverhez"
+  },
+  "cmd.reserve.summary": {
+    "en": "Reserve a running server for 1, 3 or 6 months at a lower hourly price",
+    "text": "Lefoglal egy futó szervert 1, 3 vagy 6 hónapra kedvezményes óradíjon"
+  },
+  "cmd.extend.summary": {
+    "en": "Add 1, 3 or 6 months to a server's active reservation (priced by `apidly quote ID`)",
+    "text": "1, 3 vagy 6 hónapot ad egy szerver aktív foglalásához (az ár: `apidly quote ID`)"
+  },
+  "cmd.reservations.summary": {
+    "en": "List reserved terms, or end one early",
+    "text": "Listázza a lefoglalt időszakokat, vagy idő előtt lezár egyet"
+  },
+  "cmd.cloud-connections.summary": {
+    "en": "List, add or remove cloud storage connections (S3-compatible or B2)",
+    "text": "Felhőtárhely-kapcsolatokat listáz, hozzáad vagy eltávolít (S3-kompatibilis vagy B2)"
+  },
+  "cmd.referrals.summary": {
+    "en": "Show your referral code and statistics",
+    "text": "Megjeleníti az ajánlókódját és a statisztikákat"
+  },
+  "p.reference.confirm": {
+    "en": "Commands that delete or revoke something ask you to confirm on a terminal and need `--yes` in a script. `apidly COMMAND --help` prints the same usage and options as below.",
+    "text": "Azok a parancsok, amelyek törölnek vagy visszavonnak valamit, terminálban megerősítést kérnek, szkriptben pedig `--yes` kell nekik. Az `apidly COMMAND --help` ugyanazt a használatot és ugyanazokat a kapcsolókat írja ki, mint az alábbiak."
+  },
+  "group.Account": {
+    "en": "Account",
+    "text": "Fiók"
+  },
+  "tpl.summary": {
+    "en": "{summary}.",
+    "text": "{summary}."
+  },
+  "label.option": {
+    "en": "Option",
+    "text": "Kapcsoló"
+  },
+  "label.optionDoes": {
+    "en": "What it does",
+    "text": "Mit csinál"
+  },
+  "cmd.login.opt.key": {
+    "en": "API key (otherwise asked, or read from piped stdin)",
+    "text": "API-kulcs (egyébként rákérdez, vagy a csővezetékes stdin-ről olvassa)"
+  },
+  "tpl.listSep": {
+    "en": ", ",
+    "text": ", "
+  },
+  "tpl.alsoAvailable": {
+    "en": "Also available as {names}.",
+    "text": "{names} néven is elérhető."
+  },
+  "cmd.init.opt.key": {
+    "en": "API key (asked on a terminal; required when stdin is not a terminal unless APIDLY_API_KEY is set)",
+    "text": "API-kulcs (terminálban bekérve; kötelező, ha a stdin nem terminál, kivéve ha az APIDLY_API_KEY be van állítva)"
+  },
+  "cmd.init.opt.ssh-key-file": {
+    "en": "SSH public key to offer (default ~/.ssh/id_ed25519.pub, id_ecdsa.pub or id_rsa.pub)",
+    "text": "Felajánlandó nyilvános SSH-kulcs (alapértelmezés ~/.ssh/id_ed25519.pub, id_ecdsa.pub vagy id_rsa.pub)"
+  },
+  "cmd.init.opt.upload-ssh-key": {
+    "en": "Upload the SSH public key without asking when none is registered",
+    "text": "A nyilvános SSH-kulcs feltöltése kérdés nélkül, ha még nincs regisztrálva egy sem"
+  },
+  "cmd.init.opt.skip-ssh-key": {
+    "en": "Do not offer to upload an SSH key",
+    "text": "Ne ajánlja fel SSH-kulcs feltöltését"
+  },
+  "cmd.openapi.opt.fetch": {
+    "en": "Download the document and print it as JSON",
+    "text": "Letölti a dokumentumot, és JSON-ként kiírja"
+  },
+  "cmd.org.opt.name": {
+    "en": "New organization name",
+    "text": "A szervezet új neve"
+  },
+  "cmd.org.opt.billing-email": {
+    "en": "Billing email, or none",
+    "text": "Számlázási e-mail-cím vagy none"
+  },
+  "cmd.org.opt.country": {
+    "en": "Two-letter country code, or none",
+    "text": "Kétbetűs országkód vagy none"
+  },
+  "group.Servers": {
+    "en": "Servers",
+    "text": "Szerverek"
+  },
+  "tpl.shortcut": {
+    "en": "{from} runs {to}",
+    "text": "{from} az {to} parancsot futtatja"
+  },
+  "tpl.shortcutSep": {
+    "en": "; ",
+    "text": "; az "
+  },
+  "tpl.shortcuts": {
+    "en": "Shortcuts: {list}.",
+    "text": "Rövidítések: az {list}."
+  },
+  "tpl.shortcutsMore": {
+    "en": "{list}.",
+    "text": "az {list}."
+  },
+  "cmd.servers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.servers.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.servers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.servers.opt.from": {
+    "en": "usage: first day (YYYY-MM-DD)",
+    "text": "usage: első nap (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.to": {
+    "en": "usage: last day (YYYY-MM-DD)",
+    "text": "usage: utolsó nap (YYYY-MM-DD)"
+  },
+  "cmd.servers.opt.include-destroyed": {
+    "en": "Include destroyed servers",
+    "text": "A megsemmisített szervereket is tartalmazza"
+  },
+  "cmd.servers.opt.status": {
+    "en": "Only these statuses, comma-separated (running, stopped, interrupted, error, ...); destroyed also lists destroyed servers",
+    "text": "Csak ezek az állapotok, vesszővel elválasztva (running, stopped, interrupted, error, ...); a destroyed a megsemmisített szervereket is listázza"
+  },
+  "cmd.servers.opt.pricing": {
+    "en": "Only on_demand or interruptible servers",
+    "text": "Csak on_demand vagy interruptible szerverek"
+  },
+  "cmd.servers.opt.search": {
+    "en": "Only servers whose ID, label, GPU model, note or a tag contains TEXT",
+    "text": "Csak azok a szerverek, amelyek azonosítója, neve, GPU-modellje, jegyzete vagy egyik címkéje tartalmazza: TEXT"
+  },
+  "cmd.servers.opt.force": {
+    "en": "bulk: stop, restart or destroy even while a copy or backup on the server is unfinished",
+    "text": "bulk: leállítás, újraindítás vagy törlés akkor is, ha a szerveren egy másolás vagy mentés még nem fejeződött be"
+  },
+  "cmd.servers.opt.range": {
+    "en": "metrics: 1h (default), 6h, 24h or 48h",
+    "text": "metrics: 1h (alapértelmezés), 6h, 24h vagy 48h"
+  },
+  "tpl.repeatable": {
+    "en": "{flag} (repeatable)",
+    "text": "{flag} (ismételhető)"
+  },
+  "cmd.servers.opt.tag": {
+    "en": "Only servers that carry every one of these tags (repeat or comma-separate)",
+    "text": "Csak azok a szerverek, amelyeken minden ilyen címke szerepel (ismételje vagy vesszővel válassza el)"
+  },
+  "cmd.servers.opt.add": {
+    "en": "tag: add this tag, repeatable (up to 10 tags per server)",
+    "text": "tag: ezt a címkét adja hozzá, ismételhető (szerverenként legfeljebb 10 címke)"
+  },
+  "cmd.servers.opt.remove": {
+    "en": "tag: remove this tag, repeatable",
+    "text": "tag: ezt a címkét távolítja el, ismételhető"
+  },
+  "cmd.servers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.deploy.opt.plan": {
+    "en": "Plan slug or id (see `apidly plans`)",
+    "text": "Csomag slug vagy azonosító (lásd `apidly plans`)"
+  },
+  "cmd.deploy.opt.template": {
+    "en": "Template slug or id (see `apidly templates`)",
+    "text": "Sablon slug vagy azonosító (lásd `apidly templates`)"
+  },
+  "cmd.deploy.opt.disk": {
+    "en": "Disk in GB (default: the larger of plan minimum and template default)",
+    "text": "Lemez GB-ban (alapértelmezés: a csomag minimuma és a sablon alapértéke közül a nagyobb)"
+  },
+  "cmd.deploy.opt.ssh-key": {
+    "en": "SSH key id, repeatable (see `apidly ssh-keys`)",
+    "text": "SSH-kulcs azonosító, ismételhető (lásd `apidly ssh-keys`)"
+  },
+  "cmd.deploy.opt.label": {
+    "en": "Server label, up to 60 characters",
+    "text": "Szervercímke, legfeljebb 60 karakter"
+  },
+  "cmd.deploy.opt.tag": {
+    "en": "Tag for the new server, repeatable (up to 10)",
+    "text": "Az új szerver címkéje, ismételhető (legfeljebb 10)"
+  },
+  "cmd.deploy.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable",
+    "text": "KEY=VALUE környezeti változó, ismételhető"
+  },
+  "cmd.deploy.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "KEY=VALUE sorokat olvas a FILE fájlból (- az stdin-hez); a --env elsőbbséget élvez"
+  },
+  "cmd.deploy.opt.interruptible": {
+    "en": "Cheaper price; the server can be paused when demand rises",
+    "text": "Olcsóbb ár; a szerver szüneteltethető, ha nő a kereslet"
+  },
+  "cmd.deploy.opt.on-demand": {
+    "en": "Fixed price, never paused (the default)",
+    "text": "Rögzített ár, soha nem szüneteltetik (alapértelmezés)"
+  },
+  "cmd.deploy.opt.web-terminal": {
+    "en": "Also run a browser terminal on the server (only where the platform offers it; read it with `apidly terminal ID`)",
+    "text": "Böngészős terminált is futtat a szerveren (csak ahol a platform kínálja; olvassa be az `apidly terminal ID` paranccsal)"
+  },
+  "cmd.deploy.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap vagy other"
+  },
+  "cmd.deploy.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter vagy independent"
+  },
+  "cmd.deploy.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Állítsa high értékre, ha csak nagy megbízhatóságú gépeket szeretne használni"
+  },
+  "cmd.deploy.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "CPU-magok minimális száma, 1-től 512-ig"
+  },
+  "cmd.deploy.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "Minimális RAM GB-ban, 1-től 4096-ig"
+  },
+  "cmd.deploy.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Minimális letöltési sebesség Mbps-ben"
+  },
+  "cmd.deploy.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Minimális feltöltési sebesség Mbps-ben"
+  },
+  "cmd.deploy.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "Minimális CUDA főverzió, 11-től 30-ig"
+  },
+  "cmd.deploy.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Csak közvetlenül elérhető portú gépek"
+  },
+  "cmd.deploy.opt.fallback-plan": {
+    "en": "Plan slug or id to try when the main plan has no machine, repeatable (up to 2)",
+    "text": "Kipróbálandó csomag slug vagy azonosító, ha az elsődleges csomaghoz nincs gép, ismételhető (legfeljebb 2)"
+  },
+  "cmd.deploy.opt.volume": {
+    "en": "Persistent volume id to mount",
+    "text": "A csatolandó tartós kötet azonosítója"
+  },
+  "cmd.deploy.opt.mount": {
+    "en": "Mount path for --volume",
+    "text": "Csatolási útvonal a --volume kapcsolóhoz"
+  },
+  "cmd.deploy.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Használja újra, hogy az újrapróbálkozás biztonságos legyen (alapértelmezés: véletlen)"
+  },
+  "cmd.deploy.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Megvárja, hogy a szerver elérje a célállapotot"
+  },
+  "cmd.deploy.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Várakozási másodpercek a --wait kapcsolóval (alapértelmezés 600)"
+  },
+  "cmd.deploy.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Nem kér megerősítést"
+  },
+  "cmd.start.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Megvárja, hogy a szerver elérje a célállapotot"
+  },
+  "cmd.start.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Várakozási másodpercek a --wait kapcsolóval (alapértelmezés 600)"
+  },
+  "cmd.stop.opt.wait": {
+    "en": "Wait until the server reaches the target state",
+    "text": "Megvárja, hogy a szerver elérje a célállapotot"
+  },
+  "cmd.stop.opt.timeout": {
+    "en": "Seconds to wait with --wait (default 600)",
+    "text": "Várakozási másodpercek a --wait kapcsolóval (alapértelmezés 600)"
+  },
+  "cmd.stop.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Minden szerver (stop: a futók); felsorolja őket, és előbb rákérdez"
+  },
+  "cmd.stop.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "--all mellett: csak a legalább ennyi ideje létrehozott szerverek (30m, 2h, 1d)"
+  },
+  "cmd.stop.opt.yes": {
+    "en": "With --all: do not ask first",
+    "text": "--all mellett: ne kérdezzen előbb"
+  },
+  "cmd.reboot.opt.hard": {
+    "en": "Stop the server and start it again (the next minute job starts it), a cleaner restart; files, /workspace included, are kept",
+    "text": "A kiszolgáló leállítása és újraindítása (a következő percenkénti feladat indítja), tisztább újraindítás; a fájlok, a /workspace is, megmaradnak"
+  },
+  "cmd.destroy.opt.all": {
+    "en": "Every server (stop: the running ones); lists them and asks first",
+    "text": "Minden szerver (stop: a futók); felsorolja őket, és előbb rákérdez"
+  },
+  "cmd.destroy.opt.older-than": {
+    "en": "With --all: only servers created at least this long ago (30m, 2h, 1d)",
+    "text": "--all mellett: csak a legalább ennyi ideje létrehozott szerverek (30m, 2h, 1d)"
+  },
+  "cmd.destroy.opt.yes": {
+    "en": "Skip the typed confirmation",
+    "text": "Kihagyja a begépelt megerősítést"
+  },
+  "cmd.logs.opt.download": {
+    "en": "Save the last 1000 lines to a text file instead of printing",
+    "text": "Az utolsó 1000 sort szövegfájlba menti kiírás helyett"
+  },
+  "cmd.logs.opt.out": {
+    "en": "--download: file name (default ID-logs.txt)",
+    "text": "--download: fájlnév (alapértelmezés ID-logs.txt)"
+  },
+  "cmd.logs.opt.tail": {
+    "en": "Number of lines, 1 to 1000 (default 200)",
+    "text": "Sorok száma, 1-től 1000-ig (alapértelmezés 200)"
+  },
+  "cmd.logs.opt.follow": {
+    "en": "Keep printing new lines until Ctrl-C (with --since, older lines stay hidden)",
+    "text": "Új sorok kiírása a Ctrl-C lenyomásáig (--since esetén a régebbi sorok rejtve maradnak)"
+  },
+  "cmd.up.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "A legtöbb, amit egy futó óráért fizetne, USD, lemezzel együtt (például 0.50)"
+  },
+  "cmd.up.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Meddig kell: előre beárazva és automatikus leállítással (alapértelmezés 2, 0.25 és 720 között)"
+  },
+  "cmd.up.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Ne állítson be automatikus leállítást (addig fut, amíg le nem állítja)"
+  },
+  "cmd.up.opt.ssh-key": {
+    "en": "SSH key id for templates used over SSH (default: your only key)",
+    "text": "SSH-kulcs-azonosító az SSH-n használt sablonokhoz (alapértelmezés: az egyetlen kulcsa)"
+  },
+  "cmd.up.opt.label": {
+    "en": "Server label",
+    "text": "A szerver címkéje"
+  },
+  "cmd.up.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Ne várja meg, hogy a szerver fusson"
+  },
+  "cmd.up.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Ennyi másodpercig vár a szerverre (alapértelmezés 900)"
+  },
+  "cmd.up.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Nem kér megerősítést"
+  },
+  "cmd.deployments.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.deployments.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.deployments.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.deployments.opt.status": {
+    "en": "pending_approval, approved, provisioning, active, rejected, failed or cancelled",
+    "text": "pending_approval, approved, provisioning, active, rejected, failed vagy cancelled"
+  },
+  "cmd.exec.opt.identity": {
+    "en": "Private key file passed to ssh -i (running server)",
+    "text": "Az ssh -i kapcsolónak átadott privátkulcs-fájl (futó szerver)"
+  },
+  "cmd.exec.opt.print": {
+    "en": "Print the ssh command instead of running it (running server)",
+    "text": "Kiírja az ssh parancsot a futtatás helyett (futó szerver)"
+  },
+  "cmd.terminal.opt.show-password": {
+    "en": "Print the password in the table output (JSON output always includes it)",
+    "text": "Kiírja a jelszót a táblázatos kimenetben (a JSON-kimenet mindig tartalmazza)"
+  },
+  "cmd.save-image.opt.registry": {
+    "en": "Registry login to push to (`apidly registries` lists them)",
+    "text": "Registry-bejelentkezés, ahová feltölt (`apidly registries` listázza őket)"
+  },
+  "cmd.save-image.opt.name": {
+    "en": "Image name on that registry, without the host (for example myteam/my-model)",
+    "text": "A kép neve abban a registryben, gazdagép nélkül (például myteam/my-model)"
+  },
+  "cmd.save-image.opt.tag": {
+    "en": "Image tag (default latest)",
+    "text": "A kép címkéje (alapértelmezés latest)"
+  },
+  "cmd.save-image.opt.include-workspace": {
+    "en": "Also save the /workspace folder (usually large data; anyone who can pull the image can read it)",
+    "text": "A /workspace mappát is mentse (általában nagy adat; aki le tudja tölteni a képet, olvashatja)"
+  },
+  "cmd.save-image.opt.script": {
+    "en": "Print only the script (to read it or keep it)",
+    "text": "Csak a szkriptet írja ki (elolvasáshoz vagy megőrzéshez)"
+  },
+  "cmd.automation.opt.max-runtime-hours": {
+    "en": "Stop after this many hours (0.25 to 2160)",
+    "text": "Ennyi óra után leállít (0.25-től 2160-ig)"
+  },
+  "cmd.automation.opt.idle-threshold": {
+    "en": "GPU use below this percent (1 to 50) counts as idle",
+    "text": "Az ennél alacsonyabb százalékú (1-től 50-ig) GPU-használat tétlenségnek számít"
+  },
+  "cmd.automation.opt.idle-minutes": {
+    "en": "Minutes idle before stopping (10 to 1440)",
+    "text": "Tétlen percek a leállítás előtt (10-től 1440-ig)"
+  },
+  "cmd.automation.opt.destroy-at": {
+    "en": "Destroy at this time (ISO timestamp ending in Z)",
+    "text": "Ekkor semmisíti meg (Z-re végződő ISO időbélyeg)"
+  },
+  "cmd.automation.opt.stop-at": {
+    "en": "Stop the server at this time (ISO timestamp ending in Z; it must be at least a minute ahead)",
+    "text": "Ekkor állítja le a szervert (Z-re végződő ISO időbélyeg; legalább egy perccel a jövőben kell lennie)"
+  },
+  "cmd.automation.opt.stop-after-hours": {
+    "en": "Stop the server this many hours from now (same rule as --stop-at)",
+    "text": "Ennyi óra múlva állítja le a szervert (ugyanaz a szabály, mint a --stop-at)"
+  },
+  "cmd.automation.opt.spend-cap": {
+    "en": "Stop after this much spend in USD (0.10 and up)",
+    "text": "Leállít, ha ennyi USD-t költöttek el (0.10-től)"
+  },
+  "cmd.automation.opt.schedule-file": {
+    "en": "JSON {timezone, windows:[{days,start,stop,count?}]} (- for stdin)",
+    "text": "JSON {timezone, windows:[{days,start,stop,count?}]} (- az stdin-hez)"
+  },
+  "cmd.automation.opt.clear": {
+    "en": "Remove a rule: max-runtime, idle, destroy-at, stop-at, spend-cap or schedule",
+    "text": "Szabály eltávolítása: max-runtime, idle, destroy-at, stop-at, spend-cap vagy schedule"
+  },
+  "cmd.automation.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "group.SSH": {
+    "en": "SSH",
+    "text": "SSH"
+  },
+  "cmd.ssh-keys.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.ssh-keys.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.ssh-keys.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.ssh-keys.opt.name": {
+    "en": "Name for the new key (default: the key comment or file name)",
+    "text": "Az új kulcs neve (alapértelmezés: a kulcs megjegyzése vagy a fájlnév)"
+  },
+  "cmd.ssh-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.ssh.opt.print": {
+    "en": "Print the ssh command instead of running it",
+    "text": "Kiírja az ssh parancsot a futtatás helyett"
+  },
+  "cmd.ssh.opt.identity": {
+    "en": "Private key file passed to ssh -i",
+    "text": "Az ssh -i kapcsolónak átadott privátkulcs-fájl"
+  },
+  "cmd.scp.opt.print": {
+    "en": "Print the scp command instead of running it",
+    "text": "Kiírja az scp parancsot a futtatás helyett"
+  },
+  "cmd.scp.opt.identity": {
+    "en": "Private key file passed to scp -i",
+    "text": "Az scp -i kapcsolónak átadott privátkulcs-fájl"
+  },
+  "cmd.scp.opt.recursive": {
+    "en": "Copy directories",
+    "text": "Könyvtárakat másol"
+  },
+  "group.HTTPS addresses": {
+    "en": "HTTPS addresses",
+    "text": "HTTPS-címek"
+  },
+  "cmd.gateway.opt.public": {
+    "en": "With add: make the new address public (default: private)",
+    "text": "Az add mellett: az új címet nyilvánossá teszi (alapértelmezés: privát)"
+  },
+  "cmd.gateway.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "group.Plans and templates": {
+    "en": "Plans and templates",
+    "text": "Csomagok és sablonok"
+  },
+  "cmd.plans.opt.gpu": {
+    "en": "GPU model contains NAME (case-insensitive)",
+    "text": "A GPU-modell tartalmazza a NAME szöveget (kis- és nagybetűk nem számítanak)"
+  },
+  "cmd.plans.opt.gpus": {
+    "en": "Exactly N GPUs per server",
+    "text": "Pontosan N GPU szerverenként"
+  },
+  "cmd.plans.opt.tier": {
+    "en": "standard, performance or enterprise",
+    "text": "standard, performance vagy enterprise"
+  },
+  "cmd.plans.opt.min-vram": {
+    "en": "Minimum VRAM of each GPU in GB (filtered by the API)",
+    "text": "Az egyes GPU-k minimális VRAM-ja GB-ban (az API szűri)"
+  },
+  "cmd.plans.opt.min-ram": {
+    "en": "Minimum system RAM in GB (filtered by the API)",
+    "text": "Minimális rendszer-RAM GB-ban (az API szűri)"
+  },
+  "cmd.plans.opt.min-cpu": {
+    "en": "Minimum vCPUs (filtered by the API)",
+    "text": "Minimális vCPU-szám (az API szűri)"
+  },
+  "cmd.plans.opt.min-disk": {
+    "en": "Minimum disk in GB",
+    "text": "Minimális lemez GB-ban"
+  },
+  "cmd.plans.opt.max-price": {
+    "en": "Maximum price per hour in USD (filtered by the API)",
+    "text": "Maximális óradíj USD-ben (az API szűri)"
+  },
+  "cmd.plans.opt.region": {
+    "en": "na, eu, ap or other (filtered by the API)",
+    "text": "na, eu, ap vagy other (az API szűri)"
+  },
+  "cmd.plans.opt.hosting": {
+    "en": "datacenter, independent or any (filtered by the API)",
+    "text": "datacenter, independent vagy any (az API szűri)"
+  },
+  "cmd.plans.opt.min-perf": {
+    "en": "Minimum Apidly performance index, reference GPU = 100 (filtered by the API)",
+    "text": "Minimális Apidly teljesítményindex, referencia-GPU = 100 (az API szűri)"
+  },
+  "cmd.plans.opt.availability": {
+    "en": "available, limited or unavailable (filtered by the API)",
+    "text": "available, limited vagy unavailable (az API szűri)"
+  },
+  "cmd.plans.opt.available": {
+    "en": "Only plans that can be requested now",
+    "text": "Csak a most kérhető csomagok"
+  },
+  "cmd.plans.opt.sort": {
+    "en": "recommended (default), price (cheapest first), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus or name",
+    "text": "recommended (alapértelmezés), price (legolcsóbb elöl), perf, perf-per-dollar, vram, price-desc, ram, cpu, gpus vagy name"
+  },
+  "cmd.plans.opt.limit": {
+    "en": "Show at most N plans",
+    "text": "Legfeljebb N csomagot jelenít meg"
+  },
+  "cmd.templates.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.templates.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.templates.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.templates.opt.reason": {
+    "en": "report: malware, illegal, secrets or other",
+    "text": "report: malware, illegal, secrets vagy other"
+  },
+  "cmd.templates.opt.details": {
+    "en": "report: what you saw",
+    "text": "report: amit látott"
+  },
+  "cmd.templates.opt.file": {
+    "en": "JSON body for create/update (- for stdin)",
+    "text": "JSON-törzs a create/update parancshoz (- az stdin-hez)"
+  },
+  "cmd.templates.opt.name": {
+    "en": "Display name on a share link; save: the new template's name (default: the server's label)",
+    "text": "A megosztási hivatkozáson látható név; save: az új sablon neve (alapértelmezés: a szerver címkéje)"
+  },
+  "cmd.templates.opt.summary": {
+    "en": "save: a short summary of the new template",
+    "text": "save: az új sablon rövid összefoglalója"
+  },
+  "cmd.templates.opt.idempotency-key": {
+    "en": "save: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "save: Saját Idempotency-Key (az ezzel tett újrapróbálkozás sosem ismétlődik)"
+  },
+  "cmd.templates.opt.include-start-script": {
+    "en": "Let people who open the share link see the start script",
+    "text": "Lehetővé teszi, hogy a megosztási hivatkozást megnyitók lássák az indítási szkriptet"
+  },
+  "cmd.templates.opt.expires-days": {
+    "en": "Share link lifetime in days, 1 to 365 (default: no expiry)",
+    "text": "A megosztási hivatkozás élettartama napokban, 1-től 365-ig (alapértelmezés: nem jár le)"
+  },
+  "cmd.templates.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.benchmarks.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.benchmarks.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.benchmarks.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.benchmarks.opt.gpu": {
+    "en": "Only this GPU model (exact name)",
+    "text": "Csak ez a GPU-modell (pontos név)"
+  },
+  "cmd.gpus.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.gpus.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.gpus.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.regions.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.regions.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.regions.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.filters.opt.file": {
+    "en": "Filter set as JSON (- for stdin)",
+    "text": "Szűrőkészlet JSON-ként (- a stdinhez)"
+  },
+  "cmd.filters.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Saját Idempotency-Key (az ezzel ismételt kérés sosem fut le kétszer)"
+  },
+  "cmd.filters.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.watch.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "group.Reservations": {
+    "en": "Reservations",
+    "text": "Foglalások"
+  },
+  "cmd.reserve.opt.months": {
+    "en": "Term length: 1, 3 or 6",
+    "text": "Az időszak hossza: 1, 3 vagy 6"
+  },
+  "cmd.reserve.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Megerősíti, hogy elolvasta a foglalási feltételeket a konzolon"
+  },
+  "cmd.reserve.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Elfogad egy olyan időszakot, amely a gép elérhetősége után ér véget"
+  },
+  "cmd.reserve.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Elutasít, ha a végösszeg eltér ettől az USD-összegtől (alapértelmezés: az ajánlott végösszeg)"
+  },
+  "cmd.reserve.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Használja újra, hogy az újrapróbálkozás biztonságos legyen (alapértelmezés: véletlen)"
+  },
+  "cmd.reserve.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Nem kér megerősítést"
+  },
+  "cmd.extend.opt.months": {
+    "en": "Term to add: 1, 3 or 6",
+    "text": "A hozzáadandó időszak: 1, 3 vagy 6"
+  },
+  "cmd.extend.opt.accept-terms": {
+    "en": "Confirm you read the reservation terms in the console",
+    "text": "Megerősíti, hogy elolvasta a foglalási feltételeket a konzolon"
+  },
+  "cmd.extend.opt.accept-expiry": {
+    "en": "Accept a term that ends after the machine's availability",
+    "text": "Elfogad egy olyan időszakot, amely a gép elérhetősége után ér véget"
+  },
+  "cmd.extend.opt.expected-total": {
+    "en": "Refuse if the total differs from this USD amount (default: the quoted total)",
+    "text": "Elutasít, ha a végösszeg eltér ettől az USD-összegtől (alapértelmezés: az ajánlott végösszeg)"
+  },
+  "cmd.extend.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Használja újra, hogy az újrapróbálkozás biztonságos legyen (alapértelmezés: véletlen)"
+  },
+  "cmd.extend.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Nem kér megerősítést"
+  },
+  "cmd.reservations.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.reservations.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.reservations.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.reservations.opt.idempotency-key": {
+    "en": "cancel: reuse a key to make a retry safe",
+    "text": "cancel: használjon újra egy kulcsot, hogy az újrapróbálkozás biztonságos legyen"
+  },
+  "cmd.reservations.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.reservations.opt.status": {
+    "en": "pending, active, expired, ended_early, machine_failed or failed",
+    "text": "pending, active, expired, ended_early, machine_failed vagy failed"
+  },
+  "group.Server groups": {
+    "en": "Server groups",
+    "text": "Szervercsoportok"
+  },
+  "cmd.groups.opt.file": {
+    "en": "JSON body for create (- for stdin)",
+    "text": "JSON-törzs a create parancshoz (- az stdin-hez)"
+  },
+  "cmd.groups.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "group.Serverless endpoints": {
+    "en": "Serverless endpoints",
+    "text": "Serverless végpontok"
+  },
+  "cmd.endpoints.opt.file": {
+    "en": "JSON body for create/update; flags override it (- for stdin)",
+    "text": "JSON-törzs a create/update parancshoz; a kapcsolók felülírják (- az stdin-hez)"
+  },
+  "cmd.endpoints.opt.name": {
+    "en": "Endpoint name, up to 40 characters",
+    "text": "A végpont neve, legfeljebb 40 karakter"
+  },
+  "cmd.endpoints.opt.plan": {
+    "en": "Plan slug or id (create)",
+    "text": "Csomag slug vagy azonosító (create)"
+  },
+  "cmd.endpoints.opt.template": {
+    "en": "Template slug or id (create; update starts a rolling update)",
+    "text": "Sablon slug vagy azonosító (create)"
+  },
+  "cmd.endpoints.opt.disk": {
+    "en": "Disk in GB (create; default: the larger of plan minimum and template default; update starts a rolling update)",
+    "text": "Lemez GB-ban (create; alapértelmezés: a csomag minimuma és a sablon alapértéke közül a nagyobb)"
+  },
+  "cmd.endpoints.opt.clear": {
+    "en": "set-groups: remove all groups (one implicit group again)",
+    "text": "set-groups: minden csoport eltávolítása (újra egyetlen implicit csoport)"
+  },
+  "cmd.endpoints.opt.tail": {
+    "en": "Log lines per worker for `logs` (1-500, default 100)",
+    "text": "Naplósorok workerenként a `logs` parancshoz (1-500, alapértelmezés 100)"
+  },
+  "cmd.endpoints.opt.health-path": {
+    "en": "Health check path",
+    "text": "Állapotellenőrzési útvonal"
+  },
+  "cmd.endpoints.opt.cold-start-note": {
+    "en": "Note shown while a worker starts",
+    "text": "Megjegyzés, amely a worker indulása közben látszik"
+  },
+  "cmd.endpoints.opt.max-spend": {
+    "en": "Hourly spend cap in USD, or none",
+    "text": "Óránkénti költséglimit USD-ben vagy none"
+  },
+  "cmd.endpoints.opt.rate-limit": {
+    "en": "Proxy requests per minute for the endpoint, all keys together (1 to 1200), or none for the platform limit of 1200",
+    "text": "Proxy-kérések percenként az endpointra, az összes kulcs együtt (1 és 1200 között), vagy none a platform 1200-as korlátjához"
+  },
+  "cmd.endpoints.opt.auto-rollback": {
+    "en": "on: roll back by itself when a new worker fails its health check during a rolling update; off (default): the update pauses",
+    "text": "on: automatikus visszaállítás, ha egy új worker folyamatos frissítés közben nem megy át az állapot-ellenőrzésen; off (alapértelmezett): a frissítés szünetel"
+  },
+  "cmd.endpoints.opt.fallback-plan": {
+    "en": "Alternative plan slug or id, repeatable (up to 2)",
+    "text": "Tartalék csomag slug vagy azonosító, ismételhető (legfeljebb 2)"
+  },
+  "cmd.endpoints.opt.job-mode": {
+    "en": "sync or kit",
+    "text": "sync vagy kit"
+  },
+  "cmd.endpoints.opt.model-cache": {
+    "en": "Model cache: GB (10 to 1000) added to each worker's disk, billed as disk, with HF_HOME and MODEL_CACHE_DIR pointing there; off removes it (update starts a rolling update)",
+    "text": "Modellgyorsítótár: GB (10–1000) minden worker lemezéhez adva, lemezként számlázva, a HF_HOME és a MODEL_CACHE_DIR oda mutat; az off eltávolítja (az update fokozatos frissítést indít)"
+  },
+  "cmd.endpoints.opt.env": {
+    "en": "Environment variable KEY=VALUE, repeatable (create; on update it replaces all variables and starts a rolling update)",
+    "text": "KEY=VALUE környezeti változó, ismételhető (create)"
+  },
+  "cmd.endpoints.opt.env-file": {
+    "en": "Read KEY=VALUE lines from FILE (create, update)",
+    "text": "KEY=VALUE sorokat olvas a FILE fájlból (create)"
+  },
+  "cmd.endpoints.opt.region": {
+    "en": "na, eu, ap or other",
+    "text": "na, eu, ap vagy other"
+  },
+  "cmd.endpoints.opt.hosting": {
+    "en": "datacenter or independent",
+    "text": "datacenter vagy independent"
+  },
+  "cmd.endpoints.opt.reliability": {
+    "en": "Set to high to use only high-reliability machines",
+    "text": "Állítsa high értékre, ha csak nagy megbízhatóságú gépeket szeretne használni"
+  },
+  "cmd.endpoints.opt.min-cpu": {
+    "en": "Minimum CPU cores, 1 to 512",
+    "text": "CPU-magok minimális száma, 1-től 512-ig"
+  },
+  "cmd.endpoints.opt.min-ram": {
+    "en": "Minimum RAM in GB, 1 to 4096",
+    "text": "Minimális RAM GB-ban, 1-től 4096-ig"
+  },
+  "cmd.endpoints.opt.min-down": {
+    "en": "Minimum download Mbps",
+    "text": "Minimális letöltési sebesség Mbps-ben"
+  },
+  "cmd.endpoints.opt.min-up": {
+    "en": "Minimum upload Mbps",
+    "text": "Minimális feltöltési sebesség Mbps-ben"
+  },
+  "cmd.endpoints.opt.min-cuda": {
+    "en": "Minimum CUDA major, 11 to 30",
+    "text": "Minimális CUDA főverzió, 11-től 30-ig"
+  },
+  "cmd.endpoints.opt.direct-ports": {
+    "en": "Only machines with directly reachable ports",
+    "text": "Csak közvetlenül elérhető portú gépek"
+  },
+  "cmd.endpoints.opt.http-port": {
+    "en": "Port the worker listens on (1 to 65535)",
+    "text": "A port, amelyen a worker figyel (1-től 65535-ig)"
+  },
+  "cmd.endpoints.opt.min-workers": {
+    "en": "Workers kept running (0 to 10)",
+    "text": "Futva tartott workerek (0-tól 10-ig)"
+  },
+  "cmd.endpoints.opt.max-workers": {
+    "en": "Most workers at once (1 to 20)",
+    "text": "Egyszerre legfeljebb ennyi worker (1-től 20-ig)"
+  },
+  "cmd.endpoints.opt.idle-seconds": {
+    "en": "Idle seconds before a worker is released (60 to 86400)",
+    "text": "Tétlen másodpercek a worker felszabadítása előtt (60-tól 86400-ig)"
+  },
+  "cmd.endpoints.opt.target-concurrency": {
+    "en": "Requests one worker handles at once (1 to 256)",
+    "text": "Egy worker által egyszerre kezelt kérések (1-től 256-ig)"
+  },
+  "cmd.endpoints.opt.startup-seconds": {
+    "en": "Seconds a worker may take to become ready (120 to 7200)",
+    "text": "Másodpercek, amennyi időbe a workernek kerülhet, hogy elkészüljön (120-tól 7200-ig)"
+  },
+  "cmd.endpoints.opt.min-warm-workers": {
+    "en": "Workers kept warm (0 to 10)",
+    "text": "Melegen tartott workerek (0-tól 10-ig)"
+  },
+  "cmd.endpoints.opt.warm-percent": {
+    "en": "Extra warm capacity in percent (0 to 500)",
+    "text": "Extra meleg kapacitás százalékban (0-tól 500-ig)"
+  },
+  "cmd.endpoints.opt.max-queue-seconds": {
+    "en": "Longest a request may queue (0 to 120)",
+    "text": "A leghosszabb idő, amit egy kérés sorban állhat (0-tól 120-ig)"
+  },
+  "cmd.endpoints.opt.target-queue-seconds": {
+    "en": "Queue time the scaler aims for (1 to 120)",
+    "text": "A skálázó által célzott sorbanállási idő (1-től 120-ig)"
+  },
+  "cmd.endpoints.opt.job-timeout-seconds": {
+    "en": "Job timeout (10 to 3600)",
+    "text": "Feladat időtúllépése (10-től 3600-ig)"
+  },
+  "cmd.endpoints.opt.max-surge": {
+    "en": "New workers started above the wanted count during a rolling update (1 to 5)",
+    "text": "Új workerek, amelyek fokozatos frissítéskor a kívánt szám fölött indulnak (1–5)"
+  },
+  "cmd.endpoints.opt.range": {
+    "en": "Metrics window: 1h, 24h or 7d (default 24h)",
+    "text": "Metrikaablak: 1h, 24h vagy 7d (alapértelmezés 24h)"
+  },
+  "cmd.endpoints.opt.method": {
+    "en": "HTTP method for invoke (GET or POST)",
+    "text": "HTTP-metódus az invoke parancshoz (GET vagy POST)"
+  },
+  "cmd.endpoints.opt.data": {
+    "en": "Request body for invoke: text, @FILE or - for stdin",
+    "text": "Kéréstörzs az invoke parancshoz: szöveg, @FILE vagy - az stdin-hez"
+  },
+  "cmd.endpoints.opt.content-type": {
+    "en": "Content type of the body (default application/json)",
+    "text": "A törzs tartalomtípusa (alapértelmezés application/json)"
+  },
+  "cmd.endpoints.opt.openai": {
+    "en": "Send through the OpenAI-style base URL: PATH is relative to the worker's /v1",
+    "text": "OpenAI-stílusú alap URL-en küld: a PATH a worker /v1 útvonalához viszonyított"
+  },
+  "cmd.endpoints.opt.query": {
+    "en": "Query string for submit (without ?)",
+    "text": "Lekérdezési karakterlánc a submit parancshoz (? nélkül)"
+  },
+  "cmd.endpoints.opt.webhook": {
+    "en": "Send an endpoint.job.completed webhook when the job ends",
+    "text": "endpoint.job.completed webhookot küld, amikor a feladat befejeződik"
+  },
+  "cmd.endpoints.opt.cost": {
+    "en": "Load units of a job, 1 to 100",
+    "text": "A feladat terhelési egységei, 1-től 100-ig"
+  },
+  "cmd.endpoints.opt.priority": {
+    "en": "submit: priority -10 to 10 (default 0); waiting jobs with a higher priority go to a worker first. Write a negative value as --priority=-5",
+    "text": "submit: prioritás -10 és 10 között (alapértelmezés 0); a nagyobb prioritású várakozó jobok kerülnek először workerhez. Negatív értéket így írjon: --priority=-5"
+  },
+  "cmd.endpoints.opt.queue-ttl": {
+    "en": "submit: seconds the job may wait for a worker before it expires, 60 to 3600 (default 3600)",
+    "text": "submit: ennyi másodpercig várhat a job workerre, mielőtt lejár, 60 és 3600 között (alapértelmezés 3600)"
+  },
+  "cmd.endpoints.opt.result-ttl": {
+    "en": "submit: seconds the answer is kept, 60 to 86400 (default 86400)",
+    "text": "submit: ennyi másodpercig marad meg a válasz, 60 és 86400 között (alapértelmezés 86400)"
+  },
+  "cmd.endpoints.opt.status": {
+    "en": "Request log filter: all, 2xx, 4xx, 5xx or queued_out",
+    "text": "Kérésnapló-szűrő: all, 2xx, 4xx, 5xx vagy queued_out"
+  },
+  "cmd.endpoints.opt.kind": {
+    "en": "Request log filter: all, proxy or job",
+    "text": "Kérésnapló-szűrő: all, proxy vagy job"
+  },
+  "cmd.endpoints.opt.limit": {
+    "en": "Rows to return (jobs, requests)",
+    "text": "Visszaadandó sorok (jobs, requests)"
+  },
+  "cmd.endpoints.opt.before": {
+    "en": "Request log: rows older than this cursor",
+    "text": "Kérésnapló: az ennél a kurzornál régebbi sorok"
+  },
+  "cmd.endpoints.opt.csv": {
+    "en": "Request log as CSV text",
+    "text": "A kérésnapló CSV-szövegként"
+  },
+  "cmd.endpoints.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "group.Storage": {
+    "en": "Storage",
+    "text": "Tárhely"
+  },
+  "cmd.secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.volumes.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.volumes.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.volumes.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.volumes.opt.size": {
+    "en": "Size in GB, 10 to 2000",
+    "text": "Méret GB-ban, 10-től 2000-ig"
+  },
+  "cmd.volumes.opt.plan": {
+    "en": "GPU plan (id or slug) the volume is for: it is created on a machine that offers this plan, and servers with it run there",
+    "text": "GPU-csomag (azonosító vagy slug), amelyhez a kötet készül: olyan gépen jön létre, amely ezt a csomagot kínálja, és az ilyen szerverek ott futnak"
+  },
+  "cmd.volumes.opt.region": {
+    "en": "No longer used for create (a volume is placed by --plan)",
+    "text": "Létrehozáskor már nem használt (a kötetet a --plan helyezi el)"
+  },
+  "cmd.volumes.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.transfers.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.transfers.opt.frequency": {
+    "en": "schedule: hourly, daily (default) or weekly",
+    "text": "schedule: hourly, daily (alapértelmezett) vagy weekly"
+  },
+  "cmd.transfers.opt.weekday": {
+    "en": "schedule, weekly: sunday to saturday (or 0 to 6, 0 = Sunday), UTC",
+    "text": "schedule, weekly: sunday és saturday között (vagy 0–6, 0 = vasárnap), UTC"
+  },
+  "cmd.transfers.opt.hour": {
+    "en": "schedule, daily and weekly: hour of the day 0-23, UTC (daily without it: 24 hours after the last backup)",
+    "text": "schedule, daily és weekly: a nap órája 0-23, UTC (daily enélkül: 24 órával az utolsó mentés után)"
+  },
+  "cmd.transfers.opt.ends": {
+    "en": "schedule: no backup starts after this date and time (such as 2026-12-31T23:59:59Z)",
+    "text": "schedule: e dátum és időpont után nem indul mentés (például 2026-12-31T23:59:59Z)"
+  },
+  "cmd.transfers.opt.target": {
+    "en": "restore-backup: restore onto this server instead of the backup's own",
+    "text": "restore-backup: erre a szerverre állítsa vissza a mentés saját szervere helyett"
+  },
+  "cmd.transfers.opt.acknowledge-insecure-host": {
+    "en": "backup, restore: confirm that your cloud credentials may reach a server that is not on a data-centre host (needed only when the platform requires it)",
+    "text": "backup, restore: megerősíti, hogy a felhős hitelesítő adatai elérhetik azt a szervert, amely nem adatközponti gazdagépen van (csak akkor kell, ha a platform kéri)"
+  },
+  "cmd.cloud-connections.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.cloud-connections.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.cloud-connections.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.cloud-connections.opt.kind": {
+    "en": "s3 or b2",
+    "text": "s3 vagy b2"
+  },
+  "cmd.cloud-connections.opt.bucket": {
+    "en": "Bucket name",
+    "text": "Bucket neve"
+  },
+  "cmd.cloud-connections.opt.access-key-id": {
+    "en": "Access key id",
+    "text": "Hozzáférési kulcs azonosítója"
+  },
+  "cmd.cloud-connections.opt.endpoint": {
+    "en": "S3 endpoint URL (s3 only, required)",
+    "text": "S3 végpont URL-je (csak s3, kötelező)"
+  },
+  "cmd.cloud-connections.opt.region": {
+    "en": "S3 region (s3 only)",
+    "text": "S3 régió (csak s3)"
+  },
+  "cmd.cloud-connections.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.registries.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.registries.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.registries.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.registries.opt.username": {
+    "en": "Registry user name",
+    "text": "Regiszter-felhasználónév"
+  },
+  "cmd.registries.opt.rotate-token": {
+    "en": "update: read a new token from stdin",
+    "text": "update: az új tokent az stdin-ről olvassa"
+  },
+  "cmd.registries.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "group.Access": {
+    "en": "Access",
+    "text": "Hozzáférés"
+  },
+  "cmd.team.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.team.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.team.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.team.opt.permissions": {
+    "en": "role-create, role-update: comma-separated permission names (see `team roles`)",
+    "text": "role-create, role-update: vesszővel elválasztott jogosultságnevek (lásd `team roles`)"
+  },
+  "cmd.team.opt.description": {
+    "en": "role-create, role-update: short note, up to 200 characters",
+    "text": "role-create, role-update: rövid megjegyzés, legfeljebb 200 karakter"
+  },
+  "cmd.team.opt.role": {
+    "en": "invite: admin, member (default) or a custom role id",
+    "text": "invite: admin, member (alapértelmezés) vagy egy egyéni szerepkör azonosítója"
+  },
+  "cmd.team.opt.idempotency-key": {
+    "en": "invite: reuse a key to make a retry safe",
+    "text": "invite: használjon újra egy kulcsot, hogy az újrapróbálkozás biztonságos legyen"
+  },
+  "cmd.team.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.webhooks.opt.url": {
+    "en": "update: the new HTTPS address",
+    "text": "update: az új HTTPS-cím"
+  },
+  "cmd.webhooks.opt.active": {
+    "en": "update: on or off (off pauses deliveries)",
+    "text": "update: on vagy off (az off szünetelteti a kézbesítést)"
+  },
+  "cmd.webhooks.opt.events": {
+    "en": "Comma-separated event types (see `webhooks list`)",
+    "text": "Vesszővel elválasztott eseménytípusok (lásd `webhooks list`)"
+  },
+  "cmd.webhooks.opt.description": {
+    "en": "Short note, up to 120 characters",
+    "text": "Rövid megjegyzés, legfeljebb 120 karakter"
+  },
+  "cmd.webhooks.opt.limit": {
+    "en": "Deliveries to show, 1 to 100",
+    "text": "Megjelenítendő kézbesítések, 1-től 100-ig"
+  },
+  "cmd.webhooks.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.support.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.support.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.support.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.support.opt.status": {
+    "en": "Only open, pending or closed tickets",
+    "text": "Csak nyitott, függő vagy lezárt jegyek"
+  },
+  "cmd.support.opt.message": {
+    "en": "open: the text of the ticket (- reads stdin)",
+    "text": "open: a jegy szövege (- az stdin-ről olvas)"
+  },
+  "cmd.support.opt.category": {
+    "en": "open: ticket category",
+    "text": "open: a jegy kategóriája"
+  },
+  "cmd.support.opt.priority": {
+    "en": "open: low, normal or high",
+    "text": "open: low, normal vagy high"
+  },
+  "cmd.support.opt.server": {
+    "en": "open: a related server ID",
+    "text": "open: egy kapcsolódó szerver azonosítója"
+  },
+  "cmd.support.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.api-keys.opt.scope": {
+    "en": "read, servers or full (default full)",
+    "text": "read, servers vagy full (alapértelmezés full)"
+  },
+  "cmd.api-keys.opt.expires": {
+    "en": "Expiry: 30d, 12h, a date (2027-01-31) or an ISO timestamp",
+    "text": "Lejárat: 30d, 12h, dátum (2027-01-31) vagy ISO időbélyeg"
+  },
+  "cmd.api-keys.opt.allowed-ip": {
+    "en": "Only accept the key from this IP or CIDR, repeatable (up to 20)",
+    "text": "A kulcsot csak erről az IP-ről vagy CIDR-ről fogadja el, ismételhető (legfeljebb 20)"
+  },
+  "cmd.api-keys.opt.permission": {
+    "en": "Limit the key to this permission (for example servers.view), repeatable",
+    "text": "A kulcsot erre a jogosultságra korlátozza (például servers.view), ismételhető"
+  },
+  "cmd.api-keys.opt.endpoint": {
+    "en": "Bind the key to one serverless endpoint (ID): it can then only call that endpoint",
+    "text": "A kulcs egyetlen serverless végponthoz (ID) kötése: ezután csak azt hívhatja"
+  },
+  "cmd.api-keys.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.activity.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.activity.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.activity.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.activity.opt.category": {
+    "en": "signIn, team, keys, servers, billing or settings",
+    "text": "signIn, team, keys, servers, billing vagy settings"
+  },
+  "cmd.activity.opt.actor": {
+    "en": "Only this actor (a member user id or an API key id)",
+    "text": "Csak ez a szereplő (egy tag felhasználói azonosítója vagy egy API-kulcs azonosítója)"
+  },
+  "cmd.activity.opt.from": {
+    "en": "Start (inclusive)",
+    "text": "Kezdet (beleértve)"
+  },
+  "cmd.activity.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Vég (nem beleértve)"
+  },
+  "cmd.notifications.opt.limit": {
+    "en": "inbox: 1 to 100 (default 20)",
+    "text": "inbox: 1-től 100-ig (alapértelmezés 20)"
+  },
+  "cmd.notifications.opt.email": {
+    "en": "Email for this category: on or off",
+    "text": "E-mail ehhez a kategóriához: on vagy off"
+  },
+  "cmd.notifications.opt.in-app": {
+    "en": "In-app for this category: on or off",
+    "text": "Alkalmazáson belül ehhez a kategóriához: on vagy off"
+  },
+  "cmd.notifications.opt.webhook": {
+    "en": "Organization webhook for this category: on or off",
+    "text": "Szervezeti webhook ehhez a kategóriához: on vagy off"
+  },
+  "group.Billing": {
+    "en": "Billing",
+    "text": "Számlázás"
+  },
+  "cmd.usage.opt.from": {
+    "en": "Start (inclusive), 2026-11-01 or a timestamp",
+    "text": "Kezdet (beleértve), 2026-11-01 vagy időbélyeg"
+  },
+  "cmd.usage.opt.to": {
+    "en": "End (exclusive)",
+    "text": "Vég (nem beleértve)"
+  },
+  "cmd.usage.opt.by-day": {
+    "en": "Group by day instead of by server",
+    "text": "Szerver helyett nap szerint csoportosít"
+  },
+  "cmd.usage.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.usage.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.usage.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.ledger.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.ledger.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.ledger.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.ledger.opt.type": {
+    "en": "topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "topup, usage, refund, adjustment, subscription_credit, promo vagy reservation"
+  },
+  "cmd.ledger.opt.server": {
+    "en": "Only the charges and credits of this server",
+    "text": "Csak ennek a szervernek a terhelései és jóváírásai"
+  },
+  "cmd.ledger.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "Ettől a dátumtól vagy időponttól (beleértve), pl. 2026-11-01"
+  },
+  "cmd.ledger.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Ezen dátum vagy időpont előtt (nem beleértve)"
+  },
+  "cmd.ledger.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "PDF kimeneti fájl (alapértelmezés: apidly-statement-YYYY-MM.pdf vagy apidly-receipt-ID.pdf)"
+  },
+  "cmd.ledger.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "A PDF-címkék nyelve (nyelvkód, például de; angol, ha a PDF betűtípusa nem tudja megrajzolni őket)"
+  },
+  "cmd.invoices.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.invoices.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.invoices.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.invoices.opt.kind": {
+    "en": "topup, subscription or statement",
+    "text": "topup, subscription vagy statement"
+  },
+  "cmd.invoices.opt.from": {
+    "en": "From this date or date-time (inclusive), e.g. 2026-11-01",
+    "text": "Ettől a dátumtól vagy időponttól (beleértve), pl. 2026-11-01"
+  },
+  "cmd.invoices.opt.to": {
+    "en": "Before this date or date-time (exclusive)",
+    "text": "Ezen dátum vagy időpont előtt (nem beleértve)"
+  },
+  "cmd.statements.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.statements.opt.all": {
+    "en": "Follow every page",
+    "text": "Minden oldalt követ"
+  },
+  "cmd.statements.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.statements.opt.csv": {
+    "en": "show: print the CSV download",
+    "text": "show: kiírja a CSV-letöltést"
+  },
+  "cmd.statements.opt.pdf": {
+    "en": "show: save the statement as a PDF file",
+    "text": "show: a kivonatot PDF-fájlként menti"
+  },
+  "cmd.statements.opt.out": {
+    "en": "PDF output file (default: apidly-statement-YYYY-MM.pdf or apidly-receipt-ID.pdf)",
+    "text": "PDF kimeneti fájl (alapértelmezés: apidly-statement-YYYY-MM.pdf vagy apidly-receipt-ID.pdf)"
+  },
+  "cmd.statements.opt.lang": {
+    "en": "PDF label language (a locale code such as de; English when the PDF font cannot draw it)",
+    "text": "A PDF-címkék nyelve (nyelvkód, például de; angol, ha a PDF betűtípusa nem tudja megrajzolni őket)"
+  },
+  "cmd.topup.opt.accept-terms": {
+    "en": "Confirm the express request and acknowledgement the console asks for",
+    "text": "Megerősíti a konzol által kért kifejezett kérést és tudomásulvételt"
+  },
+  "cmd.topup.opt.idempotency-key": {
+    "en": "Reuse to make a retry safe (default: random)",
+    "text": "Használja újra, hogy az újrapróbálkozás biztonságos legyen (alapértelmezés: véletlen)"
+  },
+  "cmd.budget.opt.monthly": {
+    "en": "Monthly budget in USD, or none",
+    "text": "Havi költségkeret USD-ben vagy none"
+  },
+  "cmd.budget.opt.alert": {
+    "en": "Comma-separated percent levels from 50, 80, 100",
+    "text": "Vesszővel elválasztott százalékos szintek az 50, 80, 100 közül"
+  },
+  "cmd.budget.opt.hard-stop": {
+    "en": "Stop servers when the budget is reached",
+    "text": "Leállítja a szervereket, amikor a költségkeret elérte a határt"
+  },
+  "cmd.budget.opt.no-hard-stop": {
+    "en": "Only alert at the budget",
+    "text": "Csak a költségkeretnél riaszt"
+  },
+  "cmd.budget.opt.confirm-hard-stop": {
+    "en": "Acknowledge that a hard stop stops running servers",
+    "text": "Megerősíti, hogy a kemény leállítás leállítja a futó szervereket"
+  },
+  "cmd.budget.opt.low-balance": {
+    "en": "Warn when the balance falls below this many USD, or none",
+    "text": "Figyelmeztet, ha az egyenleg ennyi USD alá esik, vagy none"
+  },
+  "cmd.billing-details.summary": {
+    "en": "Show or change the billing name, address and tax ID",
+    "text": "Megjeleníti vagy módosítja a számlázási nevet, címet és adóazonosítót"
+  },
+  "cmd.billing-details.opt.name": {
+    "en": "Billing name",
+    "text": "Számlázási név"
+  },
+  "cmd.billing-details.opt.line1": {
+    "en": "Address line 1",
+    "text": "Cím, 1. sor"
+  },
+  "cmd.billing-details.opt.line2": {
+    "en": "Address line 2",
+    "text": "Cím, 2. sor"
+  },
+  "cmd.billing-details.opt.city": {
+    "en": "City",
+    "text": "Város"
+  },
+  "cmd.billing-details.opt.state": {
+    "en": "State or region",
+    "text": "Állam vagy régió"
+  },
+  "cmd.billing-details.opt.postal-code": {
+    "en": "Postal code",
+    "text": "Irányítószám"
+  },
+  "cmd.billing-details.opt.country": {
+    "en": "Country code",
+    "text": "Országkód"
+  },
+  "cmd.billing-details.opt.tax-id": {
+    "en": "Tax or VAT id",
+    "text": "Adó- vagy ÁFA-azonosító"
+  },
+  "cmd.billing-details.opt.file": {
+    "en": "JSON with the fields to change (- for stdin)",
+    "text": "JSON a módosítandó mezőkkel (- az stdin-hez)"
+  },
+  "cmd.invoice.opt.out": {
+    "en": "Output file (default: apidly-invoice-ID.html; - prints it)",
+    "text": "Kimeneti fájl (alapértelmezés: apidly-invoice-ID.html; - kiírja)"
+  },
+  "cmd.invoice.opt.lang": {
+    "en": "Label language (a locale code such as de)",
+    "text": "A címkék nyelve (nyelvkód, például de)"
+  },
+  "cmd.export.opt.group-by": {
+    "en": "usage: how rows are grouped (default instance)",
+    "text": "usage: hogyan csoportosítja a sorokat (alapértelmezés instance)"
+  },
+  "cmd.export.opt.type": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit, promo or reservation",
+    "text": "ledger: topup, usage, refund, adjustment, subscription_credit, promo vagy reservation"
+  },
+  "cmd.export.opt.category": {
+    "en": "activity: signIn, team, keys, servers, billing or settings",
+    "text": "activity: signIn, team, keys, servers, billing vagy settings"
+  },
+  "cmd.export.opt.actor": {
+    "en": "activity: a member user id or an API key id",
+    "text": "activity: egy tag felhasználói azonosítója vagy egy API-kulcs azonosítója"
+  },
+  "cmd.export.opt.from": {
+    "en": "Start (inclusive), e.g. 2026-11-01",
+    "text": "Kezdet (beleértve), pl. 2026-11-01"
+  },
+  "cmd.export.opt.to": {
+    "en": "End (usage and ledger: exclusive; activity: last day)",
+    "text": "Vég (usage és ledger: nem beleértve; activity: utolsó nap)"
+  },
+  "cmd.export.opt.out": {
+    "en": "Output file (default: prints the file)",
+    "text": "Kimeneti fájl (alapértelmezés: kiírja a fájlt)"
+  },
+  "cmd.refund.opt.reason": {
+    "en": "Why, 10 to 2000 characters",
+    "text": "Miért, 10–2000 karakter"
+  },
+  "cmd.refund.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Saját Idempotency-Key (az ezzel ismételt kérés sosem fut le kétszer)"
+  },
+  "cmd.refund.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "h.output": {
+    "en": "Lists, pages and output",
+    "text": "Listák, oldalak és kimenet"
+  },
+  "p.output.pages": {
+    "en": "Every list command takes `--limit N` (default 50), `--all` to follow every page, and `--cursor C` to continue from a `nextCursor`. When a list is cut short the command says so on stderr.",
+    "text": "Minden listázó parancs fogadja a `--limit N` (alapértelmezés 50), a `--all` (minden oldal követése) és a `--cursor C` (folytatás egy `nextCursor` értéktől) kapcsolót. Ha egy lista csonkolva van, a parancs ezt a stderr-en jelzi."
+  },
+  "p.output.formats": {
+    "en": "`--output table` is the default. `--output json` (or `--json`) prints the API's own JSON, including `nextCursor`. `--output yaml` prints the same data as YAML. Errors go to stderr, as JSON when the output is not a table. Exit code `0` is success, `1` a failure, `2` a typing mistake, `3` from `apidly plan --detailed-exitcode` when applying would change something, and `130` when Ctrl-C interrupted a wait (the server is left as it is).",
+    "text": "Az `--output table` az alapértelmezés. Az `--output json` (vagy `--json`) az API saját JSON-ját írja ki, a `nextCursor` értékkel együtt. Az `--output yaml` ugyanazokat az adatokat YAML-ként írja ki. A hibák a stderr-re mennek, JSON-ként, ha a kimenet nem táblázat. A `0` kilépési kód siker, az `1` hiba, a `2` elírás, a `3` az `apidly plan --detailed-exitcode` parancstól jön, ha az alkalmazás változtatna valamin, a `130` pedig azt jelzi, hogy a Ctrl-C megszakított egy várakozást (a szerver változatlan marad)."
+  },
+  "h.completion": {
+    "en": "Shell completion",
+    "text": "Shell-kiegészítés"
+  },
+  "p.completion": {
+    "en": "Generated from the same command table, so new commands and flags appear without any change to the scripts.",
+    "text": "Ugyanabból a parancstáblából generálódik, így az új parancsok és kapcsolók a szkriptek módosítása nélkül megjelennek."
+  },
+  "h.errors": {
+    "en": "Errors",
+    "text": "Hibák"
+  },
+  "p.errors.intro": {
+    "en": "Every API error prints the API's own sentence, the error code, a `Next:` line with the command to run where there is one, a help link when the API sends one, and the request id to quote to support. `--debug` also prints the raw response (address, status, headers and body). An unknown command suggests the closest one.",
+    "text": "Minden API-hiba kiírja az API saját mondatát, a hibakódot, egy `Next:` sort a futtatandó paranccsal, ha van ilyen, egy súgóhivatkozást, ha az API küld, és a kérés azonosítóját, amelyet megadhat a supportnak. A `--debug` a nyers választ is kiírja (cím, állapot, fejlécek és törzs). Ismeretlen parancsnál a legközelebbit javasolja."
+  },
+  "li.errors.key": {
+    "en": "Key missing or rejected: run `apidly init`.",
+    "text": "Hiányzó vagy elutasított kulcs: futtassa az `apidly init` parancsot."
+  },
+  "li.errors.balance": {
+    "en": "Balance too low: the message links to the billing page in the console. See [billing and balance](/docs/billing-and-balance).",
+    "text": "Túl alacsony egyenleg: az üzenet a konzol számlázási oldalára hivatkozik. Lásd a [számlázás és egyenleg](/docs/billing-and-balance) oldalt."
+  },
+  "li.errors.rate": {
+    "en": "Too many requests: the message says how many seconds to wait. Limits are in the [API reference](/docs/api-reference#rate-limits).",
+    "text": "Túl sok kérés: az üzenet megmondja, hány másodpercet kell várni. A korlátok az [API-referenciában](/docs/api-reference#kérésszám-korlátok) vannak."
+  },
+  "p.errors.delete": {
+    "en": "Deleting a server needs a key created by an owner or admin.",
+    "text": "Egy szerver törléséhez tulajdonos vagy adminisztrátor által létrehozott kulcs kell."
+  },
+  "h.settings": {
+    "en": "Settings",
+    "text": "Beállítások"
+  },
+  "p.settings": {
+    "en": "`APIDLY_API_KEY` overrides the saved key. `--api-url`, `APIDLY_API_URL` or `apidly config set api-url URL` sets the address of the service, for example when you use your own domain.",
+    "text": "Az `APIDLY_API_KEY` felülírja a mentett kulcsot. Az `--api-url`, az `APIDLY_API_URL` vagy az `apidly config set api-url URL` beállítja a szolgáltatás címét, például ha saját tartományt használ."
+  },
+  "p.settings.sdks": {
+    "en": "For code instead of a shell, see the [SDKs](/docs/sdks).",
+    "text": "Ha shell helyett kódra van szüksége, lásd az [SDK-kat](/docs/sdks)."
+  },
+  "cmd.ledger.opt.type.off": {
+    "en": "topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "topup, usage, refund, adjustment, subscription_credit vagy promo"
+  },
+  "cmd.export.opt.type.off": {
+    "en": "ledger: topup, usage, refund, adjustment, subscription_credit or promo",
+    "text": "ledger: topup, usage, refund, adjustment, subscription_credit vagy promo"
+  },
+  "cmd.recreate.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "A begépelt megerősítés kihagyása (terminálon kívül szükséges)"
+  },
+  "cmd.recycle.opt.yes": {
+    "en": "Skip the typed confirmation (needed when not run in a terminal)",
+    "text": "A begépelt megerősítés kihagyása (terminálon kívül szükséges)"
+  },
+  "cmd.clone.summary": {
+    "en": "Launch a copy of a server: same plan, template, disk, keys, variables and tags",
+    "text": "Szerver másolatának indítása: ugyanaz a csomag, sablon, lemez, kulcsok, változók és címkék"
+  },
+  "cmd.deployments.opt.label": {
+    "en": "again: a label for the new server (default: the same)",
+    "text": "again: az új szerver neve (alapértelmezés: ugyanaz)"
+  },
+  "cmd.deployments.opt.idempotency-key": {
+    "en": "again: your own Idempotency-Key (a retry with it never repeats)",
+    "text": "again: saját Idempotency-Key (az ezzel tett újrapróbálkozás sosem ismétlődik)"
+  },
+  "cmd.automation.opt.weeks": {
+    "en": "calendar: how many weeks ahead (1 to 12, default 4)",
+    "text": "calendar: hány hétre előre (1–12, alapértelmezés 4)"
+  },
+  "cmd.automation.opt.out": {
+    "en": "calendar: write to this file (default: print it)",
+    "text": "calendar: írás ebbe a fájlba (alapértelmezés: kiírás)"
+  },
+  "cmd.clone.opt.label": {
+    "en": "Label of the copy (default: \"<label> copy\")",
+    "text": "A másolat neve (alapértelmezés: \"<label> copy\")"
+  },
+  "cmd.clone.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Saját Idempotency-Key (az ezzel tett újrapróbálkozás sosem ismétlődik)"
+  },
+  "cmd.usage.opt.by": {
+    "en": "Group by instance, day, gpu, member, template, tag (a server with several tags counts under each) or api-key (the key each server was launched with)",
+    "text": "Csoportosítás: instance, day, gpu, member, template, tag (a több címkés szerver mindegyik alatt szerepel) vagy api-key (a kulcs, amellyel az egyes szervereket elindították)"
+  },
+  "cmd.profile.summary": {
+    "en": "Show or change your display name, language and time zone",
+    "text": "A megjelenített név, a nyelv és az időzóna megtekintése vagy módosítása"
+  },
+  "cmd.org.opt.ssh-key": {
+    "en": "defaults: SSH key preselected on every launch, repeatable; none = no key, unset = not chosen",
+    "text": "defaults: minden indításnál előre kiválasztott SSH-kulcs, ismételhető; none = nincs kulcs, unset = nincs kiválasztva"
+  },
+  "cmd.org.opt.auto-stop": {
+    "en": "defaults: stop new servers after HOURS of running (1 to 720); none = no automatic stop, unset = not chosen",
+    "text": "defaults: az új szerverek leállítása HOURS óra futás után (1–720); none = nincs automatikus leállítás, unset = nincs kiválasztva"
+  },
+  "cmd.org.opt.region": {
+    "en": "defaults: preferred region for plan suggestions (na, eu, ap, other); any = no preference",
+    "text": "defaults: előnyben részesített régió a csomagjavaslatokhoz (na, eu, ap, other); any = nincs preferencia"
+  },
+  "cmd.profile.opt.name": {
+    "en": "set: display name (1 to 80 characters)",
+    "text": "set: megjelenített név (1–80 karakter)"
+  },
+  "cmd.profile.opt.locale": {
+    "en": "set: language of mail, for example de or pt-BR",
+    "text": "set: az e-mailek nyelve, például de vagy pt-BR"
+  },
+  "cmd.profile.opt.time-zone": {
+    "en": "set: IANA time zone for dates in mail (Europe/Berlin), or utc",
+    "text": "set: IANA-időzóna az e-mailek dátumaihoz (Europe/Berlin), vagy utc"
+  },
+  "cmd.servers.opt.clear": {
+    "en": "note: remove the note",
+    "text": "note: a jegyzet törlése"
+  },
+  "cmd.sub-accounts.summary": {
+    "en": "List, create, limit, pause, resume and close sub-accounts of your organization",
+    "text": "A szervezete alfiókjainak listázása, létrehozása, korlátozása, szüneteltetése, folytatása és lezárása"
+  },
+  "cmd.credit-transfers.summary": {
+    "en": "Move paid credit between your organization and its sub-accounts",
+    "text": "Fizetett egyenleg mozgatása a szervezete és alfiókjai között"
+  },
+  "cmd.sign-ins.summary": {
+    "en": "Your recent sign-ins: time, method, network and device family (needs a full key)",
+    "text": "Legutóbbi bejelentkezései: idő, mód, hálózat és eszköztípus (full kulcs kell hozzá)"
+  },
+  "cmd.networks.summary": {
+    "en": "Networks your organization was used from in the last 90 days",
+    "text": "Hálózatok, amelyekről a szervezetét az elmúlt 90 napban használták"
+  },
+  "cmd.sub-accounts.opt.limit": {
+    "en": "create, set: monthly spending limit in US dollars, or none",
+    "text": "create, set: havi költési korlát amerikai dollárban, vagy none"
+  },
+  "cmd.sub-accounts.opt.name": {
+    "en": "set: new name",
+    "text": "set: új név"
+  },
+  "cmd.credit-transfers.opt.note": {
+    "en": "to, from: note on both statements (up to 200 characters)",
+    "text": "to, from: megjegyzés mindkét kivonaton (legfeljebb 200 karakter)"
+  },
+  "cmd.sub-accounts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.credit-transfers.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.credit-transfers.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Saját Idempotency-Key (az ezzel ismételt kérés sosem fut le kétszer)"
+  },
+  "cmd.webhooks.opt.format": {
+    "en": "json (signed envelope, default), slack, discord or teams (a short message posted to that app's incoming-webhook URL, no signature)",
+    "text": "json (aláírt boríték, alapértelmezett), slack, discord vagy teams (rövid üzenet az alkalmazás bejövő webhookjának URL-jére, aláírás nélkül)"
+  },
+  "cmd.promo.summary": {
+    "en": "Redeem a promo code (promotional credit, never refundable)",
+    "text": "Promóciós kód beváltása (promóciós jóváírás, soha nem visszatéríthető)"
+  },
+  "cmd.run.summary": {
+    "en": "Run an open model by name: we pick the template, the GPU and the disk, show the price, then start it",
+    "text": "Nyílt modell futtatása név alapján: kiválasztjuk a sablont, a GPU-t és a lemezt, megmutatjuk az árat, majd elindítjuk"
+  },
+  "cmd.run.opt.budget": {
+    "en": "Most to pay per running hour, USD, disk included (for example 0.50)",
+    "text": "A legtöbb, amit egy futó óráért fizetne, USD, lemezzel együtt (például 0.50)"
+  },
+  "cmd.run.opt.hours": {
+    "en": "How long you need it: priced up front and the automatic stop (default 2, 0.25 to 720)",
+    "text": "Meddig kell: előre beárazva és automatikus leállítással (alapértelmezés 2, 0.25 és 720 között)"
+  },
+  "cmd.run.opt.no-auto-stop": {
+    "en": "Do not set the automatic stop (it runs until you stop it)",
+    "text": "Ne állítson be automatikus leállítást (addig fut, amíg le nem állítja)"
+  },
+  "cmd.run.opt.label": {
+    "en": "Server label",
+    "text": "A szerver címkéje"
+  },
+  "cmd.run.opt.detach": {
+    "en": "Do not wait for the server to run",
+    "text": "Ne várja meg, hogy a szerver fusson"
+  },
+  "cmd.run.opt.timeout": {
+    "en": "Seconds to wait for the server (default 900)",
+    "text": "Ennyi másodpercig vár a szerverre (alapértelmezés 900)"
+  },
+  "cmd.run.opt.yes": {
+    "en": "Do not ask for confirmation",
+    "text": "Nem kér megerősítést"
+  },
+  "cmd.endpoints.opt.session": {
+    "en": "invoke: sticky session; calls with the same ID reach the same worker (X-Session-Id)",
+    "text": "invoke: állandó munkamenet; az azonos azonosítójú hívások ugyanahhoz a workerhez jutnak (X-Session-Id)"
+  },
+  "cmd.deploy.opt.self-stop": {
+    "en": "Give the server a key (GPU_SERVER_KEY) that can only stop or destroy this server, so a script can end it when done",
+    "text": "Kulcsot (GPU_SERVER_KEY) ad a szervernek, amely csak leállítani vagy törölni tudja ezt a szervert, így egy szkript a végén leállíthatja"
+  },
+  "cmd.endpoints.opt.keep-env": {
+    "en": "update: keep this stored variable as it is, repeatable (its value is never shown again); variables not kept and not in --env are removed",
+    "text": "update: ezt a tárolt változót változatlanul megtartja, ismételhető (az értéke soha többé nem jelenik meg); a meg nem tartott és a --env-ben sem szereplő változók törlődnek"
+  },
+  "cmd.endpoints.opt.keep-other-env": {
+    "en": "update: keep every stored variable not named in --env/--env-file, so you change one value without sending the others",
+    "text": "update: megtart minden tárolt változót, amely nem szerepel a --env/--env-file-ban, így egy értéket módosíthat a többi elküldése nélkül"
+  },
+  "cmd.api-keys.opt.name": {
+    "en": "update: the new name",
+    "text": "update: az új név"
+  },
+  "cmd.api-keys.opt.any-ip": {
+    "en": "update: remove the IP allowlist",
+    "text": "update: az engedélyezett IP-címek listájának eltávolítása"
+  },
+  "cmd.api-keys.opt.grace": {
+    "en": "rotate: how long the old secret keeps working: 0 (default, revoked at once), 30m, 1h ... up to 24h",
+    "text": "rotate: meddig működik még a régi titok: 0 (alapértelmezés, azonnal visszavonva), 30m, 1h ... legfeljebb 24h"
+  },
+  "cmd.api-keys.opt.monthly-limit": {
+    "en": "create, limit: monthly spending limit in USD over the servers and endpoints launched with the key (none removes it). At the limit new launches and starts with the key are refused; running servers are not stopped",
+    "text": "create, limit: havi költési korlát USD-ben a kulccsal indított szerverekre és endpointokra (a none törli). A korlát elérésekor a kulccsal indított új indításokat elutasítjuk; a futó szerverek nem állnak le"
+  },
+  "cmd.endpoints.opt.model": {
+    "en": "create: a model id (Hub id, model page address or slug) instead of --plan/--template/--disk; the server picks them",
+    "text": "create: modellazonosító (Hub-azonosító, modelloldal címe vagy slugja) a --plan/--template/--disk helyett; a szerver választja ki őket"
+  },
+  "cmd.endpoints.opt.hf-token-secret": {
+    "en": "create --model: name of a stored secret holding a Hub access token, for a gated model",
+    "text": "create --model: egy mentett titok neve Hub hozzáférési tokennel, korlátozott hozzáférésű modellhez"
+  },
+  "cmd.endpoints.opt.dry-run": {
+    "en": "create --model: show the GPU, disk and hourly price that would be chosen, without creating anything",
+    "text": "create --model: megmutatja a választandó GPU-t, lemezt és óradíjat, anélkül hogy bármit létrehozna"
+  },
+  "cmd.schedule.summary": {
+    "en": "Schedule one action for a set time: start, stop or delete a server, or launch a saved request again",
+    "text": "Egy művelet ütemezése adott időpontra: szerver indítása, leállítása vagy törlése, vagy egy mentett kérés újraindítása"
+  },
+  "cmd.scoped-secrets.summary": {
+    "en": "List, set or delete secrets that only one template or endpoint can use (values are write-only)",
+    "text": "Csak egy sablon vagy végpont által használható titkok listázása, beállítása vagy törlése (az értékek csak írhatók)"
+  },
+  "cmd.schedule.opt.at": {
+    "en": "When: an ISO 8601 time with a zone, or +30m, +3h, +2d from now",
+    "text": "Mikor: ISO 8601 időpont zónával, vagy +30m, +3h, +2d mostantól"
+  },
+  "cmd.schedule.opt.tz": {
+    "en": "Time zone the console shows the time in (default: this computer's)",
+    "text": "Időzóna, amelyben a konzol az időt mutatja (alapértelmezés: ennek a gépnek a zónája)"
+  },
+  "cmd.schedule.opt.label": {
+    "en": "launch: name of the new server",
+    "text": "launch: az új szerver neve"
+  },
+  "cmd.schedule.opt.server": {
+    "en": "ls: only this server",
+    "text": "ls: csak ez a szerver"
+  },
+  "cmd.schedule.opt.status": {
+    "en": "ls: only this status",
+    "text": "ls: csak ez az állapot"
+  },
+  "cmd.scoped-secrets.opt.template": {
+    "en": "Only launches of this template can use it",
+    "text": "Csak ennek a sablonnak az indításai használhatják"
+  },
+  "cmd.scoped-secrets.opt.endpoint": {
+    "en": "Only workers of this endpoint can use it",
+    "text": "Csak ennek a végpontnak a workerei használhatják"
+  },
+  "cmd.schedule.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.scoped-secrets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.schedule.opt.idempotency-key": {
+    "en": "Your own Idempotency-Key (a retry with it never repeats)",
+    "text": "Saját Idempotency-Key (az ezzel ismételt kérés sosem fut le kétszer)"
+  },
+  "cmd.alerts.summary": {
+    "en": "Notify-only alerts: GPU idle, disk or GPU memory full, server stopped, spend today",
+    "text": "Csak értesítő riasztások: tétlen GPU, megtelt lemez vagy GPU-memória, leállt szerver, mai költés"
+  },
+  "cmd.alerts.opt.server": {
+    "en": "One server (default: every server of the organization)",
+    "text": "Egy szerver (alapértelmezés: a szervezet összes szervere)"
+  },
+  "cmd.alerts.opt.percent": {
+    "en": "gpu_idle: under this (1-50); disk_full, gpu_memory: at or above (50-99)",
+    "text": "gpu_idle: ez alatt (1-50); disk_full, gpu_memory: ezen vagy e fölött (50-99)"
+  },
+  "cmd.alerts.opt.minutes": {
+    "en": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 or 1440",
+    "text": "gpu_idle: 10, 15, 30, 60, 120, 240, 480, 720 vagy 1440"
+  },
+  "cmd.alerts.opt.amount": {
+    "en": "spend_today: US dollars",
+    "text": "spend_today: amerikai dollárban"
+  },
+  "cmd.alerts.opt.enabled": {
+    "en": "on or off",
+    "text": "on vagy off"
+  },
+  "cmd.alerts.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.plan.summary": {
+    "en": "Show what `apidly apply` would create, change or leave for an apidly.yaml file, and the price; changes nothing",
+    "text": "Megmutatja, mit hozna létre, módosítana vagy hagyna meg az `apidly apply` egy apidly.yaml fájl alapján, és az árat; semmit sem módosít"
+  },
+  "cmd.apply.summary": {
+    "en": "Create and change what an apidly.yaml file describes, after showing the plan and asking",
+    "text": "Létrehozza és módosítja, amit egy apidly.yaml fájl leír, miután megmutatta a tervet és rákérdezett"
+  },
+  "cmd.plan.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "A fájl (alapértelmezés: apidly.yaml ebben a mappában; - a stdinhez)"
+  },
+  "cmd.apply.opt.file": {
+    "en": "The file (default apidly.yaml in this folder; - for stdin)",
+    "text": "A fájl (alapértelmezés: apidly.yaml ebben a mappában; - a stdinhez)"
+  },
+  "cmd.plan.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Elutasítja, ha az újonnan létrejövő óránként ennél több amerikai dollárba kerül"
+  },
+  "cmd.apply.opt.max-hourly-usd": {
+    "en": "Refuse when what would be created costs more than this many US dollars per hour",
+    "text": "Elutasítja, ha az újonnan létrejövő óránként ennél több amerikai dollárba kerül"
+  },
+  "cmd.plan.opt.prune": {
+    "en": "Show the servers of this stack that are no longer in the file as deleted",
+    "text": "Törlésre jelöltként mutatja a stack azon szervereit, amelyek már nincsenek a fájlban"
+  },
+  "cmd.plan.opt.detailed-exitcode": {
+    "en": "Exit with code 3 when apply would change something, 0 when it has nothing to do (1 is a failure, 2 a typing mistake)",
+    "text": "Kilépés 3-as kóddal, ha az apply változtatna valamit, és 0-val, ha nincs teendője (1 hiba, 2 elírás)"
+  },
+  "cmd.apply.opt.prune": {
+    "en": "Also destroy the servers that carry this stack's tag but are no longer in the file",
+    "text": "Megsemmisíti azokat a szervereket is, amelyek a stack címkéjét viselik, de már nincsenek a fájlban"
+  },
+  "cmd.apply.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.export.opt.stack": {
+    "en": "stack: the stack name to write (default main); servers of other stacks are left out",
+    "text": "stack: a kiírandó stack neve (alapértelmezés main); más stackek szerverei kimaradnak"
+  },
+  "cmd.volumes.opt.url": {
+    "en": "import: a public https:// address to download",
+    "text": "import: letöltendő nyilvános https:// cím"
+  },
+  "cmd.volumes.opt.file-name": {
+    "en": "import --url: file name in the volume",
+    "text": "import --url: fájlnév a köteten"
+  },
+  "cmd.volumes.opt.sha256": {
+    "en": "import --url: expected SHA-256 of the file",
+    "text": "import --url: a fájl várt SHA-256 értéke"
+  },
+  "cmd.volumes.opt.hf": {
+    "en": "import: a Hugging Face repository id (owner/name)",
+    "text": "import: Hugging Face-tároló azonosítója (tulajdonos/név)"
+  },
+  "cmd.volumes.opt.dataset": {
+    "en": "import --hf: the repository is a dataset",
+    "text": "import --hf: a tároló adatkészlet"
+  },
+  "cmd.volumes.opt.revision": {
+    "en": "import --hf: branch, tag or commit (default main)",
+    "text": "import --hf: ág, címke vagy commit (alapértelmezés main)"
+  },
+  "cmd.volumes.opt.bucket": {
+    "en": "import: id of the connection to your bucket",
+    "text": "import: a bucketjéhez tartozó kapcsolat azonosítója"
+  },
+  "cmd.volumes.opt.path": {
+    "en": "import --bucket: folder inside the bucket",
+    "text": "import --bucket: mappa a bucketben"
+  },
+  "cmd.volumes.opt.folder": {
+    "en": "import: folder inside the volume (default its root)",
+    "text": "import: mappa a köteten (alapértelmezés a gyökér)"
+  },
+  "cmd.volumes.opt.expected-gb": {
+    "en": "import: expected size in GB, for the estimate",
+    "text": "import: várt méret GB-ban, a becsléshez"
+  },
+  "cmd.volumes.opt.max-minutes": {
+    "en": "import: the import machine is destroyed after this many minutes (10 to 360, default 60)",
+    "text": "import: az importgépet ennyi perc után töröljük (10–360, alapértelmezés 60)"
+  },
+  "cmd.volumes.opt.token-secret": {
+    "en": "import --hf: name of a secret holding an access token (gated or private repositories)",
+    "text": "import --hf: hozzáférési tokent tartalmazó titok neve (védett vagy privát tárolók)"
+  },
+  "cmd.credit-transfers.opt.limit": {
+    "en": "Return at most N items (default 50)",
+    "text": "Legfeljebb N elemet ad vissza (alapértelmezés 50)"
+  },
+  "cmd.credit-transfers.opt.cursor": {
+    "en": "Continue from a nextCursor",
+    "text": "Folytatás egy nextCursor értéktől"
+  },
+  "cmd.deploy.opt.dry-run": {
+    "en": "Check the request and show its price per hour (and anything that would refuse it, such as a low balance); creates nothing",
+    "text": "Ellenőrzi a kérést, és megmutatja az óradíját (és mindazt, ami miatt elutasítanák, például az alacsony egyenleget); semmit nem hoz létre"
+  },
+  "cmd.ssh-config.summary": {
+    "en": "Print SSH config entries for your running servers, or keep them in ~/.ssh/config (then `ssh ID` just works)",
+    "text": "Kiírja a futó szerverek SSH-konfigurációs bejegyzéseit, vagy a ~/.ssh/config fájlban tartja őket (utána az `ssh ID` egyszerűen működik)"
+  },
+  "cmd.ssh-config.opt.identity": {
+    "en": "Private key file to add as IdentityFile",
+    "text": "IdentityFile-ként hozzáadott privátkulcs-fájl"
+  },
+  "cmd.ssh-config.opt.write": {
+    "en": "Keep the entries in a marked block of the SSH config file; a later run replaces only that block",
+    "text": "A bejegyzéseket az SSH-konfigurációs fájl egy megjelölt blokkjában tartja; egy későbbi futtatás csak ezt a blokkot cseréli"
+  },
+  "cmd.ssh-config.opt.file": {
+    "en": "--write: config file to update (default ~/.ssh/config)",
+    "text": "--write: a frissítendő konfigurációs fájl (alapértelmezés ~/.ssh/config)"
+  },
+  "cmd.servers.opt.watch": {
+    "en": "List: redraw the list every 5 seconds until Ctrl-C",
+    "text": "Lista: 5 másodpercenként újrarajzolja a listát a Ctrl-C lenyomásáig"
+  },
+  "cmd.templates.opt.search": {
+    "en": "List: only templates whose name, slug, summary, image or category contains this text",
+    "text": "Lista: csak azok a sablonok, amelyek nevében, slugjában, összefoglalójában, image-ében vagy kategóriájában szerepel ez a szöveg"
+  },
+  "cmd.templates.opt.category": {
+    "en": "List: only this category (base, llm, image, notebook, training or custom)",
+    "text": "Lista: csak ez a kategória (base, llm, image, notebook, training vagy custom)"
+  },
+  "cmd.templates.opt.own": {
+    "en": "List: only your organization's own templates",
+    "text": "Lista: csak a szervezete saját sablonjai"
+  },
+  "cmd.templates.opt.builtin": {
+    "en": "List: only the public catalogue",
+    "text": "Lista: csak a nyilvános katalógus"
+  },
+  "cmd.templates.opt.vram": {
+    "en": "List: only templates that run on a GPU with this much memory (GB)",
+    "text": "Lista: csak azok a sablonok, amelyek ennyi memóriájú GPU-n futnak (GB)"
+  },
+  "cmd.usage.opt.server": {
+    "en": "Only this server's compute and disk charges (with --by instance or day)",
+    "text": "Csak ennek a szervernek a számítási és lemezdíjai (ezzel: --by instance vagy day)"
+  },
+  "cmd.balance.opt.below": {
+    "en": "Exit with code 3 when the balance is below this many US dollars (scripts, cron); with --watch, stop at the first reading below it",
+    "text": "Kilépés 3-as kóddal, ha az egyenleg ennyi amerikai dollár alatt van (szkriptek, cron); --watch mellett megáll az első ez alatti leolvasásnál"
+  },
+  "cmd.balance.opt.watch": {
+    "en": "Read the balance again every 60 seconds (or --interval) until Ctrl-C",
+    "text": "Az egyenleg újraolvasása 60 másodpercenként (vagy --interval) Ctrl-C-ig"
+  },
+  "cmd.balance.opt.interval": {
+    "en": "--watch: seconds between readings, 10 to 3600",
+    "text": "--watch: másodpercek két leolvasás között, 10–3600"
+  },
+  "cmd.billing.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.avoided-machines.summary": {
+    "en": "Never place your servers on a machine again: mark one by its server, list, remove",
+    "text": "Soha többé ne kerüljenek az Ön szerverei egy gépre: megjelölés a szerverén keresztül, listázás, eltávolítás"
+  },
+  "cmd.avoided-machines.opt.reason": {
+    "en": "Why you avoid it, for your own list (up to 200 characters)",
+    "text": "Miért kerüli a gépet, a saját listájához (legfeljebb 200 karakter)"
+  },
+  "cmd.ssh-keys.opt.site": {
+    "en": "Where `import` reads the public keys: github (default) or gitlab",
+    "text": "Honnan olvassa az `import` a nyilvános kulcsokat: github (alapértelmezett) vagy gitlab"
+  },
+  "cmd.avoided-machines.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.endpoints.opt.keep-request": {
+    "en": "submit: keep the request after the job ends, so retry-job can send it again",
+    "text": "submit: a kérés megtartása a feladat vége után, hogy a retry-job újra elküldhesse"
+  },
+  "cmd.endpoints.opt.wait": {
+    "en": "job: wait until the job has ended (each call waits up to 60 seconds on the server)",
+    "text": "job: várakozás a feladat végéig (minden hívás legfeljebb 60 másodpercet vár a szerveren)"
+  },
+  "cmd.endpoints.opt.wait-timeout": {
+    "en": "job --wait: give up after this many seconds, 1 to 86400 (default 600)",
+    "text": "job --wait: ennyi másodperc után feladja, 1–86400 (alapértelmezés 600)"
+  },
+  "cmd.endpoints.opt.older-than": {
+    "en": "purge: only jobs that have waited at least this many seconds, 0 to 3600",
+    "text": "purge: csak a legalább ennyi másodperce várakozó feladatok, 0–3600"
+  },
+  "cmd.endpoints.opt.idempotency-key": {
+    "en": "retry-job: repeat with the same key to get the same new job instead of a second one",
+    "text": "retry-job: ugyanazzal a kulccsal ismételve ugyanazt az új feladatot kapja, nem egy másodikat"
+  },
+  "cmd.servers.opt.file": {
+    "en": "export: write the launch file to FILE (default: print it; - also prints)",
+    "text": "export: az indítófájl írása a FILE fájlba (alapértelmezés: kiírja; a - is kiírja)"
+  },
+  "cmd.deploy.opt.file": {
+    "en": "Launch file (a `POST /servers` body, such as the one `apidly servers export ID` writes; - for stdin); options given as well win",
+    "text": "Indítófájl (egy `POST /servers` törzs, például amit az `apidly servers export ID` ír; - a stdin-hez); a külön megadott kapcsolók nyernek"
+  },
+  "cmd.gateway.opt.clear": {
+    "en": "With allow: remove the IP allowlist (anyone may reach the address again)",
+    "text": "Az allow mellett: az engedélyezett IP-k listájának törlése (bárki újra elérheti a címet)"
+  },
+  "cmd.team.opt.clear": {
+    "en": "limit: remove the member's spending limit",
+    "text": "limit: a tag költési korlátjának törlése"
+  },
+  "cmd.endpoints.opt.window": {
+    "en": "metrics: time window, 1h, 24h or 7d (default 24h; same as --range)",
+    "text": "metrics: időablak, 1h, 24h vagy 7d (alapértelmezés 24h; ugyanaz, mint a --range)"
+  },
+  "cmd.endpoints.opt.worker": {
+    "en": "logs: only this worker (its server id)",
+    "text": "logs: csak ez a worker (a szervere azonosítója)"
+  },
+  "cmd.endpoints.opt.monthly-cap": {
+    "en": "Hard monthly spending cap in USD (the endpoint pauses itself at it), or none",
+    "text": "Szigorú havi költségkeret USD-ben (az endpoint ennél szünetelteti magát), vagy none"
+  },
+  "cmd.update.summary": {
+    "en": "Check for a newer CLI and install it (checksum verified)",
+    "text": "Újabb CLI-t keres, és telepíti (ellenőrzőösszeg-ellenőrzéssel)"
+  },
+  "cmd.config.opt.yes": {
+    "en": "Do not ask before removing a profile",
+    "text": "Ne kérdezzen profil eltávolítása előtt"
+  },
+  "cmd.update.opt.check": {
+    "en": "Only say whether a newer version is out (exit 3 if so)",
+    "text": "Csak azt mondja meg, megjelent-e újabb verzió (ha igen, 3-as kilépési kóddal)"
+  },
+  "cmd.update.opt.print": {
+    "en": "Print the download and install commands, run nothing",
+    "text": "Kiírja a letöltési és telepítési parancsokat, semmit nem futtat"
+  },
+  "cmd.update.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.servers.opt.for": {
+    "en": "wait: the state to wait for, running (default), stopped or destroyed",
+    "text": "wait: a várt állapot: running (alapértelmezett), stopped vagy destroyed"
+  },
+  "cmd.servers.opt.timeout": {
+    "en": "wait: give up after this many seconds (default 600)",
+    "text": "wait: ennyi másodperc után feladja (alapértelmezés 600)"
+  },
+  "cmd.plans.opt.query": {
+    "en": "All filters as one line, for example 'vram>=24 gpus>=2 price<1.5' (keys: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)",
+    "text": "Az összes szűrő egy sorban, például 'vram>=24 gpus>=2 price<1.5' (kulcsok: gpu, gpus, vram, ram, cpu, disk, price, perf, region, hosting, availability, sort)"
+  },
+  "cmd.endpoints.opt.resume-at-new-month": {
+    "en": "on: an endpoint paused by its monthly cap resumes by itself when a new month starts below the cap; off (default): it stays paused",
+    "text": "on: a havi keret által szüneteltetett endpoint magától folytatódik, ha új hónap kezdődik a keret alatt; off (alapértelmezett): szüneteltetve marad"
+  },
+  "cmd.endpoints.opt.release-stopped-at-cap": {
+    "en": "on: a stopped endpoint releases its stopped workers at the monthly cap, so their disks stop billing; off (default): they are kept",
+    "text": "on: a leállított endpoint a havi keretnél felszabadítja a leállított workereit, így a lemezeik nem járnak tovább költséggel; off (alapértelmezett): megmaradnak"
+  },
+  "cmd.variable-sets.summary": {
+    "en": "Save named sets of environment variables (secret values included) and attach them to a launch (values are write-only)",
+    "text": "Elnevezett környezetiváltozó-készleteket ment (titkos értékekkel együtt), és egy indításhoz csatolja őket (az értékek csak írhatók)"
+  },
+  "cmd.__complete.summary": {
+    "en": "Words for shell completion (used by the completion scripts)",
+    "text": "Szavak a shell-kiegészítéshez (a kiegészítő szkriptek használják)"
+  },
+  "cmd.deploy.opt.var-set": {
+    "en": "Attach a saved variable set (id or name, `apidly variable-sets`), repeatable up to 5; a later one wins, --env wins over all",
+    "text": "Csatoljon egy mentett változókészletet (azonosító vagy név, `apidly variable-sets`), legfeljebb 5-ször ismételhető; a későbbi nyer, a --env mindegyiknél erősebb"
+  },
+  "cmd.logs.opt.since": {
+    "en": "Only lines timed at or after TIME: 2026-11-24T10:00:00Z or 15m, 2h, 1d back (applies to lines that start with a date-time and its zone)",
+    "text": "Csak a TIME időponttól kezdődő idejű sorok: 2026-11-24T10:00:00Z vagy 15m, 2h, 1d visszafelé (azokra a sorokra vonatkozik, amelyek dátummal, időponttal és időzónával kezdődnek)"
+  },
+  "cmd.logs.opt.until": {
+    "en": "Only lines timed before TIME (same forms as --since)",
+    "text": "Csak a TIME előtti idejű sorok (ugyanazok a formák, mint a --since esetén)"
+  },
+  "cmd.volumes.opt.dest": {
+    "en": "upload: folder inside the volume (default its root)",
+    "text": "upload: mappa a köteten belül (alapértelmezés a gyökere)"
+  },
+  "cmd.volumes.opt.template": {
+    "en": "upload: template of the short-lived server (default ubuntu-cuda)",
+    "text": "upload: a rövid életű szerver sablonja (alapértelmezés ubuntu-cuda)"
+  },
+  "cmd.volumes.opt.ssh-key": {
+    "en": "upload: SSH key id for the short-lived server (default: the organization's default keys, or your only key)",
+    "text": "upload: SSH-kulcs azonosítója a rövid életű szerverhez (alapértelmezés a szervezet alapértelmezett kulcsai vagy az Ön egyetlen kulcsa)"
+  },
+  "cmd.volumes.opt.identity": {
+    "en": "upload: private key file passed to scp -i",
+    "text": "upload: az scp -i-nek átadott privátkulcs-fájl"
+  },
+  "cmd.volumes.opt.recursive": {
+    "en": "upload: copy a directory",
+    "text": "upload: mappa másolása"
+  },
+  "cmd.volumes.opt.timeout": {
+    "en": "upload: seconds to wait for the short-lived server to start (default 600)",
+    "text": "upload: hány másodpercig várjon a rövid életű szerver indulására (alapértelmezés 600)"
+  },
+  "cmd.variable-sets.opt.env-file": {
+    "en": "create, update: file of KEY=VALUE lines (- reads stdin); values are never taken from arguments",
+    "text": "create, update: KEY=VALUE sorokból álló fájl (a - a stdin-t olvassa); az értékek soha nem argumentumokból jönnek"
+  },
+  "cmd.variable-sets.opt.unset": {
+    "en": "update: remove this variable from the set",
+    "text": "update: eltávolítja ezt a változót a készletből"
+  },
+  "cmd.variable-sets.opt.name": {
+    "en": "update: rename the set",
+    "text": "update: átnevezi a készletet"
+  },
+  "cmd.variable-sets.opt.yes": {
+    "en": "Do not ask",
+    "text": "Ne kérdezzen"
+  },
+  "cmd.plans.opt.max-vram": {
+    "en": "Maximum VRAM of each GPU in GB (filtered by the API)",
+    "text": "Az egyes GPU-k maximális VRAM-ja GB-ban (az API szűri)"
+  },
+  "cmd.plans.opt.min-gpus": {
+    "en": "At least N GPUs per server (filtered by the API)",
+    "text": "Legalább N GPU szerverenként (az API szűri)"
+  },
+  "cmd.plans.opt.max-gpus": {
+    "en": "At most N GPUs per server (filtered by the API)",
+    "text": "Legfeljebb N GPU szerverenként (az API szűri)"
+  },
+  "cmd.servers.opt.budget": {
+    "en": "benchmark: seconds the tests may take, 60 to 900 (default 240)",
+    "text": "benchmark: a tesztekre szánható másodpercek, 60–900 (alapértelmezés 240)"
+  },
+  "cmd.servers.opt.identity": {
+    "en": "benchmark: private key file passed to ssh -i",
+    "text": "benchmark: az ssh -i-nek átadott privát kulcsfájl"
+  },
+  "cmd.servers.opt.no-save": {
+    "en": "benchmark: print the result without recording it",
+    "text": "benchmark: az eredmény kiírása rögzítés nélkül"
+  },
+  "cmd.servers.opt.print": {
+    "en": "benchmark: print the ssh command instead of running it",
+    "text": "benchmark: az ssh-parancs kiírása futtatás helyett"
+  },
+  "cmd.servers.opt.preview": {
+    "en": "bulk --tag: list the servers the tags select and change nothing",
+    "text": "bulk --tag: a címkék által kiválasztott szerverek listázása változtatás nélkül"
+  },
+  "cmd.deployments.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Újra megadott érték egy változóhoz, amelynek tárolt értékét töröltük (secret_values_cleared), KEY=VALUE, ismételhető"
+  },
+  "cmd.deployments.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Ezeket a KEY=VALUE sorokat a FILE fájlból olvassa (- a stdin-hez); az --env elsőbbséget élvez"
+  },
+  "cmd.clone.opt.env": {
+    "en": "Re-enter the value of a variable whose stored value was cleared (secret_values_cleared), KEY=VALUE, repeatable",
+    "text": "Újra megadott érték egy változóhoz, amelynek tárolt értékét töröltük (secret_values_cleared), KEY=VALUE, ismételhető"
+  },
+  "cmd.clone.opt.env-file": {
+    "en": "Read those KEY=VALUE lines from FILE (- for stdin); --env wins",
+    "text": "Ezeket a KEY=VALUE sorokat a FILE fájlból olvassa (- a stdin-hez); az --env elsőbbséget élvez"
+  }
+}
