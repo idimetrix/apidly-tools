@@ -31,6 +31,7 @@ import {
   idempotencyKey,
   loginPairs,
   noExtra,
+  requestTimeoutMs,
   shellQuote,
   toNumber,
   tryInsteadLines,
@@ -528,6 +529,7 @@ export function guidedCommands() {
           apiKey: key,
           fetch: ctx.fetch,
           sleep: ctx.sleep,
+          timeoutMs: requestTimeoutMs(ctx.env),
         });
         /** @type {any} */
         let me;

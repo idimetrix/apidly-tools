@@ -1,5 +1,5 @@
 import { CLI_VERSION } from "./constants.js";
-import { ApiError, UsageError } from "./errors.js";
+import { ApiError, RequestTimeoutError, UsageError } from "./errors.js";
 
 /** The value and, when it is percent-encoded text, its decoded form (the API decodes it once). */
 function forms(/** @type {string} */ s) {
@@ -69,13 +69,15 @@ export function subPath(path) {
 /**
  * Small API v1 client. Every endpoint is one line in the object returned below;
  * to add one, add a line that calls `request`.
- * @param {{ apiUrl: string, apiKey: string, fetch?: typeof fetch, sleep?: (ms: number) => Promise<void> }} opts
+ * @param {{ apiUrl: string, apiKey: string, fetch?: typeof fetch, sleep?: (ms: number) => Promise<void>, timeoutMs?: number }} opts
+ * `timeoutMs` (default 60 seconds) bounds one attempt, answer body included.
  */
 export function createClient({
   apiUrl,
   apiKey,
   fetch: fetchImpl = globalThis.fetch,
   sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)),
+  timeoutMs = 60_000,
 }) {
   /**
    * @param {string} method
@@ -95,7 +97,7 @@ export function createClient({
         const retryable =
           err instanceof ApiError
             ? [429, 502, 503, 504].includes(err.status)
-            : err?.name === "TypeError";
+            : err?.name === "TypeError" || err instanceof RequestTimeoutError;
         if (!retryable || n >= attempts) {
           throw e;
         }
@@ -140,23 +142,43 @@ export function createClient({
     } else if (opts.body !== undefined) {
       headers["content-type"] = "application/json";
     }
-    const res = await fetchImpl(url, {
-      method,
-      headers,
-      body:
-        opts.rawBody === undefined
-          ? opts.body === undefined
-            ? undefined
-            : JSON.stringify(opts.body)
-          : opts.rawBody,
-    });
-    if (opts.binary && res.ok) {
-      return {
-        status: res.status,
-        data: { bytes: Buffer.from(await res.arrayBuffer()) },
-      };
+    const signal = AbortSignal.timeout(timeoutMs);
+    /** @type {Response} */
+    let res;
+    /** @type {string} */
+    let text = "";
+    /** @type {Buffer | null} */
+    let bytes = null;
+    try {
+      res = await fetchImpl(url, {
+        method,
+        headers,
+        signal,
+        body:
+          opts.rawBody === undefined
+            ? opts.body === undefined
+              ? undefined
+              : JSON.stringify(opts.body)
+            : opts.rawBody,
+      });
+      if (opts.binary && res.ok) {
+        bytes = Buffer.from(await res.arrayBuffer());
+      } else {
+        text = await res.text();
+      }
+    } catch (e) {
+      if (signal.aborted) {
+        throw new RequestTimeoutError({
+          url: apiUrl,
+          seconds: Math.max(1, Math.round(timeoutMs / 1000)),
+          write: method !== "GET" && !opts.idempotencyKey,
+        });
+      }
+      throw e;
     }
-    const text = await res.text();
+    if (bytes) {
+      return { status: res.status, data: { bytes } };
+    }
     if (opts.raw && res.ok) {
       return {
         status: res.status,

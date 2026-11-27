@@ -56,6 +56,7 @@ import {
   parseEnvPairs,
   readJsonInput,
   readText,
+  requestTimeoutMs,
   shellQuote,
   toNumber,
   tryInsteadLines,
@@ -534,6 +535,7 @@ export const commands = [
         apiUrl: ctx.apiUrl,
         apiKey: key,
         fetch: ctx.fetch,
+        timeoutMs: requestTimeoutMs(ctx.env),
       });
       const me = await client.me();
       const prev = await loadConfig(ctx.env);

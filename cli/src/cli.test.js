@@ -345,6 +345,32 @@ describe("error mapping", () => {
     const j = await run(["usage", "--json"], { fetch: fn });
     expect(JSON.parse(j.err).error.code).toBe("insufficient_balance");
   });
+
+  it.each([
+    [402, "insufficient_balance", /topup|Billing/],
+    [402, "owner_debt_elsewhere", /another organization/],
+    [503, "no_capacity", /apidly up/],
+    [403, "key_limit_reached", /api-keys limit/],
+  ])(
+    "--json: %s %s names the next step, text and JSON alike",
+    async (status, code, next) => {
+      const { fn } = stubFetch({
+        "GET /usage": {
+          status,
+          body: { error: { code, message: "Refused." } },
+        },
+      });
+      const sleep = async () => {};
+      const j = await run(["usage", "--json"], { fetch: fn, sleep });
+      const parsed = JSON.parse(j.err).error;
+      expect(parsed.code).toBe(code);
+      expect(parsed.status).toBe(status);
+      expect(parsed.nextStep).toMatch(next);
+      expect(j.code).toBe(1);
+      const t = await run(["usage"], { fetch: fn, sleep });
+      expect(t.err).toMatch(next);
+    }
+  );
 });
 
 describe("deploy", () => {

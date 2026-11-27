@@ -579,3 +579,625 @@ class TopupBonusQuote(TypedDict, total=False):
     firstExtraCents: int
     totalCents: int
     firstPayment: bool
+
+
+class Error(TypedDict, total=False):
+    error: Dict[str, Any]
+
+
+class ServerHardware(TypedDict, total=False):
+    cpuName: Optional[str]
+    cudaMax: Optional[float]
+    diskBwMBs: Optional[float]
+    diskName: Any
+    driverVersion: Optional[str]
+    gpuMemBwGBs: Optional[float]
+    hosting: Optional[Literal["datacenter", "independent"]]
+    netDownMbps: Optional[float]
+    netUpMbps: Optional[float]
+    regionGroup: Optional[Literal["na", "eu", "ap", "other"]]
+
+
+class TemplateShare(TypedDict, total=False):
+    id: str
+    templateId: str
+    token: str
+    displayName: Optional[str]
+    includeStartScript: bool
+    expiresAt: Optional[str]
+    status: Literal["active", "revoked", "disabled", "expired"]
+    viewCount: int
+    importCount: int
+    createdAt: str
+
+
+class Referrals(TypedDict, total=False):
+    enabled: bool
+    code: Optional[str]
+    codeActive: bool
+    signups: int
+    qualified: int
+    underReview: int
+    earnedMicros: str
+    earnedUsd: str
+    pendingMicros: str
+    pendingUsd: str
+    rules: Optional[Dict[str, Any]]
+
+
+class Region(TypedDict, total=False):
+    region: str
+    regionCode: Optional[str]
+    continent: Optional[Literal["africa", "antarctica", "asia", "europe", "north_america", "oceania", "south_america"]]
+    servers: int
+
+
+class Reservation(TypedDict, total=False):
+    id: str
+    serverId: str
+    serverLabel: Optional[str]
+    status: Literal["pending", "active", "expired", "ended_early", "machine_failed", "failed"]
+    termMonths: int
+    termDays: int
+    startsAt: str
+    endsAt: str
+    endedAt: Optional[str]
+    prepaidMicros: str
+    prepaidUsd: str
+    hourlyPriceMicros: str
+    hourlyPriceUsd: str
+    reservedHourlyMicros: str
+    reservedHourlyUsd: str
+    creditedMicros: str
+    creditedUsd: str
+    savingBps: int
+    createdAt: str
+
+
+class ReservationTerm(TypedDict, total=False):
+    months: int
+    termDays: int
+    endsAt: str
+    hourlyPriceMicros: str
+    hourlyPriceUsd: str
+    reservedHourlyMicros: str
+    reservedHourlyUsd: str
+    totalMicros: str
+    totalUsd: str
+    savingMicros: str
+    savingUsd: str
+    discountBps: int
+    beyondAvailability: bool
+    canAfford: bool
+
+
+class ServerQuote(TypedDict, total=False):
+    planId: str
+    templateId: str
+    diskGb: int
+    pricing: Literal["on_demand", "interruptible"]
+    hourlyPriceMicros: str
+    hourlyPriceUsd: str
+    storageHourlyMicros: str
+    storageHourlyUsd: str
+    totalHourlyMicros: str
+    totalHourlyUsd: str
+    transferPriceMicrosPerGb: str
+    transferPriceUsdPerGb: str
+    consentHourlyMicros: Optional[str]
+    consentHourlyUsd: Optional[str]
+    balanceMicros: str
+    balanceUsd: str
+    requiredBalanceMicros: str
+    requiredBalanceUsd: str
+    blockers: List[Dict[str, Any]]
+
+
+class TopupStarted(TypedDict, total=False):
+    amountCents: int
+    checkoutUrl: str
+    bonus: TopupBonusQuote
+
+
+class Endpoint(TypedDict, total=False):
+    id: str
+    name: str
+    planId: str
+    templateId: str
+    diskGb: int
+    modelCache: Optional[Dict[str, Any]]
+    envKeys: List[str]
+    constraints: Optional[Dict[str, Any]]
+    status: Literal["active", "paused", "stopped"]
+    pausedReason: Optional[str]
+    pausedAt: Optional[str]
+    lastRequestAt: Optional[str]
+    url: str
+    httpPort: int
+    healthPath: str
+    apiKind: Literal["openai", "tgi", "http"]
+    minWorkers: int
+    maxWorkers: int
+    idleSeconds: int
+    targetConcurrency: int
+    startupSeconds: int
+    coldStartNote: str
+    maxHourlySpendMicros: Optional[str]
+    maxHourlySpendUsd: Optional[str]
+    monthlySpendCapMicros: Optional[str]
+    monthlySpendCapUsd: Optional[str]
+    resumeAtNewMonth: bool
+    releaseStoppedAtCap: bool
+    desiredWorkers: int
+    minWarmWorkers: int
+    warmPercent: int
+    desiredWarm: int
+    maxQueueSeconds: int
+    targetQueueSeconds: int
+    fallbackPlanIds: List[str]
+    rollout: Union[EndpointRollout, Any]
+    rolloutMaxSurge: int
+    autoRollback: bool
+    rateLimitPerMinute: Optional[int]
+    perfByPlan: Dict[str, EndpointPlanPerf]
+    jobMode: Literal["sync", "kit"]
+    jobTimeoutSeconds: int
+    openaiBaseUrl: str
+    createdAt: str
+    activeWorkers: int
+    readyWorkers: int
+
+
+class EndpointWorker(TypedDict, total=False):
+    id: str
+    kind: Literal["deployment", "instance"]
+    label: str
+    status: str
+    ready: bool
+    inFlight: int
+    requests: int
+    lastProbeAt: Optional[str]
+    readyAt: Optional[str]
+    startProgress: Optional[Dict[str, Any]]
+    warm: bool
+    outdated: bool
+    draining: bool
+    planId: Optional[str]
+    perf: Optional[float]
+    hourlyPriceMicros: str
+    hourlyPriceUsd: str
+    startedAt: Optional[str]
+    createdAt: str
+    directUrl: Optional[str]
+
+
+class EndpointModelChoice(TypedDict, total=False):
+    model: Dict[str, Any]
+    template: Dict[str, Any]
+    plan: Dict[str, Any]
+    name: str
+    diskGb: int
+    gpuMemoryGb: int
+    readyMinutes: int
+    compat: Literal["ok", "unverified"]
+    minWorkers: int
+    maxWorkers: int
+    startupSeconds: int
+    env: Dict[str, str]
+    tokenSecret: Optional[str]
+    modelCache: Dict[str, Any]
+    workerHourlyMicros: str
+    workerHourlyUsd: str
+    minHourlyMicros: str
+    minHourlyUsd: str
+    maxHourlyMicros: str
+    maxHourlyUsd: str
+
+
+class EndpointCreated(TypedDict, total=False):
+    endpoint: Endpoint
+    monthlySpendCapFromDefault: bool
+    fromModel: EndpointModelChoice
+
+
+class EndpointJob(TypedDict, total=False):
+    id: str
+    endpointId: str
+    status: Literal["queued", "running", "succeeded", "failed", "cancelled", "expired"]
+    mode: Literal["sync", "kit"]
+    method: str
+    path: str
+    requestBytes: int
+    cost: int
+    priority: int
+    queueTtlSeconds: int
+    resultTtlSeconds: int
+    timeoutSeconds: int
+    webhook: bool
+    keepRequest: bool
+    retryOf: Optional[str]
+    retryable: bool
+    attempts: int
+    errorCode: Optional[str]
+    resultStatus: Optional[int]
+    resultBytes: Optional[int]
+    progress: Any
+    createdAt: str
+    startedAt: Optional[str]
+    finishedAt: Optional[str]
+    expiresAt: str
+
+
+class Volume(TypedDict, total=False):
+    id: str
+    name: str
+    sizeGb: int
+    status: str
+    instanceId: Optional[str]
+    region: str
+    regionCode: Optional[str]
+    planId: Optional[str]
+    hourlyPriceMicros: str
+    hourlyPriceUsd: str
+    scheduledDeletionAt: Optional[str]
+    attachable: bool
+    legacy: bool
+    createdAt: str
+
+
+class Transfer(TypedDict, total=False):
+    id: str
+    kind: Literal["copy", "backup", "restore", "import"]
+    status: Literal["running", "verifying", "completed", "failed", "cancelled", "unverified"]
+    srcInstanceId: Optional[str]
+    dstInstanceId: Optional[str]
+    srcPath: Optional[str]
+    dstPath: Optional[str]
+    connectionId: Optional[str]
+    scheduled: bool
+    percent: Optional[int]
+    phase: Optional[Literal["copying", "checking"]]
+    reason: Optional[str]
+    message: Optional[str]
+    createdAt: str
+    finishedAt: Optional[str]
+
+
+class CloudConnection(TypedDict, total=False):
+    id: str
+    name: str
+    kind: Literal["s3", "b2"]
+    endpoint: Optional[str]
+    region: Optional[str]
+    bucket: str
+    keyHint: str
+    status: str
+    createdAt: str
+
+
+class Registry(TypedDict, total=False):
+    id: str
+    host: str
+    username: str
+    last4: str
+    createdAt: str
+
+
+class ServerSshKey(TypedDict, total=False):
+    id: str
+    name: str
+    fingerprint: str
+    attached: bool
+
+
+class ServerSshKeys(TypedDict, total=False):
+    keys: List[ServerSshKey]
+    live: bool
+
+
+class GatewayDomain(TypedDict, total=False):
+    id: str
+    status: Literal["pending", "verified", "active", "failed"]
+    verifiedAt: Optional[str]
+    txt: Dict[str, Any]
+    cname: Dict[str, Any]
+
+
+class GatewayRoute(TypedDict, total=False):
+    id: str
+    port: int
+    host: str
+    url: str
+    access: Literal["public", "private"]
+    allowedIps: Optional[List[str]]
+    isApp: bool
+    domains: List[GatewayDomain]
+
+
+class GatewayView(TypedDict, total=False):
+    enabled: bool
+    baseDomain: Optional[str]
+    customDomains: bool
+    routes: List[GatewayRoute]
+    available: List[int]
+
+
+class Invitation(TypedDict, total=False):
+    id: str
+    email: str
+    role: Literal["owner", "admin", "member"]
+    roleKey: str
+    roleName: str
+    customRoleId: Optional[str]
+    customRoleName: Optional[str]
+    invitedByName: Optional[str]
+    invitedByEmail: Optional[str]
+    expiresAt: str
+    createdAt: str
+    expired: bool
+    mailSent: bool
+
+
+class MetricSample(TypedDict, total=False):
+    at: str
+    cpuUtilPct: Optional[float]
+    ramUsedMb: Optional[float]
+    ramTotalMb: Optional[float]
+    gpuUtilPct: Optional[float]
+    gpuMemUsedMb: Optional[float]
+    gpuMemTotalMb: Optional[float]
+    gpuTempC: Optional[float]
+    diskUsedPct: Optional[float]
+    diskTotalGb: Optional[float]
+
+
+class TransferSchedule(TypedDict, total=False):
+    id: str
+    connectionId: str
+    instanceId: str
+    instancePath: str
+    cloudPath: str
+    enabled: bool
+    frequency: Literal["hourly", "daily", "weekly"]
+    weekday: Optional[int]
+    hourUtc: Optional[int]
+    endsAt: Optional[str]
+    nextRunAt: Optional[str]
+    lastRunAt: Optional[str]
+    createdAt: str
+
+
+StatementMonth = TypedDict(
+    "StatementMonth",
+    {
+        "month": "str",
+        "from": "str",
+        "to": "str",
+        "current": "bool",
+    },
+    total=False,
+)
+
+
+Statement = TypedDict(
+    "Statement",
+    {
+        "month": "str",
+        "from": "str",
+        "to": "str",
+        "current": "bool",
+        "computeMicros": "str",
+        "computeUsd": "str",
+        "storageMicros": "str",
+        "storageUsd": "str",
+        "transferMicros": "str",
+        "transferUsd": "str",
+        "transferTenths": "int",
+        "volumeMicros": "str",
+        "volumeUsd": "str",
+        "totalMicros": "str",
+        "totalUsd": "str",
+        "openingBalanceMicros": "Optional[str]",
+        "openingBalanceUsd": "Optional[str]",
+        "closingBalanceMicros": "Optional[str]",
+        "closingBalanceUsd": "Optional[str]",
+        "credits": "List[Dict[str, Any]]",
+        "servers": "List[UsageRow]",
+        "volumes": "List[Dict[str, Any]]",
+        "days": "List[UsageRow]",
+    },
+    total=False,
+)
+
+
+class ApiKey(TypedDict, total=False):
+    id: str
+    name: str
+    prefix: str
+    scope: Literal["read", "servers", "full"]
+    expiresAt: Optional[str]
+    allowedCidrs: List[str]
+    permissions: Optional[List[str]]
+    endpointId: Optional[str]
+    lastUsedAt: Optional[str]
+    lastUsedNetwork: Optional[str]
+    callCount: int
+    monthlyLimitMicros: Optional[str]
+    monthlyLimitUsd: Optional[str]
+    monthToDateMicros: str
+    monthToDateUsd: str
+    createdAt: str
+
+
+class ApiKeyCreated(TypedDict, total=False):
+    id: str
+    name: str
+    prefix: str
+    scope: Literal["read", "servers", "full"]
+    expiresAt: Optional[str]
+    allowedCidrs: List[str]
+    permissions: Optional[List[str]]
+    endpointId: Optional[str]
+    monthlyLimitMicros: Optional[str]
+    monthlyLimitUsd: Optional[str]
+    createdAt: str
+    key: str
+
+
+class Budget(TypedDict, total=False):
+    monthlyBudgetMicros: Optional[str]
+    monthlyBudgetUsd: Optional[str]
+    alertThresholds: List[int]
+    hardStop: bool
+    lowBalanceThresholdMicros: Optional[str]
+    lowBalanceThresholdUsd: Optional[str]
+    level: Literal["none", "ok", "warn", "critical", "reached"]
+    month: str
+    percent: int
+    spentMicros: str
+    spentUsd: str
+    members: Optional[List[Dict[str, Any]]]
+
+
+class BillingDetails(TypedDict, total=False):
+    billingName: str
+    line1: str
+    line2: str
+    city: str
+    state: str
+    postalCode: str
+    country: str
+    taxId: str
+    taxIdType: Optional[str]
+
+
+class NotificationCategory(TypedDict, total=False):
+    id: str
+    forcedMail: bool
+    email: Optional[Dict[str, Any]]
+    inApp: Optional[Dict[str, Any]]
+    webhook: Optional[Dict[str, Any]]
+    webhookEvents: List[str]
+
+
+class ActivityEntry(TypedDict, total=False):
+    id: str
+    at: str
+    category: Literal["signIn", "team", "keys", "servers", "billing", "settings"]
+    action: str
+    actor: Dict[str, Any]
+    ip: Optional[str]
+    params: Dict[str, Any]
+
+
+class AutomationRules(TypedDict, total=False):
+    maxRuntimeHours: Optional[float]
+    idle: Optional[Dict[str, Any]]
+    destroyAt: Optional[str]
+    stopAt: Optional[str]
+    spendCapCents: Optional[int]
+    schedule: Optional[Dict[str, Any]]
+    lastFired: Optional[Dict[str, Any]]
+
+
+class PlanHistory(TypedDict, total=False):
+    planId: str
+    days: List[Optional[Dict[str, Any]]]
+    minMicros: Optional[str]
+    minUsd: Optional[str]
+    maxMicros: Optional[str]
+    maxUsd: Optional[str]
+    observedDays: int
+
+
+class Alert(TypedDict, total=False):
+    id: str
+    kind: Literal["gpu_idle", "disk_full", "gpu_memory", "server_stopped", "spend_today"]
+    serverId: Optional[str]
+    scope: Literal["server", "organization"]
+    thresholdPercent: Optional[int]
+    minutes: Optional[int]
+    amountMicros: Optional[str]
+    amountUsd: Optional[str]
+    enabled: bool
+    state: Literal["ok", "triggered"]
+    triggeredServerIds: List[str]
+    lastTriggeredAt: Optional[str]
+    createdAt: str
+
+
+class Ticket(TypedDict, total=False):
+    id: str
+    subject: str
+    category: str
+    status: Literal["open", "pending", "closed"]
+    priority: str
+    openedBy: Optional[str]
+    createdAt: str
+    updatedAt: str
+
+
+class PlanFilterPreset(TypedDict, total=False):
+    id: str
+    name: str
+    filters: Dict[str, Any]
+    createdAt: str
+
+
+class WebhookMoney(TypedDict, total=False):
+    micros: str
+    usd: str
+
+
+class WebhookServer(TypedDict, total=False):
+    id: str
+    deploymentId: Optional[str]
+    planId: Optional[str]
+    templateId: Optional[str]
+    label: str
+    tags: List[str]
+    status: str
+    statusMessage: Optional[str]
+    statusReason: Optional[str]
+    gpuModel: str
+    gpuCount: int
+    vramGb: int
+    vcpus: int
+    ramGb: int
+    diskGb: int
+    region: Optional[str]
+    regionCode: Optional[str]
+    continent: Optional[Literal["africa", "antarctica", "asia", "europe", "north_america", "oceania", "south_america"]]
+    launchMode: str
+    hourlyPrice: WebhookMoney
+    storageHourlyPrice: WebhookMoney
+    startedAt: Optional[str]
+    stoppedAt: Optional[str]
+    destroyedAt: Optional[str]
+    createdAt: str
+
+
+class WebhookRequest(TypedDict, total=False):
+    id: str
+    planId: Optional[str]
+    templateId: Optional[str]
+    label: str
+    tags: List[str]
+    diskGb: int
+    status: str
+    reason: Optional[str]
+    hourlyPrice: WebhookMoney
+    storageHourlyPrice: WebhookMoney
+    serverId: Optional[str]
+    decidedAt: Optional[str]
+    createdAt: str
+
+
+class WebhookEndpoint(TypedDict, total=False):
+    id: str
+    name: str
+    status: str
+    minWorkers: int
+    maxWorkers: int
+    desiredWorkers: int
+    pausedReason: Optional[str]

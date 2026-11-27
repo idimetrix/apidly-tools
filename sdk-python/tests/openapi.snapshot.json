@@ -47809,8 +47809,8 @@
             "description": "The same amount as a decimal USD string with six places."
           },
           "transferTenths": {
-            "type": "integer",
-            "description": "Data transfer charged above the included amount, in tenths of a GB"
+            "type": ["integer", "null"],
+            "description": "Data transfer charged above the included amount, in tenths of a GB; null when part of that charge predates the stored amount"
           },
           "volumeMicros": {
             "type": "string",
@@ -50053,8 +50053,8 @@
             "description": "The same amount as a decimal USD string with six places."
           },
           "transferTenths": {
-            "type": "integer",
-            "description": "Data transfer charged above the included amount, in tenths of a GB"
+            "type": ["integer", "null"],
+            "description": "Data transfer charged above the included amount, in tenths of a GB; null when part of that charge predates the stored amount"
           },
           "volumeMicros": {
             "type": "string",

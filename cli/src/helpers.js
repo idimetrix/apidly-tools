@@ -54,7 +54,16 @@ export const api = (ctx) =>
     apiKey: ctx.apiKey,
     fetch: ctx.fetch,
     sleep: ctx.sleep,
+    timeoutMs: requestTimeoutMs(ctx.env),
   });
+
+/** The per-request timeout: APIDLY_TIMEOUT in seconds (1 to 3600), else 60 seconds. @param {Record<string, string | undefined>} [env] */
+export function requestTimeoutMs(env = {}) {
+  const n = Number(env.APIDLY_TIMEOUT);
+  return Number.isFinite(n) && n >= 1 && n <= 3600
+    ? Math.round(n * 1000)
+    : 60_000;
+}
 
 /** Print `data` as JSON or YAML when asked, otherwise the table text. @param {Ctx} ctx @param {unknown} data @param {() => string} text */
 export function emit(ctx, data, text) {

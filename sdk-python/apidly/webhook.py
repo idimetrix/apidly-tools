@@ -23,7 +23,7 @@ def verify_webhook(
         return False
     parts = [p.strip() for p in header.split(",")]
     t = next((p[2:] for p in parts if p.startswith("t=")), None)
-    if t is None or not t.isdigit():
+    if t is None or not (t.isascii() and t.isdigit()):
         return False
     current = time.time() if now is None else now
     if abs(current - int(t)) > tolerance_sec:
@@ -33,5 +33,7 @@ def verify_webhook(
         secret.encode(), t.encode() + b"." + body, hashlib.sha256
     ).hexdigest()
     return any(
-        hmac.compare_digest(p[3:], expected) for p in parts if p.startswith("v1=")
+        hmac.compare_digest(p[3:].encode(), expected.encode())
+        for p in parts
+        if p.startswith("v1=")
     )

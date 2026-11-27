@@ -2537,6 +2537,67 @@ export function buildTools(client, options = {}) {
         { write: true, confirm: true }
       ),
       tool(
+        "create_alert",
+        "Create a notify-only alert of any kind: gpu_idle, disk_full, gpu_memory, server_stopped (the server stopped, failed or was paused and nobody of the organization stopped it) or spend_today (the day's usage charges reach amountUsd; required for that kind). Emails once per episode; never stops anything. Without serverId it covers every server (spend_today: the organization's total). Spends nothing. Only while the platform offers alerts.",
+        schema(
+          {
+            kind: {
+              type: "string",
+              enum: [
+                "gpu_idle",
+                "disk_full",
+                "gpu_memory",
+                "server_stopped",
+                "spend_today",
+              ],
+              description: "What to watch for.",
+            },
+            serverId: id("Server id (leave out for every server)."),
+            thresholdPercent: {
+              type: "integer",
+              minimum: 1,
+              maximum: 99,
+              description:
+                "gpu_idle: GPU use under this percent counts as idle (1 to 50, default 5); disk_full and gpu_memory: at or above this percent (50 to 99, default 90). Not for server_stopped or spend_today.",
+            },
+            minutes: {
+              type: "integer",
+              enum: [10, 15, 30, 60, 120, 240, 480, 720, 1440],
+              description:
+                "gpu_idle only: idle minutes before the email (default 30).",
+            },
+            amountUsd: {
+              type: "number",
+              minimum: 1,
+              maximum: 100_000,
+              description:
+                "spend_today only (required): the day's spend that sends the email, US dollars (1 to 100000).",
+            },
+          },
+          ["kind"]
+        ),
+        ({ kind, serverId, thresholdPercent, minutes, amountUsd }, { o }) => {
+          if (kind === "spend_today" && amountUsd === undefined) {
+            throw new ToolRefusal("Not created: spend_today needs amountUsd.");
+          }
+          return gated("Alerts", () =>
+            writer.alerts.create(
+              {
+                kind,
+                ...(serverId ? { serverId } : {}),
+                ...(thresholdPercent === undefined ? {} : { thresholdPercent }),
+                ...(minutes === undefined ? {} : { minutes }),
+                ...(amountUsd === undefined
+                  ? {}
+                  : { amountCents: Math.round(amountUsd * 100) }),
+              },
+              o
+            )
+          );
+        },
+        { write: true }
+      ),
+      tool(
         "update_alert",
         "Change a notify-only alert's level or switch it on or off; its kind and server never change (delete it and create another instead). A changed level, or switching it off, starts the alert afresh. Spends nothing. Only while the platform offers alerts.",
         schema(
@@ -2663,8 +2724,22 @@ export function formatError(e) {
     return `HTTP 401${code}: the API key was refused; check APIDLY_API_KEY.\n${said}`;
   }
   if (status === 403) {
-    return `HTTP 403${code}: this key may not do that; a read-only key cannot change anything.\n${said}`;
+    const why =
+      e.code === "key_limit_reached"
+        ? "this key reached its monthly spending limit (servers, endpoints and volumes all count). Do not retry: ask the person to raise the key's limit in the console under API keys, or to use another key."
+        : e.code === "org_suspended"
+          ? "this organization is suspended. Do not retry: ask the person to contact support."
+          : "this key may not do that; a read-only key cannot change anything.";
+    return `HTTP 403${code}: ${why}\n${said}`;
   }
+  const next =
+    e.code === "owner_debt_elsewhere"
+      ? " Do not retry: the owner has an unpaid balance on another organization they own, and adding credit here does not clear it. Ask the person to settle it in the console."
+      : status === 402
+        ? " Do not retry: the wallet cannot cover this. Ask the person to add credit in the console under Billing (get_balance shows what is left)."
+        : e.code === "no_capacity"
+          ? " No machine has room right now and nothing was created or charged. Retry later, or pick another plan with list_plans."
+          : "";
   const fields = Array.isArray(e.fields) && e.fields.length > 0;
   // 409 plan_unavailable names in-stock plans like the one asked for: the model can retry with one of them.
   const alternatives = Array.isArray(e.alternatives)
@@ -2679,5 +2754,5 @@ export function formatError(e) {
     status === 429 && typeof e.retryAfter === "number" && e.retryAfter > 0
       ? ` Retry after ${e.retryAfter} seconds.`
       : "";
-  return `HTTP ${status}${code}${e.requestId ? `, request ${e.requestId}` : ""}.${fields ? " Invalid fields are listed below." : ""}${alternatives ? ` Try instead:${alternatives}` : ""}${wait}\n${said}`;
+  return `HTTP ${status}${code}${e.requestId ? `, request ${e.requestId}` : ""}.${fields ? " Invalid fields are listed below." : ""}${alternatives ? ` Try instead:${alternatives}` : ""}${wait}${next}\n${said}`;
 }

@@ -82,6 +82,22 @@ describe("tool errors", () => {
     expect(
       formatError(apiError(429, "rate_limited", { retryAfter: 9 }))
     ).toContain("Retry after 9 seconds");
+    for (const [status, code, next] of [
+      [402, "insufficient_balance", /add credit/i],
+      [402, "owner_debt_elsewhere", /another organization/],
+      [503, "no_capacity", /list_plans/],
+      [403, "key_limit_reached", /raise the key's limit/],
+      [403, "org_suspended", /contact support/],
+    ]) {
+      const text = formatError(apiError(status, code));
+      expect(text, code).toContain(`HTTP ${status}, ${code}`);
+      expect(text, code).toMatch(next);
+    }
+    // A key at its limit is not a read-only key.
+    expect(formatError(apiError(403, "key_limit_reached"))).not.toContain(
+      "read-only"
+    );
+    expect(formatError(apiError(403, "forbidden"))).toContain("read-only");
     const bug = new TypeError("x is undefined");
     expect(formatError(bug)).toBe("x is undefined");
   });

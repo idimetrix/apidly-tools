@@ -75,6 +75,7 @@ const NEW_WRITES = [
   "cancel_endpoint_job",
   "cancel_scheduled_action",
   "cancel_server_request",
+  "create_alert",
   "update_alert",
   "delete_alert",
   "unwatch_plan",
@@ -492,6 +493,7 @@ describe("cancels, alert edits, watch and webhook test", () => {
           env: { A: "1" },
         },
       },
+      "POST /api/v1/alerts": { alert: { id: "al2", kind: "spend_today" } },
       "PATCH /api/v1/alerts/al1": { alert: { id: "al1", enabled: false } },
       "DELETE /api/v1/alerts/al1": { deleted: true, id: "al1" },
       "DELETE /api/v1/plan-watches/p1": { deleted: true },
@@ -509,6 +511,10 @@ describe("cancels, alert edits, watch and webhook test", () => {
       status: "cancelled",
       label: "x",
     });
+    await call("create_alert", { kind: "spend_today", amountUsd: 50 });
+    await call("create_alert", { kind: "server_stopped", serverId: "s1" });
+    const bad = await call("create_alert", { kind: "spend_today" });
+    expect(text(bad)).toContain("spend_today needs amountUsd");
     await call("update_alert", {
       alertId: "al1",
       enabled: false,
@@ -521,12 +527,16 @@ describe("cancels, alert edits, watch and webhook test", () => {
     expect(f.calls.map((c) => `${c.method} ${c.url.pathname}`)).toEqual([
       "POST /api/v1/scheduled-actions/sa1/cancel",
       "POST /api/v1/deployments/d1/cancel",
+      "POST /api/v1/alerts",
+      "POST /api/v1/alerts",
       "PATCH /api/v1/alerts/al1",
       "DELETE /api/v1/alerts/al1",
       "DELETE /api/v1/plan-watches/p1",
       "POST /api/v1/webhooks/w1/test",
     ]);
-    expect(f.calls[2].body).toEqual({ enabled: false, amountCents: 2500 });
+    expect(f.calls[2].body).toEqual({ kind: "spend_today", amountCents: 5000 });
+    expect(f.calls[3].body).toEqual({ kind: "server_stopped", serverId: "s1" });
+    expect(f.calls[4].body).toEqual({ enabled: false, amountCents: 2500 });
   });
 
   it("validation errors send nothing", async () => {

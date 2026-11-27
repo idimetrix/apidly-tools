@@ -34,6 +34,19 @@ export class ApiError extends Error {
   }
 }
 
+/** The API accepted the connection but did not answer within the request timeout. Exit code 1. */
+export class RequestTimeoutError extends Error {
+  /** @param {{ url: string, seconds: number, write: boolean }} p */
+  constructor(p) {
+    super(`No answer from ${p.url} after ${p.seconds} seconds.`);
+    this.name = "RequestTimeoutError";
+    this.code = "timeout";
+    this.seconds = p.seconds;
+    /** True for a request that changes something: it may have taken effect before the timeout. */
+    this.write = p.write;
+  }
+}
+
 /** A mistake in how the command was typed. Exit code 2. */
 export class UsageError extends Error {
   /** @param {string} message */
@@ -85,6 +98,8 @@ export const NEXT_STEPS = {
     "Deploy a new server with `apidly up GOAL`; `apidly status` shows what is still running.",
   template_hardware:
     "Let `apidly up GOAL` choose a plan that fits the template.",
+  insufficient_balance:
+    "Add credit in the console under Billing, or run `apidly topup 20 --accept-terms`, then try again. `apidly balance` shows what is left.",
   budget_reached: "See or raise the monthly budget with `apidly budget`.",
   too_many_alerts:
     "See your alerts with `apidly alerts` and delete one with `apidly alerts rm ID`.",
@@ -167,6 +182,13 @@ export function describeError(err, ctx = {}) {
     const next = !err.hints.length && step ? `\nNext: ${step}` : "";
     const docs = err.docsUrl ? `\nMore help: ${err.docsUrl}` : "";
     return `${err.message} (${err.code})${fields}${extra}${next}${docs}${id}`;
+  }
+  if (err instanceof RequestTimeoutError) {
+    return `The API did not answer within ${err.seconds} seconds (${ctx.apiUrl ?? "the API"}). ${
+      err.write
+        ? "The request may still have taken effect: check with `apidly status` before you repeat it."
+        : "Try again in a moment."
+    } Set APIDLY_TIMEOUT (seconds) to wait longer; check your connection and --api-url.`;
   }
   if (err instanceof Error) {
     const cause = /** @type {{ cause?: { code?: string } }} */ (err).cause;

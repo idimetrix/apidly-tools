@@ -625,6 +625,16 @@ class VerifyWebhook(unittest.TestCase):
             with self.subTest(case=i):
                 self.assertFalse(verify_webhook(body, header, secret, 300, now=now))
 
+    def test_hostile_header_is_rejected_not_raised(self) -> None:
+        # The header is attacker-controlled: it must never turn into an exception (a 500 in the receiver).
+        cases = [
+            f"t=²,v1={self.sig()}",  # a Unicode digit that str.isdigit() accepts but int() refuses
+            f"t={self.t},v1=éé",  # non-ASCII text where compare_digest wants ASCII
+        ]
+        for i, header in enumerate(cases):
+            with self.subTest(case=i):
+                self.assertFalse(verify_webhook(self.body, header, self.secret, 300, now=self.t))
+
     def test_matches_the_documented_javascript_vector(self) -> None:
         # Same algorithm as the JS SDK and docs/webhooks: HMAC-SHA256 hex of "<t>.<raw body>".
         digest = hmac.new(b"s", b"1700000000.{}", hashlib.sha256).hexdigest()

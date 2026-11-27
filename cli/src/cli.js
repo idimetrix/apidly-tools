@@ -151,7 +151,7 @@ export function rootHelp() {
     "  -h, --help       Show help for a command",
     "  --version        Print the version",
     "",
-    "Environment: APIDLY_API_KEY overrides the saved key, APIDLY_PROFILE picks a saved profile.",
+    "Environment: APIDLY_API_KEY overrides the saved key, APIDLY_PROFILE picks a saved profile, APIDLY_TIMEOUT sets the seconds to wait for one API answer (default 60).",
     "",
     "Exit codes:",
     "  0    success",
