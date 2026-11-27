@@ -1513,7 +1513,7 @@ class _Volumes(_Resource):
 
     def availability(self, id: str) -> JSON:
         """Whether a server with this volume can start now: ``state`` is ``available_now`` (with ``plans``),
-        ``busy``, ``no_fit``, ``in_use``, ``legacy`` or ``unknown``."""
+        ``busy``, ``no_fit``, ``in_use`` (a server or an import uses it), ``legacy`` or ``unknown``."""
         return self._c._call("volumes.availability", {"id": id})
 
     def get(self, id: str) -> JSON:

@@ -436,12 +436,17 @@
  */
 
 /**
+ * One webhook event type. `webhooks.list` returns the current list in `events`; a newer API may send more.
+ * @typedef {"server.requested" | "server.approved" | "server.rejected" | "server.provisioning" | "server.running" | "server.stopped" | "server.interrupted" | "server.failed" | "server.destroyed" | "server.resumed" | "server.offline" | "server.back_online" | "server.disk_low" | "server.gpu_idle" | "server.rental_ending" | "server.rental_ended" | "plan.available" | "endpoint.created" | "endpoint.paused" | "endpoint.resumed" | "endpoint.stopped" | "endpoint.deleted" | "endpoint.scaled" | "endpoint.job.completed" | "payment.failed" | "balance.low" | "balance.exhausted" | "balance.topped_up" | "invoice.created" | "budget.threshold" | "alert.triggered" | "member.invited" | "member.joined" | "member.removed" | "api_key.created" | "api_key.revoked" | "api_key.rotated" | "api_key.updated" | "transfer.completed" | "transfer.failed" | "transfer.unverified" | "volume.created" | "volume.deleted" | "server.contract_expiring" | "server.contract_expired"} WebhookEventType
+ */
+
+/**
  * @typedef {object} Webhook
  * @property {string} id
  * @property {string} url
  * @property {"json" | "slack" | "discord" | "teams"} [format] `json`: signed envelope; a chat app: short message, no signature
  * @property {string} description
- * @property {string[]} events
+ * @property {WebhookEventType[]} events
  * @property {boolean} active
  * @property {string | null} [disabledReason]
  * @property {string} [secretHint] last characters of the signing secret

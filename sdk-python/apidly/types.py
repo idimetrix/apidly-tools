@@ -330,11 +330,60 @@ class UsageRow(TypedDict, total=False):
     isVolume: bool
 
 
+WebhookEventType = Literal[
+    "server.requested",
+    "server.approved",
+    "server.rejected",
+    "server.provisioning",
+    "server.running",
+    "server.stopped",
+    "server.interrupted",
+    "server.failed",
+    "server.destroyed",
+    "server.resumed",
+    "server.offline",
+    "server.back_online",
+    "server.disk_low",
+    "server.gpu_idle",
+    "server.rental_ending",
+    "server.rental_ended",
+    "plan.available",
+    "endpoint.created",
+    "endpoint.paused",
+    "endpoint.resumed",
+    "endpoint.stopped",
+    "endpoint.deleted",
+    "endpoint.scaled",
+    "endpoint.job.completed",
+    "payment.failed",
+    "balance.low",
+    "balance.exhausted",
+    "balance.topped_up",
+    "invoice.created",
+    "budget.threshold",
+    "alert.triggered",
+    "member.invited",
+    "member.joined",
+    "member.removed",
+    "api_key.created",
+    "api_key.revoked",
+    "api_key.rotated",
+    "api_key.updated",
+    "transfer.completed",
+    "transfer.failed",
+    "transfer.unverified",
+    "volume.created",
+    "volume.deleted",
+    "server.contract_expiring",
+    "server.contract_expired",
+]
+
+
 class Webhook(TypedDict, total=False):
     id: str
     url: str
     description: str
-    events: List[str]
+    events: List[WebhookEventType]
     active: bool
     format: Literal["json", "slack", "discord", "teams"]
     disabledReason: Optional[str]

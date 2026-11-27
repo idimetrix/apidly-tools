@@ -909,7 +909,7 @@ export class Apidly {
         call("volumes.options", {}, { query: { sizeGb, planId }, ...o }),
       /** Needs scope `full`. Created on a machine that offers `planId`; servers with it run there. Billed per second while it exists. @param {{ name: string, sizeGb: number, planId: string, shownHourlyMicros: string }} body @param {RequestOptions} [o] @returns {Promise<{ volume: Record<string, any> }>} */
       create: (body, o) => call("volumes.create", {}, { body, ...o }),
-      /** Whether a server with this volume can start now: `available_now` (with `plans`), `busy`, `no_fit`, `in_use`, `legacy`, `unknown`. @param {string} id @param {RequestOptions} [o] @returns {Promise<{ availability: { volumeId: string, state: string, plans: { id: string, slug: string, name: string, gpuModel: string, gpuCount: number, hourlyPriceMicros: string, hourlyPriceUsd: string }[], checkedAt: string } }>} */
+      /** Whether a server with this volume can start now: `available_now` (with `plans`), `busy`, `no_fit`, `in_use` (a server or an import uses it), `legacy`, `unknown`. @param {string} id @param {RequestOptions} [o] @returns {Promise<{ availability: { volumeId: string, state: string, plans: { id: string, slug: string, name: string, gpuModel: string, gpuCount: number, hourlyPriceMicros: string, hourlyPriceUsd: string }[], checkedAt: string } }>} */
       availability: (id, o) => call("volumes.availability", { id }, o),
       /** One volume by id. @param {string} id @param {RequestOptions} [o] @returns {Promise<{ volume: Record<string, any> }>} */
       get: (id, o) => call("volumes.get", { id }, o),

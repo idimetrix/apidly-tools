@@ -87,6 +87,8 @@ describe("tool errors", () => {
       [402, "owner_debt_elsewhere", /another organization/],
       [503, "no_capacity", /list_plans/],
       [403, "key_limit_reached", /raise the key's limit/],
+      [403, "member_limit_reached", /raise the member's limit/],
+      [409, "ownership_debt", /zero or above/],
       [403, "org_suspended", /contact support/],
     ]) {
       const text = formatError(apiError(status, code));

@@ -801,7 +801,8 @@
             "schema": {
               "description": "Minimum Apidly performance index (one GPU of the reference model = 100); plans without an index never pass.",
               "type": "number",
-              "minimum": 0
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           {
@@ -812,7 +813,8 @@
               "deprecated": true,
               "description": "Deprecated name of `minPerfIndex` (same scale), read until 2027-05-31. Send `minPerfIndex`.",
               "type": "number",
-              "minimum": 0
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           {
@@ -14006,7 +14008,7 @@
     "/servers/{id}/reservation/extend": {
       "post": {
         "summary": "Extend a server's active reservation",
-        "description": "Adds a 1, 3 or 6 month term to the server's active reservation at the price the quote showed (the quote of a server with an active term prices the extension: `quote.extends` is set). The added term is debited from the balance once, the end date moves, and the whole commitment may not run longer than the platform's maximum term from today (409 `extension_too_long`). If the platform does not accept the prepayment, the debit is reversed and the call fails with 409 `extension_failed`. Send an `Idempotency-Key`: a retry with the same key never charges twice. 409 `not_reserved` when the server has no active term.",
+        "description": "Adds a 1, 3 or 6 month term to the server's active reservation at the price the quote showed (the quote of a server with an active term prices the extension: `quote.extends` is set). The added term is debited from the balance once, the end date moves, and the whole commitment may not run longer than the platform's maximum term from today (409 `extension_too_long`). If the platform does not accept the prepayment, the debit is reversed and the call fails with 409 `extension_failed`. Send an `Idempotency-Key`: a retry with the same key never charges twice. 409 `not_reserved` when the server has no active term. A team member at their monthly spending limit is refused with 403 `member_limit_reached`.",
         "tags": ["Billing"],
         "operationId": "postServersIdReservationExtend",
         "security": [
@@ -14233,7 +14235,7 @@
     "/servers/{id}/reservation": {
       "post": {
         "summary": "Reserve a running server for a term",
-        "description": "Debits the whole term from the balance once; during the term the server's compute is not charged (storage and transfer are). The term is not refunded if the server is stopped or destroyed early; if the host fails, the unused part is credited back. Consumers keep the 14-day cancellation right for the unused part. `acceptTerms: true` is the same express request and acknowledgement the console asks for. If the term cannot be set up, the debit is reversed and the call fails with 409 `reservation_failed`. Send an `Idempotency-Key`: a retry with the same key never charges twice. Answers 404 `feature_unavailable` while reserved pricing is switched off for the platform.",
+        "description": "Debits the whole term from the balance once; during the term the server's compute is not charged (storage and transfer are). The term is not refunded if the server is stopped or destroyed early; if the host fails, the unused part is credited back. Consumers keep the 14-day cancellation right for the unused part. `acceptTerms: true` is the same express request and acknowledgement the console asks for. If the term cannot be set up, the debit is reversed and the call fails with 409 `reservation_failed`. Send an `Idempotency-Key`: a retry with the same key never charges twice. A team member at their monthly spending limit is refused with 403 `member_limit_reached`. Answers 404 `feature_unavailable` while reserved pricing is switched off for the platform.",
         "tags": ["Billing"],
         "operationId": "postServersIdReservation",
         "security": [
@@ -14774,7 +14776,7 @@
                   "events": {
                     "description": "Event types to receive. `server.contract_expiring` and `server.contract_expired` are deprecated names of `server.rental_ending` and `server.rental_ended`, removed after 2027-05-31: a new subscription cannot select them (400 `invalid_body`); one that already lists an old name keeps it and receives the event under that old name until then, and under the current name after.",
                     "minItems": 1,
-                    "maxItems": 43,
+                    "maxItems": 45,
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -14799,6 +14801,8 @@
                         "endpoint.created",
                         "endpoint.paused",
                         "endpoint.resumed",
+                        "endpoint.stopped",
+                        "endpoint.deleted",
                         "endpoint.scaled",
                         "endpoint.job.completed",
                         "payment.failed",
@@ -15101,7 +15105,7 @@
                   "events": {
                     "description": "Event types to receive. `server.contract_expiring` and `server.contract_expired` are deprecated names of `server.rental_ending` and `server.rental_ended`, removed after 2027-05-31: a new subscription cannot select them (400 `invalid_body`); one that already lists an old name keeps it and receives the event under that old name until then, and under the current name after.",
                     "minItems": 1,
-                    "maxItems": 43,
+                    "maxItems": 45,
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -15126,6 +15130,8 @@
                         "endpoint.created",
                         "endpoint.paused",
                         "endpoint.resumed",
+                        "endpoint.stopped",
+                        "endpoint.deleted",
                         "endpoint.scaled",
                         "endpoint.job.completed",
                         "payment.failed",
@@ -16549,7 +16555,7 @@
       },
       "post": {
         "summary": "Create an endpoint",
-        "description": "Workers are ordinary servers billed by the second like any server, from the moment they start until they are released; there is no per-request price. Available only when serverless endpoints are switched on for the account (404 `feature_unavailable` otherwise). Workers are requested by the same rules as a manual server (approval, balance, price).",
+        "description": "Workers are ordinary servers billed by the second like any server, from the moment they start until they are released; there is no per-request price. Available only when serverless endpoints are switched on for the account (404 `feature_unavailable` otherwise). Workers are requested by the same rules as a manual server (approval, balance, price). A team member at their monthly spending limit cannot create an endpoint (403 `member_limit_reached`).",
         "tags": ["Endpoints"],
         "operationId": "postEndpoints",
         "security": [
@@ -17800,7 +17806,7 @@
     "/endpoints/{id}/{action}": {
       "post": {
         "summary": "Pause (refuse requests, release workers), stop (refuse requests, keep workers stopped) or resume an endpoint",
-        "description": "`resume` works from `paused` and from `stopped` alike (on an `active` endpoint it only clears the count of failed worker starts): the endpoint answers `status: active` at once and its workers come back on the next scaling pass (stopped workers are started again, released ones are replaced by new ones). 404 `feature_unavailable` for `stop` and `resume` while serverless is switched off for the platform; `pause` always works.",
+        "description": "`resume` works from `paused` and from `stopped` alike (on an `active` endpoint it only clears the count of failed worker starts): the endpoint answers `status: active` at once and its workers come back on the next scaling pass (stopped workers are started again, released ones are replaced by new ones). 404 `feature_unavailable` for `stop` and `resume` while serverless is switched off for the platform; `pause` always works. `resume` is refused with 403 `member_limit_reached` for a team member at their monthly spending limit.",
         "tags": ["Endpoints"],
         "operationId": "postEndpointsIdAction",
         "security": [
@@ -22025,7 +22031,7 @@
       },
       "post": {
         "summary": "Create a volume",
-        "description": "A volume lives on one machine and only a server on that machine can mount it. Send the `planId` of the GPU plan you will use and the `shownHourlyMicros` from `GET /volumes/options?planId=`: the volume is created on a machine that offers that plan right now, and every server that mounts it runs there. Billed per second from creation until it is deleted; the balance must cover its first day (402). A key at its monthly spending limit answers 403 `key_limit_reached`, and the volume's storage counts toward the limit of the key that created it. Refused when the price rose (409 `price_changed`), when no machine of the plan has room for the size (409 `no_volume_space`), and without `planId` (400 `volume_plan_required`; `region` alone is no longer accepted).",
+        "description": "A volume lives on one machine and only a server on that machine can mount it. Send the `planId` of the GPU plan you will use and the `shownHourlyMicros` from `GET /volumes/options?planId=`: the volume is created on a machine that offers that plan right now, and every server that mounts it runs there. Billed per second from creation until it is deleted; the balance must cover its first day (402). A key at its monthly spending limit answers 403 `key_limit_reached`, and the volume's storage counts toward the limit of the key that created it. A team member at their monthly spending limit is refused with 403 `member_limit_reached`. Refused when the price rose (409 `price_changed`), when no machine of the plan has room for the size (409 `no_volume_space`), and without `planId` (400 `volume_plan_required`; `region` alone is no longer accepted).",
         "tags": ["Storage"],
         "operationId": "postVolumes",
         "security": [
@@ -23741,7 +23747,7 @@
     "/volumes/{id}/import": {
       "post": {
         "summary": "Fill a volume from an address, a Hugging Face repository or your bucket",
-        "description": "The volume must be free. The platform launches a short-lived import machine on the volume's machine, mounts the volume, downloads (https only; private, local and metadata addresses are refused, also after a redirect), checks the size (and `sha256`, or each file's Hub checksum), and destroys the import machine. A `bucket` source reads the folder `path` through the connection `connectionId`. Send `shownMaxChargeMicros` from the quote (409 `price_changed` when it rose); the balance must cover it (402). Billed per second of import machine time plus data, never above the maximum. Follow it with `GET /transfers/{id}` (kind `import`; `transfer.completed` / `transfer.failed` / `transfer.unverified` webhooks), stop it with `DELETE /transfers/{id}`. 404 `feature_unavailable` while volume import is off.",
+        "description": "The volume must be free. The platform launches a short-lived import machine on the volume's machine, mounts the volume, downloads (https only; private, local and metadata addresses are refused, also after a redirect), checks the size (and `sha256`, or each file's Hub checksum), and destroys the import machine. A `bucket` source reads the folder `path` through the connection `connectionId`. Send `shownMaxChargeMicros` from the quote (409 `price_changed` when it rose); the balance must cover it (402). Billed per second of import machine time plus data, never above the maximum. An import machine that could not start is not charged for its time. Follow it with `GET /transfers/{id}` (kind `import`; `transfer.completed` / `transfer.failed` / `transfer.unverified` webhooks), stop it with `DELETE /transfers/{id}`. 404 `feature_unavailable` while volume import is off.",
         "tags": ["Storage"],
         "operationId": "postVolumesIdImport",
         "security": [
@@ -33837,7 +33843,7 @@
     "/team/members/{userId}/spending-limit": {
       "put": {
         "summary": "Set or remove a member's monthly spending limit",
-        "description": "`monthlyLimitCents` in US cents; `null` removes the limit. A member's month-to-date usage is the usage this UTC month of the servers they launched, from the console or with any key. At the limit, their new launches (servers, copies, launch again) and the starts of their stopped servers answer 403 `member_limit_reached` until the limit is raised or the month ends; servers already running are not stopped, and workers that a serverless endpoint or server group starts by itself are not refused. Needs `team.manage` and `billing.manage`. Only an owner may change their own limit (403 `forbidden`). 404 `not_found` for someone who is not a member; 404 `feature_unavailable` while spending limits are not available.",
+        "description": "`monthlyLimitCents` in US cents; `null` removes the limit. A member's month-to-date usage is the usage this UTC month of the servers they launched, from the console or with any key. At the limit, their new launches (servers, copies, launch again), the starts of their stopped servers, creating or resuming an endpoint, creating a volume and the other actions that commit spend (each is noted on its own operation) answer 403 `member_limit_reached` until the limit is raised or the month ends; servers already running are not stopped, and workers that a serverless endpoint or server group starts by itself are not refused. Needs `team.manage` and `billing.manage`. Only an owner may change their own limit (403 `forbidden`). 404 `not_found` for someone who is not a member; 404 `feature_unavailable` while spending limits are not available.",
         "tags": ["Account"],
         "operationId": "putTeamMembersUserIdSpending-limit",
         "security": [
@@ -38527,6 +38533,7 @@
                   "details": {
                     "default": "",
                     "type": "string",
+                    "minLength": 0,
                     "maxLength": 1000
                   },
                   "reason": {
@@ -40770,7 +40777,7 @@
       },
       "post": {
         "summary": "Create a sub-account",
-        "description": "A new organization under this one, owned by this organization's owner; the key's creator joins it as admin. It has no card: credit reaches it only through `POST /credit-transfers`. One level only (409 `child_depth` from a sub-account); 409 `too_many_children` at the platform's limit.",
+        "description": "A new organization under this one, owned by this organization's owner; the key's creator joins it as admin. It has no card: credit reaches it only through `POST /credit-transfers`. One level only (409 `child_depth` from a sub-account); 409 `too_many_children` at the platform's limit. A team member with a monthly spending limit is refused with 403 `member_limit_reached`, because spending in a sub-account does not count toward their limit.",
         "tags": ["Account"],
         "operationId": "postChildren",
         "security": [
@@ -42068,7 +42075,7 @@
       },
       "post": {
         "summary": "Move credit to or from a sub-account",
-        "description": "Moves paid credit between this organization and one of its own sub-accounts: `to_child` pays the sub-account, `to_parent` brings credit back. Never between unrelated organizations, never to a card, never promotional credit. Two ledger entries of type `transfer` in one transaction. The key's creator needs `children.manage` and `billing.manage`. Send an `Idempotency-Key`: a retry with the same key never moves credit twice. 400 `transfer_too_small` / `transfer_too_large`; 409 `transfer_limit_reached` (daily cap), `not_transferable` (not enough paid credit, or it would leave less than one hour of what runs), `wallet_suspended` (either organization paused, suspended or closed), `child_depth` (called from a sub-account).",
+        "description": "Moves paid credit between this organization and one of its own sub-accounts: `to_child` pays the sub-account, `to_parent` brings credit back. Never between unrelated organizations, never to a card, never promotional credit. Two ledger entries of type `transfer` in one transaction. The key's creator needs `children.manage` and `billing.manage`. Send an `Idempotency-Key`: a retry with the same key never moves credit twice. 400 `transfer_too_small` / `transfer_too_large`; 409 `transfer_limit_reached` (daily cap), `not_transferable` (not enough paid credit, or it would leave less than one hour of what runs), `wallet_suspended` (either organization paused, suspended or closed), `child_depth` (called from a sub-account). `to_child` is refused with 403 `member_limit_reached` for a team member with a monthly spending limit.",
         "tags": ["Billing"],
         "operationId": "postCredit-transfers",
         "security": [
@@ -43951,6 +43958,17 @@
                     "properties": {
                       "endpoint": {
                         "$ref": "#/components/schemas/WebhookEndpoint"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "enum": [
+                          "manual",
+                          "runway",
+                          "failures",
+                          "spend_cap",
+                          "spend_cap_new_month"
+                        ],
+                        "description": "Why: `manual` (a person or API call), `runway` (balance would last under an hour), `failures` (three worker requests in a row failed), `spend_cap` (monthly spending cap reached), `spend_cap_new_month` (resumed by itself when a new month started below the cap). Optional."
                       }
                     },
                     "required": ["endpoint"],
@@ -44013,6 +44031,163 @@
                     "properties": {
                       "endpoint": {
                         "$ref": "#/components/schemas/WebhookEndpoint"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "enum": [
+                          "manual",
+                          "runway",
+                          "failures",
+                          "spend_cap",
+                          "spend_cap_new_month"
+                        ],
+                        "description": "Why: `manual` (a person or API call), `runway` (balance would last under an hour), `failures` (three worker requests in a row failed), `spend_cap` (monthly spending cap reached), `spend_cap_new_month` (resumed by itself when a new month started below the cap). Optional."
+                      }
+                    },
+                    "required": ["endpoint"],
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "version",
+                  "id",
+                  "type",
+                  "createdAt",
+                  "orgId",
+                  "data"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx answer within 5 seconds counts as delivered."
+          }
+        }
+      }
+    },
+    "endpoint.stopped": {
+      "post": {
+        "summary": "`endpoint.stopped`",
+        "tags": ["Webhooks"],
+        "operationId": "webhookEndpointStopped",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "enum": [1]
+                  },
+                  "id": {
+                    "type": "string",
+                    "description": "Event id (`evt_...`); the same event can arrive twice"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["endpoint.stopped"]
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "orgId": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "endpoint": {
+                        "$ref": "#/components/schemas/WebhookEndpoint"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "enum": [
+                          "manual",
+                          "runway",
+                          "failures",
+                          "spend_cap",
+                          "spend_cap_new_month"
+                        ],
+                        "description": "Why: `manual` (a person or API call), `runway` (balance would last under an hour), `failures` (three worker requests in a row failed), `spend_cap` (monthly spending cap reached), `spend_cap_new_month` (resumed by itself when a new month started below the cap). Optional."
+                      }
+                    },
+                    "required": ["endpoint"],
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "version",
+                  "id",
+                  "type",
+                  "createdAt",
+                  "orgId",
+                  "data"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx answer within 5 seconds counts as delivered."
+          }
+        }
+      }
+    },
+    "endpoint.deleted": {
+      "post": {
+        "summary": "`endpoint.deleted`",
+        "tags": ["Webhooks"],
+        "operationId": "webhookEndpointDeleted",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "enum": [1]
+                  },
+                  "id": {
+                    "type": "string",
+                    "description": "Event id (`evt_...`); the same event can arrive twice"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["endpoint.deleted"]
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "orgId": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "endpoint": {
+                        "$ref": "#/components/schemas/WebhookEndpoint"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "enum": [
+                          "manual",
+                          "runway",
+                          "failures",
+                          "spend_cap",
+                          "spend_cap_new_month"
+                        ],
+                        "description": "Why: `manual` (a person or API call), `runway` (balance would last under an hour), `failures` (three worker requests in a row failed), `spend_cap` (monthly spending cap reached), `spend_cap_new_month` (resumed by itself when a new month started below the cap). Optional."
                       }
                     },
                     "required": ["endpoint"],

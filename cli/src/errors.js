@@ -105,6 +105,10 @@ export const NEXT_STEPS = {
     "See your alerts with `apidly alerts` and delete one with `apidly alerts rm ID`.",
   key_limit_reached:
     "Raise or remove this key's monthly limit with `apidly api-keys limit ID --monthly-limit USD|none` (using another key or the console). Servers, endpoints and volumes launched with the key all count toward it.",
+  member_limit_reached:
+    "This team member reached their monthly spending limit. Servers already running keep running. An owner or admin can raise or remove the limit on the Team page in the console, or you can use another member's key.",
+  ownership_debt:
+    "Ownership cannot move while this organization owes money. Add credit with `apidly topup 20 --accept-terms` (`apidly balance` shows the balance) until it is zero or above, then try again.",
   owner_debt_elsewhere:
     "The owner of this organization has an unpaid balance on another organization they own. Add credit to that organization in the console (the one you pay from here does not clear it), then try again.",
   no_capacity:

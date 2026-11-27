@@ -37,11 +37,11 @@ export class ValidationError extends ApiError {}
 export class AuthenticationError extends ApiError {}
 /** 402: `insufficient_balance`, or `owner_debt_elsewhere` (the organization's owner has an unpaid balance on another organization they own). */
 export class InsufficientBalanceError extends ApiError {}
-/** 403: `forbidden`, `insufficient_scope`, `org_suspended` or `key_limit_reached` (a key's monthly limit, which covers volumes as well as servers). */
+/** 403: `forbidden`, `insufficient_scope`, `org_suspended`, `key_limit_reached` (a key's monthly limit, which covers volumes as well as servers) or `member_limit_reached` (a team member's monthly limit; it covers servers, reserved terms, sub-accounts, endpoints and volumes). */
 export class PermissionError extends ApiError {}
 /** 404. */
 export class NotFoundError extends ApiError {}
-/** 409: the current state does not allow it. */
+/** 409: the current state does not allow it (`ownership_debt`: ownership cannot move while the organization owes money; add credit first). */
 export class ConflictError extends ApiError {}
 /** 429. See `retryAfter`. */
 export class RateLimitError extends ApiError {}

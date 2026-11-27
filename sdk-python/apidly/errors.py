@@ -62,7 +62,7 @@ class InsufficientBalanceError(ApiError):
 
 
 class PermissionDeniedError(ApiError):
-    """403: ``forbidden``, ``insufficient_scope``, ``org_suspended`` or ``key_limit_reached`` (a key's monthly limit; it covers volumes as well as servers)."""
+    """403: ``forbidden``, ``insufficient_scope``, ``org_suspended``, ``key_limit_reached`` (a key's monthly limit; it covers volumes as well as servers) or ``member_limit_reached`` (a team member's monthly limit; it covers servers, reserved terms, sub-accounts, endpoints and volumes)."""
 
 
 class NotFoundError(ApiError):
@@ -70,7 +70,7 @@ class NotFoundError(ApiError):
 
 
 class ConflictError(ApiError):
-    """409: the current state does not allow it."""
+    """409: the current state does not allow it (``ownership_debt``: ownership cannot move while the organization owes money; add credit first)."""
 
 
 class RateLimitError(ApiError):

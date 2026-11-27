@@ -1,6 +1,6 @@
 {
   "name": "@apidly/mcp",
-  "version": "0.1.27",
+  "version": "0.1.29",
   "description": "Model Context Protocol server for Apidly Cloud: lets an AI assistant list plans, deploy and manage GPU servers, read logs, usage and balance. No dependencies.",
   "keywords": [
     "gpu",

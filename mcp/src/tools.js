@@ -979,7 +979,7 @@ export function buildTools(client, options = {}) {
     // Read-only views of the rest of the API (wave 59 surfaces sweep). Nothing here changes anything or spends money.
     tool(
       "list_webhooks",
-      "List the organization's webhooks: format (json, slack, discord, teams), URL, events, whether each is on and its last delivery. Never shows a signing secret. Needs an owner or admin key with scope full.",
+      "List the organization's webhooks: format (json, slack, discord, teams), URL, events, whether each is on and its last delivery (event types include server.*, endpoint.created, paused, resumed, stopped, deleted, scaled and job.completed, balance.*, volume.* and more; the response lists them all). Never shows a signing secret. Needs an owner or admin key with scope full.",
       schema({}),
       () => client.webhooks.list()
     ),
@@ -2727,19 +2727,23 @@ export function formatError(e) {
     const why =
       e.code === "key_limit_reached"
         ? "this key reached its monthly spending limit (servers, endpoints and volumes all count). Do not retry: ask the person to raise the key's limit in the console under API keys, or to use another key."
-        : e.code === "org_suspended"
-          ? "this organization is suspended. Do not retry: ask the person to contact support."
-          : "this key may not do that; a read-only key cannot change anything.";
+        : e.code === "member_limit_reached"
+          ? "the team member behind this key reached their monthly spending limit (servers, reserved terms, sub-accounts, endpoints and volumes all count). Servers already running keep running. Do not retry: ask the person to have an owner or admin raise the member's limit on the Team page in the console, or to use another key."
+          : e.code === "org_suspended"
+            ? "this organization is suspended. Do not retry: ask the person to contact support."
+            : "this key may not do that; a read-only key cannot change anything.";
     return `HTTP 403${code}: ${why}\n${said}`;
   }
   const next =
     e.code === "owner_debt_elsewhere"
       ? " Do not retry: the owner has an unpaid balance on another organization they own, and adding credit here does not clear it. Ask the person to settle it in the console."
-      : status === 402
-        ? " Do not retry: the wallet cannot cover this. Ask the person to add credit in the console under Billing (get_balance shows what is left)."
-        : e.code === "no_capacity"
-          ? " No machine has room right now and nothing was created or charged. Retry later, or pick another plan with list_plans."
-          : "";
+      : e.code === "ownership_debt"
+        ? " Do not retry yet: the organization owes money, so ownership cannot move. Ask the person to add credit in the console under Billing until the balance is zero or above (get_balance shows it), then try again."
+        : status === 402
+          ? " Do not retry: the wallet cannot cover this. Ask the person to add credit in the console under Billing (get_balance shows what is left)."
+          : e.code === "no_capacity"
+            ? " No machine has room right now and nothing was created or charged. Retry later, or pick another plan with list_plans."
+            : "";
   const fields = Array.isArray(e.fields) && e.fields.length > 0;
   // 409 plan_unavailable names in-stock plans like the one asked for: the model can retry with one of them.
   const alternatives = Array.isArray(e.alternatives)
