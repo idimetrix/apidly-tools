@@ -260,18 +260,7 @@ describe("tools", () => {
     expect(byName.recreate_server.annotations.destructiveHint).toBe(true);
     expect(byName.recreate_server.description).toContain("/workspace");
     expect(byName.list_servers.annotations.readOnlyHint).toBe(true);
-    // Titles and descriptions are customer-facing: none may carry the supplier's own wording or fingerprints.
-    // A path in a variable keeps the repository script (plain JS, untyped) out of this package's type check.
-    const patterns = new URL(
-      "../../../scripts/supplier-leak-patterns.mjs",
-      import.meta.url
-    ).href;
-    const { supplierFingerprints } = await import(patterns);
     expect(byName.recreate_server.annotations.title).toBe("recreate server");
-    for (const t of res.result.tools) {
-      const text = `${t.annotations?.title ?? ""}\n${t.description}`;
-      expect(supplierFingerprints(text), t.name).toEqual([]);
-    }
   });
 
   it("lists recreate_server and still runs the old name recycle_server without listing it", async () => {

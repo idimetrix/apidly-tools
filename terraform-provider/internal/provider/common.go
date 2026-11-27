@@ -181,6 +181,16 @@ func addAPIError(diags *diag.Diagnostics, action string, err error, o errOpts) {
 		return
 	case e.Status == 401:
 		summary = "The API key was refused (missing, unknown, revoked or expired). Set " + EnvAPIKey + " or the provider's api_key."
+	case e.Code == "owner_debt_elsewhere":
+		// Adding credit to this organization does not clear it: the unpaid balance is on another one the owner has.
+		summary = "The owner of this organization has an unpaid balance on another organization they own."
+		detail = "Nothing was created or changed. Add credit to that organization in the console (credit here does not clear it), then run apply again.\n" + detail
+	case e.Code == "key_limit_reached":
+		summary = "The API key reached its monthly spending limit."
+		detail = "Nothing was created or changed. Servers, endpoints and volumes launched with the key all count toward the limit. Raise or remove it in the console (with another key), or use another key, then run apply again.\n" + detail
+	case e.Code == "no_capacity":
+		summary = "No machine has room for this right now."
+		detail = "Try again later, or choose another plan or GPU.\n" + detail
 	case e.Status == 402 || e.Code == "insufficient_balance":
 		summary = "Your balance does not cover this. Add credit in the console and run apply again."
 		detail = "Nothing was created or changed.\n" + detail

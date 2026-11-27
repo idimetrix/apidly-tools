@@ -819,7 +819,7 @@ export function buildTools(client, options = {}) {
     ),
     tool(
       "get_server_usage",
-      "Hourly charges of one server with compute and storage totals.",
+      "Hourly charges of one server (compute, storage and data transfer above the included amount) with a total for each.",
       schema(
         { serverId: id("Server id."), from: date("Start"), to: date("End") },
         ["serverId"]
@@ -885,7 +885,7 @@ export function buildTools(client, options = {}) {
     ),
     tool(
       "get_server_cost",
-      "Show what one server has cost: compute, storage and total since it was created and for the current month.",
+      "Show what one server has cost: compute, storage, data transfer above the included amount and total since it was created and for the current month.",
       schema({ serverId: id("Server id, as listed by list_servers.") }, [
         "serverId",
       ]),

@@ -265,6 +265,22 @@ func TestServerInsufficientBalanceAndScope(t *testing.T) {
 	wantErr(t, d, "switched off for your account")
 }
 
+func TestServerOwnerDebtKeyLimitAndNoCapacity(t *testing.T) {
+	h := newHarness(t)
+	h.f.Script(&fakeapi.Scripted{Method: "POST", Path: "/servers", Status: 402, Code: "owner_debt_elsewhere", Message: "x"})
+	_, d := h.create(NewServerResource(), baseServer(nil))
+	text := wantErr(t, d, "unpaid balance on another organization", "Nothing was created")
+	if strings.Contains(text, "Your balance does not cover this") {
+		t.Fatalf("owner debt must not read as a low balance: %s", text)
+	}
+	h.f.Script(&fakeapi.Scripted{Method: "POST", Path: "/servers", Status: 403, Code: "key_limit_reached", Message: "x"})
+	_, d = h.create(NewServerResource(), baseServer(nil))
+	wantErr(t, d, "monthly spending limit", "volumes")
+	h.f.Script(&fakeapi.Scripted{Method: "POST", Path: "/servers", Status: 503, Code: "no_capacity", Message: "x"})
+	_, d = h.create(NewServerResource(), baseServer(nil))
+	wantErr(t, d, "No machine has room", "another plan")
+}
+
 func TestServerFieldErrorsMapToAttributes(t *testing.T) {
 	h := newHarness(t)
 	h.f.Script(&fakeapi.Scripted{Method: "POST", Path: "/servers", Status: 400, Body: map[string]any{"error": map[string]any{

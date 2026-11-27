@@ -9,7 +9,7 @@ dynamic = ["version"]
 description = "Python client for the Apidly Cloud API: servers, templates, SSH keys, billing, webhooks and groups. Standard library only."
 readme = "README.md"
 requires-python = ">=3.9"
-license = "MIT"
+license = "LicenseRef-Proprietary"
 keywords = ["gpu", "cloud", "sdk", "api", "apidly"]
 classifiers = [
   "Programming Language :: Python :: 3",

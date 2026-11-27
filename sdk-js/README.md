@@ -6,9 +6,9 @@ Not on the npm registry yet; install it from apidly.com (checksums and the versi
 
 ```bash
 curl -fsSLO https://apidly.com/downloads/SHA256SUMS
-curl -fsSLO https://apidly.com/downloads/apidly-sdk-0.1.35.tgz
-grep -F apidly-sdk-0.1.35.tgz SHA256SUMS | sha256sum -c -    # macOS: shasum -a 256 -c -
-npm install --allow-remote=root https://apidly.com/downloads/apidly-sdk-0.1.35.tgz
+curl -fsSLO https://apidly.com/downloads/apidly-sdk-0.1.36.tgz
+grep -F apidly-sdk-0.1.36.tgz SHA256SUMS | sha256sum -c -    # macOS: shasum -a 256 -c -
+npm install --allow-remote=root https://apidly.com/downloads/apidly-sdk-0.1.36.tgz
 ```
 
 ## Quick start

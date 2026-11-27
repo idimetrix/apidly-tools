@@ -312,6 +312,8 @@ class UsageRow(TypedDict, total=False):
     storageMicros: str
     totalMicros: str
     totalUsd: str
+    transferMicros: str
+    transferUsd: str
     tags: List[str]
     computeUsd: str
     computeSeconds: int

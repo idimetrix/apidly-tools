@@ -2420,7 +2420,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "templates.manage",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -3046,7 +3046,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "templates.manage",
         "parameters": [
           {
             "name": "id",
@@ -3535,7 +3535,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "templates.manage",
         "parameters": [
           {
             "name": "id",
@@ -3823,7 +3823,7 @@
       },
       "delete": {
         "summary": "Revoke share links of a template",
-        "description": "Revokes one link with `?shareId=`, or every active link of the template when omitted.",
+        "description": "Revokes one link with `?shareId=`, or every active link of the template when omitted. Any other query parameter answers 400 `invalid_query`.",
         "tags": ["Templates"],
         "operationId": "deleteTemplatesIdShare",
         "security": [
@@ -3840,6 +3840,16 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "shareId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
             }
           }
         ],
@@ -4297,6 +4307,7 @@
           }
         ],
         "x-required-scope": "full",
+        "x-required-permission": "ssh_keys.manage",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -4316,7 +4327,8 @@
                     "maxLength": 8192
                   }
                 },
-                "required": ["name", "publicKey"]
+                "required": ["name", "publicKey"],
+                "additionalProperties": false
               }
             }
           }
@@ -4553,6 +4565,7 @@
           }
         ],
         "x-required-scope": "full",
+        "x-required-permission": "ssh_keys.manage",
         "parameters": [
           {
             "name": "id",
@@ -4576,7 +4589,8 @@
                     "maxLength": 60
                   }
                 },
-                "required": ["name"]
+                "required": ["name"],
+                "additionalProperties": false
               }
             }
           }
@@ -4695,6 +4709,7 @@
           }
         ],
         "x-required-scope": "full",
+        "x-required-permission": "ssh_keys.manage",
         "parameters": [
           {
             "name": "id",
@@ -4815,6 +4830,7 @@
           }
         ],
         "x-required-scope": "read",
+        "x-required-permission": "servers.view",
         "parameters": [
           {
             "name": "limit",
@@ -4850,7 +4866,8 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 200
             }
           },
           {
@@ -4867,7 +4884,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
             }
           },
           {
@@ -4875,7 +4894,8 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 400
             }
           }
         ],
@@ -4981,6 +5001,7 @@
           }
         ],
         "x-required-scope": "servers",
+        "x-required-permission": "servers.deploy",
         "parameters": [
           {
             "name": "dryRun",
@@ -5619,7 +5640,7 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -5873,7 +5894,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-permission": "templates.manage",
+        "x-required-permission": ["templates.manage", "servers.view"],
         "parameters": [
           {
             "name": "id",
@@ -5896,7 +5917,7 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -7231,7 +7252,7 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -7776,6 +7797,7 @@
           }
         ],
         "x-required-scope": "read",
+        "x-required-permission": "servers.view",
         "parameters": [
           {
             "name": "id",
@@ -7891,6 +7913,7 @@
           }
         ],
         "x-required-scope": "servers",
+        "x-required-permission": "servers.manage",
         "parameters": [
           {
             "name": "id",
@@ -8086,7 +8109,7 @@
           }
         ],
         "x-required-scope": "servers",
-        "x-required-role": "admin",
+        "x-required-permission": "servers.destroy",
         "parameters": [
           {
             "name": "id",
@@ -8094,6 +8117,15 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
             }
           }
         ],
@@ -8251,7 +8283,11 @@
                   }
                 },
                 "required": ["serverIds"],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "serverIds": ["ins_example"],
+                  "addTags": ["batch"]
+                }
               }
             }
           }
@@ -8449,7 +8485,11 @@
                   }
                 },
                 "required": ["action"],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "action": "stop",
+                  "serverIds": ["ins_example"]
+                }
               }
             }
           }
@@ -8648,6 +8688,7 @@
           }
         ],
         "x-required-scope": "servers",
+        "x-required-permission": "servers.manage",
         "parameters": [
           {
             "name": "id",
@@ -8822,6 +8863,7 @@
           }
         ],
         "x-required-scope": "read",
+        "x-required-permission": "servers.view",
         "parameters": [
           {
             "name": "id",
@@ -9030,6 +9072,7 @@
           }
         ],
         "x-required-scope": "servers",
+        "x-required-permission": "servers.exec",
         "parameters": [
           {
             "name": "id",
@@ -9211,6 +9254,7 @@
           }
         ],
         "x-required-scope": "servers",
+        "x-required-permission": "servers.exec",
         "parameters": [
           {
             "name": "id",
@@ -9377,6 +9421,7 @@
           }
         ],
         "x-required-scope": "servers",
+        "x-required-permission": "servers.exec",
         "parameters": [
           {
             "name": "id",
@@ -9633,6 +9678,7 @@
           }
         ],
         "x-required-scope": "read",
+        "x-required-permission": "servers.view",
         "parameters": [
           {
             "name": "id",
@@ -9890,7 +9936,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "secrets.manage",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -10032,7 +10078,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "secrets.manage",
         "parameters": [
           {
             "name": "name",
@@ -10325,7 +10371,13 @@
                     }
                   }
                 },
-                "required": ["name", "variables"]
+                "required": ["name", "variables"],
+                "example": {
+                  "name": "example",
+                  "variables": {
+                    "LOG_LEVEL": "info"
+                  }
+                }
               }
             }
           }
@@ -11110,7 +11162,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "secrets.manage",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -11139,7 +11191,12 @@
                     "maxLength": 64
                   }
                 },
-                "required": ["name", "value"]
+                "required": ["name", "value"],
+                "example": {
+                  "name": "HF_TOKEN",
+                  "value": "example",
+                  "templateId": "tpl_example"
+                }
               }
             }
           }
@@ -11290,7 +11347,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "secrets.manage",
         "parameters": [
           {
             "name": "id",
@@ -11670,7 +11727,12 @@
                     "maxLength": 64
                   }
                 },
-                "required": ["action", "runAt"]
+                "required": ["action", "runAt"],
+                "example": {
+                  "action": "stop",
+                  "serverId": "ins_example",
+                  "runAt": "2026-11-21T22:00:00.000Z"
+                }
               }
             }
           }
@@ -12093,6 +12155,7 @@
           }
         ],
         "x-required-scope": "read",
+        "x-required-permission": "servers.view",
         "parameters": [
           {
             "name": "limit",
@@ -12235,6 +12298,7 @@
           }
         ],
         "x-required-scope": "read",
+        "x-required-permission": "servers.view",
         "parameters": [
           {
             "name": "id",
@@ -12351,6 +12415,7 @@
           }
         ],
         "x-required-scope": "servers",
+        "x-required-permission": "servers.deploy",
         "parameters": [
           {
             "name": "id",
@@ -12501,7 +12566,7 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -12754,6 +12819,7 @@
           }
         ],
         "x-required-scope": "read",
+        "x-required-permission": "billing.view",
         "parameters": [],
         "responses": {
           "200": {
@@ -12852,6 +12918,7 @@
           }
         ],
         "x-required-scope": "read",
+        "x-required-permission": "billing.view",
         "parameters": [
           {
             "name": "limit",
@@ -12874,30 +12941,6 @@
             }
           },
           {
-            "name": "from",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "to",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "serverId",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "type",
             "in": "query",
             "required": false,
@@ -12913,6 +12956,57 @@
                 "reservation",
                 "transfer"
               ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Entries from this instant (inclusive). A date or a date-time.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                }
+              ]
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Entries before this instant (exclusive).",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                }
+              ]
+            }
+          },
+          {
+            "name": "serverId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Only the charges and credits of one server.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
             }
           }
         ],
@@ -13020,6 +13114,7 @@
           }
         ],
         "x-required-scope": "read",
+        "x-required-permission": "billing.view",
         "parameters": [
           {
             "name": "limit",
@@ -13055,7 +13150,19 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "description": "From this instant (inclusive). A date or a date-time.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                }
+              ]
             }
           },
           {
@@ -13063,7 +13170,19 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "description": "Before this instant (exclusive).",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                }
+              ]
             }
           }
         ],
@@ -13171,6 +13290,7 @@
           }
         ],
         "x-required-scope": "read",
+        "x-required-permission": "billing.view",
         "parameters": [
           {
             "name": "limit",
@@ -13197,7 +13317,19 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "description": "From this instant (inclusive). A date or a date-time.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                }
+              ]
             }
           },
           {
@@ -13205,7 +13337,19 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "description": "Before this instant (exclusive).",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                }
+              ]
             }
           },
           {
@@ -13231,7 +13375,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "description": "Only this server's charges (with `groupBy` `instance` or `day`).",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
             }
           }
         ],
@@ -13382,6 +13529,7 @@
           }
         ],
         "x-required-scope": "full",
+        "x-required-permission": "billing.topup",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -13671,7 +13819,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "billing.manage",
         "parameters": [
           {
             "name": "id",
@@ -13867,7 +14015,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "billing.manage",
         "parameters": [
           {
             "name": "id",
@@ -14094,7 +14242,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "billing.manage",
         "parameters": [
           {
             "name": "id",
@@ -14321,6 +14469,7 @@
           }
         ],
         "x-required-scope": "read",
+        "x-required-permission": "billing.view",
         "parameters": [
           {
             "name": "limit",
@@ -14487,7 +14636,6 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
         "x-required-permission": "webhooks.manage",
         "parameters": [],
         "responses": {
@@ -14598,7 +14746,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "webhooks.manage",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -14802,7 +14950,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "webhooks.manage",
         "parameters": [
           {
             "name": "id",
@@ -15129,7 +15277,6 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
         "x-required-permission": "webhooks.manage",
         "parameters": [
           {
@@ -15421,7 +15568,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": ["automation.manage", "servers.deploy"],
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -15808,7 +15955,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "automation.manage",
         "parameters": [
           {
             "name": "id",
@@ -16048,7 +16195,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": ["automation.manage", "servers.destroy"],
         "parameters": [
           {
             "name": "id",
@@ -16165,7 +16312,7 @@
           }
         ],
         "x-required-scope": "servers",
-        "x-required-role": "admin",
+        "x-required-permission": "automation.manage",
         "parameters": [
           {
             "name": "id",
@@ -16411,7 +16558,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "endpoints.manage",
         "parameters": [
           {
             "name": "dryRun",
@@ -17175,7 +17322,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "endpoints.manage",
         "parameters": [
           {
             "name": "id",
@@ -17544,7 +17691,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "endpoints.manage",
         "parameters": [
           {
             "name": "id",
@@ -17662,7 +17809,6 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
         "x-required-permission": "endpoints.manage",
         "parameters": [
           {
@@ -17790,7 +17936,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "endpoints.manage",
         "parameters": [
           {
             "name": "id",
@@ -18064,7 +18210,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "endpoints.manage",
         "parameters": [
           {
             "name": "id",
@@ -19520,6 +19666,7 @@
           }
         ],
         "x-required-scope": "servers",
+        "x-required-permission": "endpoints.invoke",
         "parameters": [
           {
             "name": "id",
@@ -19645,6 +19792,7 @@
           }
         ],
         "x-required-scope": "servers",
+        "x-required-permission": "endpoints.invoke",
         "parameters": [
           {
             "name": "id",
@@ -20239,12 +20387,30 @@
                             "message": {
                               "type": "string"
                             },
+                            "from": {
+                              "type": ["integer", "null"],
+                              "description": "Worker count before the change."
+                            },
+                            "to": {
+                              "type": ["integer", "null"],
+                              "description": "Worker count wanted after the change."
+                            },
+                            "reason": {
+                              "type": ["string", "null"],
+                              "description": "Why the scaler changed it (paused, stopped, minimum, demand, load, queue, idle, hold, capped); null for an older event."
+                            },
                             "createdAt": {
                               "type": "string",
                               "format": "date-time"
                             }
                           },
-                          "required": ["message", "createdAt"],
+                          "required": [
+                            "message",
+                            "from",
+                            "to",
+                            "reason",
+                            "createdAt"
+                          ],
                           "additionalProperties": true
                         },
                         "checkedAt": {
@@ -20580,6 +20746,7 @@
           }
         ],
         "x-required-scope": "read",
+        "x-required-permission": "servers.view",
         "parameters": [
           {
             "name": "id",
@@ -20750,6 +20917,7 @@
           }
         ],
         "x-required-scope": "read",
+        "x-required-permission": "servers.view",
         "parameters": [
           {
             "name": "id",
@@ -21163,7 +21331,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "endpoints.manage",
         "parameters": [
           {
             "name": "id",
@@ -21579,7 +21747,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "endpoints.manage",
         "parameters": [
           {
             "name": "id",
@@ -22060,7 +22228,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
             }
           }
         ],
@@ -22365,7 +22535,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
             }
           }
         ],
@@ -24069,6 +24241,7 @@
           }
         ],
         "x-required-scope": "servers",
+        "x-required-permission": "servers.manage",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -24437,6 +24610,7 @@
           }
         ],
         "x-required-scope": "full",
+        "x-required-permission": "servers.manage",
         "parameters": [
           {
             "name": "id",
@@ -24698,7 +24872,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "storage.manage",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -24916,7 +25090,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "storage.manage",
         "parameters": [
           {
             "name": "id",
@@ -25151,7 +25325,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "templates.manage",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -25293,7 +25467,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-role": "admin",
+        "x-required-permission": "templates.manage",
         "parameters": [
           {
             "name": "id",
@@ -26388,7 +26562,7 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -28826,7 +29000,9 @@
             "required": false,
             "schema": {
               "description": "Exactly one actor id: a member user id or an API key id.",
-              "type": "string"
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
             }
           },
           {
@@ -28850,7 +29026,8 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 200
             }
           },
           {
@@ -28859,7 +29036,8 @@
             "required": false,
             "schema": {
               "description": "YYYY-MM-DD, UTC.",
-              "type": "string"
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
             }
           },
           {
@@ -28868,7 +29046,8 @@
             "required": false,
             "schema": {
               "description": "YYYY-MM-DD, UTC, inclusive.",
-              "type": "string"
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
             }
           },
           {
@@ -28876,6 +29055,7 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 25,
               "type": "integer",
               "minimum": 1,
               "maximum": 100
@@ -29766,7 +29946,6 @@
           }
         ],
         "x-required-scope": "read",
-        "x-required-permission": "servers.view",
         "parameters": [
           {
             "name": "id",
@@ -29927,7 +30106,8 @@
                     "pattern": "^\\d{1,12}$"
                   }
                 },
-                "required": ["maxHourlyPriceMicros"]
+                "required": ["maxHourlyPriceMicros"],
+                "additionalProperties": false
               }
             }
           }
@@ -30178,7 +30358,7 @@
     "/servers/{id}/usage": {
       "get": {
         "summary": "Hourly charges of one server",
-        "description": "`usage` has one row per hour and kind (compute or storage); `totals` are bigint micros as strings. `from` defaults to the hour the server was created.",
+        "description": "`usage` has one row per hour and kind (compute, storage or transfer); `totals` are bigint micros as strings. `from` defaults to the hour the server was created.",
         "tags": ["Servers"],
         "operationId": "getServersIdUsage",
         "security": [
@@ -30251,7 +30431,7 @@
                         "properties": {
                           "kind": {
                             "type": "string",
-                            "enum": ["compute", "storage"]
+                            "enum": ["compute", "storage", "transfer"]
                           },
                           "periodStart": {
                             "type": "string",
@@ -30310,10 +30490,20 @@
                           "pattern": "^-?[0-9]+\\.[0-9]{6}$",
                           "description": "The same amount as a decimal USD string with six places."
                         },
+                        "transferMicros": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+$",
+                          "description": "Data transfer charges in the range, in micros: integer millionths of a US dollar, as a string."
+                        },
+                        "transferUsd": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+\\.[0-9]{6}$",
+                          "description": "The same amount as a decimal USD string with six places."
+                        },
                         "totalMicros": {
                           "type": "string",
                           "pattern": "^-?[0-9]+$",
-                          "description": "Both together, in micros: integer millionths of a US dollar, as a string."
+                          "description": "All three together, in micros: integer millionths of a US dollar, as a string."
                         },
                         "totalUsd": {
                           "type": "string",
@@ -30326,6 +30516,8 @@
                         "computeUsd",
                         "storageMicros",
                         "storageUsd",
+                        "transferMicros",
+                        "transferUsd",
                         "totalMicros",
                         "totalUsd"
                       ],
@@ -32145,7 +32337,7 @@
           }
         ],
         "x-required-scope": "servers",
-        "x-required-permission": "servers.view",
+        "x-required-permission": "servers.exec",
         "parameters": [
           {
             "name": "id",
@@ -32165,10 +32357,11 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
+                "default": {},
                 "type": "object",
                 "properties": {
                   "domain": {
@@ -33652,7 +33845,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-permission": "team.manage",
+        "x-required-permission": ["team.manage", "billing.manage"],
         "parameters": [
           {
             "name": "userId",
@@ -35728,6 +35921,7 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "minimum": 1,
               "maximum": 100
@@ -35968,6 +36162,7 @@
     "/support/tickets": {
       "get": {
         "summary": "Support tickets of the organization, latest activity first",
+        "description": "Cursor-paged without a cap: follow `nextCursor` until it is null to read every ticket, however many there are. The cursor is stable while tickets change.",
         "tags": ["Support"],
         "operationId": "getSupportTickets",
         "security": [
@@ -36133,9 +36328,12 @@
                     "maxLength": 200
                   },
                   "category": {
-                    "type": "string"
+                    "default": "other",
+                    "type": "string",
+                    "enum": ["billing", "server", "account", "other", "abuse"]
                   },
                   "priority": {
+                    "default": "normal",
                     "type": "string",
                     "enum": ["low", "normal", "high"]
                   },
@@ -36149,7 +36347,8 @@
                     "maxLength": 64
                   }
                 },
-                "required": ["subject", "message"]
+                "required": ["subject", "message"],
+                "additionalProperties": false
               }
             }
           }
@@ -36401,7 +36600,8 @@
                     "maxLength": 10000
                   }
                 },
-                "required": ["message"]
+                "required": ["message"],
+                "additionalProperties": false
               }
             }
           }
@@ -38713,7 +38913,7 @@
     "/servers/{id}/billing": {
       "get": {
         "summary": "What one server has cost",
-        "description": "Compute, storage and total since the server was created and for the current UTC month. Data transfer is not metered.",
+        "description": "Compute, storage, data transfer and total since the server was created and for the current UTC month. Data transfer is the fair-use charge above the included amount (0 when nothing was charged).",
         "tags": ["Billing"],
         "operationId": "getServersIdBilling",
         "security": [
@@ -38790,6 +38990,16 @@
                           "pattern": "^-?[0-9]+\\.[0-9]{6}$",
                           "description": "The same amount as a decimal USD string with six places."
                         },
+                        "transferMicros": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+$",
+                          "description": "Data transfer since creation, in micros: integer millionths of a US dollar, as a string."
+                        },
+                        "transferUsd": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+\\.[0-9]{6}$",
+                          "description": "The same amount as a decimal USD string with six places."
+                        },
                         "totalMicros": {
                           "type": "string",
                           "pattern": "^-?[0-9]+$",
@@ -38820,6 +39030,16 @@
                           "pattern": "^-?[0-9]+\\.[0-9]{6}$",
                           "description": "The same amount as a decimal USD string with six places."
                         },
+                        "monthTransferMicros": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+$",
+                          "description": "Data transfer this month, in micros: integer millionths of a US dollar, as a string."
+                        },
+                        "monthTransferUsd": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+\\.[0-9]{6}$",
+                          "description": "The same amount as a decimal USD string with six places."
+                        },
                         "monthTotalMicros": {
                           "type": "string",
                           "pattern": "^-?[0-9]+$",
@@ -38836,12 +39056,16 @@
                         "computeUsd",
                         "storageMicros",
                         "storageUsd",
+                        "transferMicros",
+                        "transferUsd",
                         "totalMicros",
                         "totalUsd",
                         "monthComputeMicros",
                         "monthComputeUsd",
                         "monthStorageMicros",
                         "monthStorageUsd",
+                        "monthTransferMicros",
+                        "monthTransferUsd",
                         "monthTotalMicros",
                         "monthTotalUsd"
                       ],
@@ -40156,6 +40380,7 @@
             "in": "query",
             "required": false,
             "schema": {
+              "description": "Exactly one actor id: a member user id or an API key id.",
               "type": "string",
               "minLength": 1,
               "maxLength": 64
@@ -40182,6 +40407,7 @@
             "in": "query",
             "required": false,
             "schema": {
+              "description": "YYYY-MM-DD, UTC.",
               "type": "string",
               "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
             }
@@ -40191,6 +40417,7 @@
             "in": "query",
             "required": false,
             "schema": {
+              "description": "YYYY-MM-DD, UTC, inclusive.",
               "type": "string",
               "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
             }
@@ -41849,7 +42076,7 @@
           }
         ],
         "x-required-scope": "full",
-        "x-required-permission": "children.manage",
+        "x-required-permission": ["children.manage", "billing.manage"],
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -47549,6 +47776,16 @@
           "storageSeconds": {
             "type": "integer"
           },
+          "transferMicros": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$",
+            "description": "Data transfer charge above the included amount (0 when nothing was charged), in micros: integer millionths of a US dollar, as a string."
+          },
+          "transferUsd": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{6}$",
+            "description": "The same amount as a decimal USD string with six places."
+          },
           "volumeMicros": {
             "type": "string",
             "pattern": "^-?[0-9]+$",
@@ -47568,7 +47805,7 @@
           "totalMicros": {
             "type": "string",
             "pattern": "^-?[0-9]+$",
-            "description": "Compute, storage and volumes, in micros: integer millionths of a US dollar, as a string."
+            "description": "Compute, storage, data transfer and volumes, in micros: integer millionths of a US dollar, as a string."
           },
           "totalUsd": {
             "type": "string",
@@ -49769,6 +50006,16 @@
             "pattern": "^-?[0-9]+\\.[0-9]{6}$",
             "description": "The same amount as a decimal USD string with six places."
           },
+          "transferMicros": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$",
+            "description": "Data transfer charges above the included amount, in micros: integer millionths of a US dollar, as a string."
+          },
+          "transferUsd": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{6}$",
+            "description": "The same amount as a decimal USD string with six places."
+          },
           "volumeMicros": {
             "type": "string",
             "pattern": "^-?[0-9]+$",
@@ -49782,7 +50029,7 @@
           "totalMicros": {
             "type": "string",
             "pattern": "^-?[0-9]+$",
-            "description": "Compute, storage and volumes, in micros: integer millionths of a US dollar, as a string."
+            "description": "Compute, storage, data transfer and volumes, in micros: integer millionths of a US dollar, as a string."
           },
           "totalUsd": {
             "type": "string",

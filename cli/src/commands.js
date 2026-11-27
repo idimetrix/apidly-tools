@@ -1945,7 +1945,7 @@ export const commands = [
                     money(u.priceUsd),
                   ])
                 ),
-            `Compute ${money(res.totals.computeUsd)}, storage ${money(res.totals.storageUsd)}, total ${money(res.totals.totalUsd)}`,
+            `Compute ${money(res.totals.computeUsd)}, storage ${money(res.totals.storageUsd)}, data transfer ${money(res.totals.transferUsd)}, total ${money(res.totals.totalUsd)}`,
           ].join("\n")
         );
       }
@@ -2821,6 +2821,7 @@ export const commands = [
             ...(byServer ? ["LABEL"] : []),
             "COMPUTE",
             "STORAGE",
+            "TRANSFER",
             "TOTAL",
           ],
           data.rows.map((/** @type {any} */ r) => [
@@ -2828,6 +2829,7 @@ export const commands = [
             ...(byServer ? [r.label ?? ""] : []),
             money(r.computeUsd),
             money(r.storageUsd),
+            money(r.transferUsd),
             money(r.totalUsd),
           ])
         );

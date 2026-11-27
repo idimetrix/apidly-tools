@@ -417,6 +417,8 @@
  * @property {string} storageMicros
  * @property {string} totalMicros
  * @property {string} totalUsd
+ * @property {string} [transferMicros] data transfer above the included amount (kind `transfer`; 0 when nothing was charged)
+ * @property {string} [transferUsd] the same in US dollars
  * @property {string[]} [tags]
  * @property {string} [computeUsd]
  * @property {number} [computeSeconds]
@@ -547,6 +549,8 @@
  * @property {boolean} current
  * @property {string} computeMicros
  * @property {string} storageMicros
+ * @property {string} [transferMicros] data transfer above the included amount (kind `transfer`; 0 when nothing was charged)
+ * @property {string} [transferUsd] the same in US dollars
  * @property {string} volumeMicros
  * @property {string} totalMicros
  * @property {string} totalUsd

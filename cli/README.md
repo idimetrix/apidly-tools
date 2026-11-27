@@ -10,9 +10,9 @@ The CLI is not on the npm registry yet. Download it from apidly.com, check it ag
 
 ```bash
 curl -fsSLO https://apidly.com/downloads/SHA256SUMS
-curl -fsSLO https://apidly.com/downloads/apidly-cli-0.1.35.tgz
-grep -F apidly-cli-0.1.35.tgz SHA256SUMS | sha256sum -c -    # macOS: shasum -a 256 -c -
-npm install -g --allow-remote=root https://apidly.com/downloads/apidly-cli-0.1.35.tgz
+curl -fsSLO https://apidly.com/downloads/apidly-cli-0.1.36.tgz
+grep -F apidly-cli-0.1.36.tgz SHA256SUMS | sha256sum -c -    # macOS: shasum -a 256 -c -
+npm install -g --allow-remote=root https://apidly.com/downloads/apidly-cli-0.1.36.tgz
 apidly --help
 ```
 

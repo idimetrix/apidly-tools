@@ -1,6 +1,6 @@
 {
   "name": "@apidly/cli",
-  "version": "0.1.35",
+  "version": "0.1.36",
   "description": "Command-line tool for Apidly Cloud: deploy and manage GPU servers from your terminal.",
   "keywords": [
     "gpu",
@@ -9,7 +9,7 @@
     "apidly"
   ],
   "homepage": "https://apidly.com/docs",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "type": "module",
   "exports": {
     ".": "./src/index.js",
@@ -32,19 +32,11 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.10",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=18"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/idimetrix/apidly-tools.git",
-    "directory": "cli"
-  },
-  "bugs": {
-    "url": "https://github.com/idimetrix/apidly-tools/issues"
   }
 }

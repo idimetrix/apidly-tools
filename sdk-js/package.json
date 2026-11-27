@@ -1,6 +1,6 @@
 {
   "name": "@apidly/sdk",
-  "version": "0.1.35",
+  "version": "0.1.36",
   "description": "JavaScript client for the Apidly Cloud API: servers, templates, SSH keys, billing, webhooks and groups. No dependencies.",
   "keywords": [
     "gpu",
@@ -10,7 +10,7 @@
     "apidly"
   ],
   "homepage": "https://apidly.com/docs",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "sideEffects": false,
   "type": "module",
   "exports": {
@@ -64,19 +64,11 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.10",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=18"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/idimetrix/apidly-tools.git",
-    "directory": "sdk-js"
-  },
-  "bugs": {
-    "url": "https://github.com/idimetrix/apidly-tools/issues"
   }
 }

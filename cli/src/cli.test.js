@@ -220,6 +220,24 @@ describe("error mapping", () => {
       "plan_unavailable"
     );
   });
+  it("explains owner_debt_elsewhere without sending the user to top up this organization", () => {
+    const text = describeError(e(402, "owner_debt_elsewhere"), {
+      billingUrl: "https://x/console/billing",
+    });
+    expect(text).toContain("(owner_debt_elsewhere)");
+    expect(text).toContain("another organization");
+    expect(text).not.toContain("Not enough balance");
+    expect(text).not.toContain("apidly topup");
+  });
+  it("tells a 503 no_capacity to retry or pick another plan, not that the service broke", () => {
+    const text = describeError(e(503, "no_capacity"));
+    expect(text).toContain("(no_capacity)");
+    expect(text).toContain("apidly up GOAL");
+    expect(text).not.toContain("The service had a problem");
+  });
+  it("names volumes under key_limit_reached", () => {
+    expect(describeError(e(403, "key_limit_reached"))).toContain("volumes");
+  });
   it("reads the deprecated contract_expired code as rental_ended", () => {
     const old = e(409, "contract_expired");
     expect(old.code).toBe("rental_ended");

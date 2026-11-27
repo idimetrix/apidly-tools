@@ -214,6 +214,7 @@ export function parityCommands() {
           renderKv([
             ["Compute", money(b.computeUsd)],
             ["Storage", money(b.storageUsd)],
+            ["Data transfer", money(b.transferUsd)],
             ["Total", money(b.totalUsd)],
             ["This month", money(b.monthTotalUsd)],
           ])

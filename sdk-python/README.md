@@ -6,9 +6,9 @@ Not on PyPI yet; install it from apidly.com (checksums and the version list are 
 
 ```bash
 curl -fsSLO https://apidly.com/downloads/SHA256SUMS
-curl -fsSLO https://apidly.com/downloads/apidly-0.1.35-py3-none-any.whl
-grep -F apidly-0.1.35-py3-none-any.whl SHA256SUMS | sha256sum -c -    # macOS: shasum -a 256 -c -
-pip install https://apidly.com/downloads/apidly-0.1.35-py3-none-any.whl
+curl -fsSLO https://apidly.com/downloads/apidly-0.1.36-py3-none-any.whl
+grep -F apidly-0.1.36-py3-none-any.whl SHA256SUMS | sha256sum -c -    # macOS: shasum -a 256 -c -
+pip install https://apidly.com/downloads/apidly-0.1.36-py3-none-any.whl
 ```
 
 ## Quick start

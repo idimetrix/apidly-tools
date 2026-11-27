@@ -1517,7 +1517,8 @@ describe("hard reboot, server usage, template history and webhook changes", () =
           totals: {
             computeUsd: "0.940000",
             storageUsd: "0.000000",
-            totalUsd: "0.940000",
+            transferUsd: "0.020000",
+            totalUsd: "0.960000",
           },
         },
       },
@@ -1537,7 +1538,26 @@ describe("hard reboot, server usage, template history and webhook changes", () =
     expect(calls[0]?.url.searchParams.get("from")).toBe("2026-11-01");
     expect(calls[0]?.url.searchParams.get("to")).toBe("2026-11-02");
     expect(r.out).toContain("2026-11-01 10:00");
-    expect(r.out).toContain("total $0.94");
+    expect(r.out).toContain("data transfer $0.02");
+    expect(r.out).toContain("total $0.96");
+  });
+  it("cost shows the data transfer charge", async () => {
+    const { fn } = stub({
+      "GET /servers/ins_1/billing": {
+        body: {
+          billing: {
+            computeUsd: "1.000000",
+            storageUsd: "0.100000",
+            transferUsd: "0.040000",
+            totalUsd: "1.140000",
+            monthTotalUsd: "1.140000",
+          },
+        },
+      },
+    });
+    const r = await run(["cost", "ins_1"], { fetch: fn });
+    expect(r.out).toContain("Data transfer");
+    expect(r.out).toContain("$0.04");
   });
   it("templates restore needs a whole revision number", async () => {
     const { fn, calls } = stub({

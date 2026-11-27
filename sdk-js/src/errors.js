@@ -35,9 +35,9 @@ export class ApiError extends ApidlyError {
 export class ValidationError extends ApiError {}
 /** 401: missing, malformed, unknown, revoked or expired key. */
 export class AuthenticationError extends ApiError {}
-/** 402 `insufficient_balance`. */
+/** 402: `insufficient_balance`, or `owner_debt_elsewhere` (the organization's owner has an unpaid balance on another organization they own). */
 export class InsufficientBalanceError extends ApiError {}
-/** 403: `forbidden`, `insufficient_scope` or `org_suspended`. */
+/** 403: `forbidden`, `insufficient_scope`, `org_suspended` or `key_limit_reached` (a key's monthly limit, which covers volumes as well as servers). */
 export class PermissionError extends ApiError {}
 /** 404. */
 export class NotFoundError extends ApiError {}
@@ -45,7 +45,7 @@ export class NotFoundError extends ApiError {}
 export class ConflictError extends ApiError {}
 /** 429. See `retryAfter`. */
 export class RateLimitError extends ApiError {}
-/** 5xx (`no_capacity` is a 503). */
+/** 5xx (`no_capacity` is a 503: no machine has room right now; `servers.create`, `start`, `restart` and `redeploy` can answer it, so try again later). */
 export class ServerError extends ApiError {}
 
 /**

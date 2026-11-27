@@ -6,10 +6,10 @@ Open-source clients for [Apidly Cloud](https://apidly.com), managed GPU servers 
 
 | Folder | What it is | Install |
 |---|---|---|
-| [`cli`](./cli) | `apidly` command-line tool: launch, stop and watch GPU servers, endpoints, volumes and billing from a terminal | `npm install -g --allow-remote=root https://apidly.com/downloads/apidly-cli-0.1.35.tgz` |
-| [`mcp`](./mcp) | Model Context Protocol server (stdio) so an AI assistant can price, launch and manage GPU servers, read-only by default | `npm install -g --allow-remote=root https://apidly.com/downloads/apidly-mcp-0.1.26.tgz` |
-| [`sdk-js`](./sdk-js) | JavaScript / TypeScript SDK for the REST API, no dependencies | `npm install --allow-remote=root https://apidly.com/downloads/apidly-sdk-0.1.35.tgz` |
-| [`sdk-python`](./sdk-python) | Python SDK for the REST API | `pip install https://apidly.com/downloads/apidly-0.1.35-py3-none-any.whl` |
+| [`cli`](./cli) | `apidly` command-line tool: launch, stop and watch GPU servers, endpoints, volumes and billing from a terminal | `npm install -g --allow-remote=root https://apidly.com/downloads/apidly-cli-0.1.36.tgz` |
+| [`mcp`](./mcp) | Model Context Protocol server (stdio) so an AI assistant can price, launch and manage GPU servers, read-only by default | `npm install -g --allow-remote=root https://apidly.com/downloads/apidly-mcp-0.1.27.tgz` |
+| [`sdk-js`](./sdk-js) | JavaScript / TypeScript SDK for the REST API, no dependencies | `npm install --allow-remote=root https://apidly.com/downloads/apidly-sdk-0.1.36.tgz` |
+| [`sdk-python`](./sdk-python) | Python SDK for the REST API | `pip install https://apidly.com/downloads/apidly-0.1.36-py3-none-any.whl` |
 | [`terraform-provider`](./terraform-provider) | Terraform provider for servers, volumes, SSH keys and endpoints | build from source, see its README |
 
 All of them talk to the public REST API documented at [apidly.com/docs/api-reference](https://apidly.com/docs/api-reference)
@@ -18,7 +18,7 @@ All of them talk to the public REST API documented at [apidly.com/docs/api-refer
 ## Quick start
 
 ```bash
-npm install -g --allow-remote=root https://apidly.com/downloads/apidly-cli-0.1.35.tgz
+npm install -g --allow-remote=root https://apidly.com/downloads/apidly-cli-0.1.36.tgz
 export APIDLY_API_KEY=...
 apidly plans --available --min-vram 24
 ```

@@ -89,7 +89,11 @@ export const NEXT_STEPS = {
   too_many_alerts:
     "See your alerts with `apidly alerts` and delete one with `apidly alerts rm ID`.",
   key_limit_reached:
-    "Raise or remove this key's monthly limit with `apidly api-keys limit ID --monthly-limit USD|none` (using another key or the console).",
+    "Raise or remove this key's monthly limit with `apidly api-keys limit ID --monthly-limit USD|none` (using another key or the console). Servers, endpoints and volumes launched with the key all count toward it.",
+  owner_debt_elsewhere:
+    "The owner of this organization has an unpaid balance on another organization they own. Add credit to that organization in the console (the one you pay from here does not clear it), then try again.",
+  no_capacity:
+    "No machine is free for this right now. Try again in a few minutes, or let `apidly up GOAL` choose another plan (`apidly plans --sort price` shows what is in stock).",
   invalid_body: "Run the command with --help to see the accepted values.",
   invalid_query: "Run the command with --help to see the accepted values.",
   idempotency_key_reused:
@@ -113,6 +117,10 @@ export function describeError(err, ctx = {}) {
     const extra = err.hints.length ? `\n${err.hints.join("\n")}` : "";
     if (err.status === 401) {
       return `${said} Run \`apidly init\` (or \`apidly login\`), or set APIDLY_API_KEY.${extra}${id}`;
+    }
+    if (err.status === 402 && err.code === "owner_debt_elsewhere") {
+      // Adding credit to THIS organization does not clear it: the unpaid balance is on another one the owner has.
+      return `${said} (owner_debt_elsewhere)\nNext: ${NEXT_STEPS.owner_debt_elsewhere}${id}`;
     }
     if (err.status === 402) {
       const link = ctx.billingUrl ? ` Add credit: ${ctx.billingUrl}` : "";
@@ -138,6 +146,9 @@ export function describeError(err, ctx = {}) {
       // The API's own sentence names the method and what the path allows; a request this CLI built itself only gets
       // here when the CLI is older than the API, which the hint covers without claiming it.
       return `${said} (method_not_allowed) If an apidly command sent this, update the apidly CLI.${id}`;
+    }
+    if (err.code === "no_capacity") {
+      return `${said} (no_capacity)\nNext: ${NEXT_STEPS.no_capacity}${id}`;
     }
     if (err.status >= 500) {
       return `The service had a problem. Retry in a moment; if it keeps happening, contact support with the request id. (${err.code})${id}`;

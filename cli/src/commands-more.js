@@ -567,6 +567,7 @@ export function moreCommands() {
                 ["Month", `${s.month}${s.current ? " (in progress)" : ""}`],
                 ["Compute", money(s.computeUsd)],
                 ["Storage", money(s.storageUsd)],
+                ["Data transfer", money(s.transferUsd)],
                 ["Volumes", money(s.volumeUsd)],
                 ["Total", money(s.totalUsd)],
                 [
@@ -578,11 +579,12 @@ export function moreCommands() {
               s.servers.length === 0
                 ? "No server charges."
                 : renderTable(
-                    ["SERVER", "COMPUTE", "STORAGE", "TOTAL"],
+                    ["SERVER", "COMPUTE", "STORAGE", "TRANSFER", "TOTAL"],
                     s.servers.map((/** @type {any} */ r) => [
                       r.label ?? r.key,
                       money(r.computeUsd),
                       money(r.storageUsd),
+                      money(r.transferUsd),
                       money(r.totalUsd),
                     ])
                   ),

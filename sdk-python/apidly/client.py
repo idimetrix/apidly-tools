@@ -1045,12 +1045,12 @@ class _Servers(_Resource):
         return self._c._call("servers.hard_reboot", {"id": id})
 
     def usage(self, id: str, from_: Optional[str] = None, to: Optional[str] = None) -> JSON:
-        """Hourly charges of one server: ``{"usage": [...], "totals": {...}}`` (micros as decimal strings).
+        """Hourly charges of one server (one row per hour and kind: ``compute``, ``storage`` or ``transfer``): ``{"usage": [...], "totals": {...}}`` with compute, storage, transfer and total (micros as decimal strings).
         ``from_`` and ``to`` are ISO dates."""
         return self._c._call("servers.usage", {"id": id}, query={"from": from_, "to": to})
 
     def billing(self, id: str) -> JSON:
-        """What one server has cost: compute, storage and total since creation and this month: ``{"billing": {...}}``."""
+        """What one server has cost: compute, storage, data transfer (``transferMicros``, ``monthTransferMicros``) and total since creation and this month: ``{"billing": {...}}``."""
         return self._c._call("servers.billing", {"id": id})
 
     def portal_health(self, id: str) -> JSON:

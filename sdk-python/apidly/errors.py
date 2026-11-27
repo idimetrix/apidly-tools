@@ -58,11 +58,11 @@ class AuthenticationError(ApiError):
 
 
 class InsufficientBalanceError(ApiError):
-    """402 ``insufficient_balance``."""
+    """402: ``insufficient_balance``, or ``owner_debt_elsewhere`` (the organization's owner has an unpaid balance on another organization they own)."""
 
 
 class PermissionDeniedError(ApiError):
-    """403: ``forbidden``, ``insufficient_scope`` or ``org_suspended``."""
+    """403: ``forbidden``, ``insufficient_scope``, ``org_suspended`` or ``key_limit_reached`` (a key's monthly limit; it covers volumes as well as servers)."""
 
 
 class NotFoundError(ApiError):
@@ -78,7 +78,7 @@ class RateLimitError(ApiError):
 
 
 class ServerError(ApiError):
-    """5xx (``no_capacity`` is a 503)."""
+    """5xx (``no_capacity`` is a 503: no machine has room right now; ``servers.create``, ``start``, ``restart`` and ``redeploy`` can answer it, so try again later)."""
 
 
 def _class_for(status: int) -> Type[ApiError]:

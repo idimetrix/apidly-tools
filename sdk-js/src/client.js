@@ -651,9 +651,9 @@ export class Apidly {
        * @returns {Promise<{ action: string, results: { id: string, ok: boolean, status?: string, error?: { code: string, message: string } }[], changed: number, failed: number }>}
        */
       bulkAction: (body, o) => call("servers.bulkAction", {}, { body, ...o }),
-      /** Hourly charges of one server with compute and storage totals (micros as decimal strings). `from` and `to` are ISO dates. @param {string} id @param {{ from?: string, to?: string }} [q] @param {RequestOptions} [o] @returns {Promise<{ usage: Record<string, any>[], totals: Record<string, any> }>} */
+      /** Hourly charges of one server (one row per hour and kind: `compute`, `storage` or `transfer`) with compute, storage, transfer and total in `totals` (micros as decimal strings). `from` and `to` are ISO dates. @param {string} id @param {{ from?: string, to?: string }} [q] @param {RequestOptions} [o] @returns {Promise<{ usage: Record<string, any>[], totals: Record<string, any> }>} */
       usage: (id, q, o) => call("servers.usage", { id }, { query: q, ...o }),
-      /** What one server has cost: compute, storage and total since creation and this month. @param {string} id @param {RequestOptions} [o] @returns {Promise<{ billing: Record<string, string> }>} */
+      /** What one server has cost: compute, storage, data transfer (`transferMicros`/`transferUsd`, `monthTransferMicros`/`monthTransferUsd`) and total since creation and this month. @param {string} id @param {RequestOptions} [o] @returns {Promise<{ billing: Record<string, string> }>} */
       billing: (id, o) => call("servers.billing", { id }, o),
       /** Whether each mapped port of a running server answers, probed from our side. @param {string} id @param {RequestOptions} [o] @returns {Promise<{ ports: { internal: number, reachable: boolean | null }[], checkedAt: string }>} */
       portalHealth: (id, o) => call("servers.portalHealth", { id }, o),
