@@ -1,6 +1,9 @@
 # Apidly Cloud tools
 
 [![apidly-mcp MCP server](https://glama.ai/mcp/servers/idimetrix/apidly-tools/badges/score.svg)](https://glama.ai/mcp/servers/idimetrix/apidly-tools)
+[![AllMCPs Verified](https://allmcps.com/api/badge/apidly-cloud-mcp-server)](https://allmcps.com/mcp/apidly-cloud-mcp-server?verify=9f8e9cea-d69d-4076-b0e6-d6c2d922f028)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/github-com-idimetrix-apidly-tools-tree-main-mcp)
+[![M8ven Score](https://m8ven.ai/badge/mcp/idimetrix-apidly-tools-9dt7d4?v=f6bf0fe19bd8ba60eac9fa36eab6eb2a)](https://m8ven.ai/mcp/idimetrix-apidly-tools-9dt7d4?s=readme)
 
 Open-source clients for [Apidly Cloud](https://apidly.com), managed GPU servers and serverless GPU endpoints billed by the second.
 
